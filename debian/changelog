@@ -26,6 +26,9 @@ devscripts (2.18.2) UNRELEASED; urgency=medium
       also in non-dry-run-mode when verbosity is enabled.
     + s/self.opts/self.args/g
     + Removes also the beginning empty lines of a file
+  * wnpp-alert:
+    + Attempt to add awk commands to pretty print the output of the script.
+    (Closes: #514307)
 
  -- Pierre-Elliott Bécue <becue@crans.org>  Wed, 07 Mar 2018 20:17:05 +0100
 
