@@ -1,4 +1,5 @@
 #!/usr/bin/perl
+# vim: set shiftwidth=4 tabstop=8 noexpandtab:
 
 # mk-build-deps: make a dummy package to satisfy build-deps of a package
 # Copyright 2008 by Vincent Fourmond
@@ -275,8 +276,8 @@ while ($control = shift) {
 	}
 	my $args = '';
 	my $arch = 'all';
-	my ($build_deps, $build_dep, $build_indep);
-	my ($build_conflicts, $conflict_arch, $conflict_indep);
+	my ($build_deps, $build_dep, $build_indep, $build_arch);
+	my ($build_conflicts, $build_conflict, $conflict_indep, $conflict_arch);
 
 	if (exists $ctrl->{'Build-Depends'}) {
 	    $build_dep = $ctrl->{'Build-Depends'};
@@ -289,16 +290,28 @@ while ($control = shift) {
 	    $build_deps .= ', ' if $build_deps;
 	    $build_deps .= $build_indep;
 	}
+	if (exists $ctrl->{'Build-Depends-Arch'}) {
+	    $build_arch = $ctrl->{'Build-Depends-Arch'};
+	    $build_arch =~ s/\n / /g;
+	    $build_deps .= ', ' if $build_deps;
+	    $build_deps .= $build_arch;
+	}
 	if (exists $ctrl->{'Build-Conflicts'}) {
-	    $conflict_arch = $ctrl->{'Build-Conflicts'};
-	    $conflict_arch =~ s/\n/ /g;
-	    $build_conflicts = $conflict_arch;
+	    $build_conflict = $ctrl->{'Build-Conflicts'};
+	    $build_conflict =~ s/\n/ /g;
+	    $build_conflicts = $build_conflict;
 	}
 	if (exists $ctrl->{'Build-Conflicts-Indep'}) {
 	    $conflict_indep = $ctrl->{'Build-Conflicts-Indep'};
 	    $conflict_indep =~ s/\n/ /g;
 	    $build_conflicts .= ', ' if $build_conflicts;
 	    $build_conflicts .= $conflict_indep;
+	}
+	if (exists $ctrl->{'Build-Conflicts-Arch'}) {
+	    $conflict_arch = $ctrl->{'Build-Conflicts-Arch'};
+	    $conflict_arch =~ s/\n/ /g;
+	    $build_conflicts .= ', ' if $build_conflicts;
+	    $build_conflicts .= $conflict_arch;
 	}
 
 	die "$progname: Unable to find build-deps for $ctrl->{$name}\n" unless $build_deps;
@@ -329,7 +342,7 @@ while ($control = shift) {
 		   version => $ctrl->{Version} });
 	    next;
 	}
-	if ($opt_dep) {
+	if ($opt_dep) { # FIXME - $conflict_arch is now different!!
 	    push(@pkgInfo,
 		 { depends => $build_dep,
 		   conflicts => $conflict_arch,
