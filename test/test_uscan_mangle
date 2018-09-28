@@ -45,7 +45,7 @@ DEBUGBASH=":"
 #DEBUGLSLR="ls -la"
 #DEBUGBASH="bash -i"
 
-GPGHOME=$(mktemp -d -p /tmp gpg.XXXXX)
+GPGHOME=$(mktemp -d -p "$SHUNIT_TMPDIR" gpg.XXXXX)
 
 GPG=gpg
 if !command -v $GPG >/dev/null 2>&1; then
@@ -289,7 +289,7 @@ helperWatch() {
     local VEROLD=${2:-1.0}
     local VERNEW=${3:-2.0}
     local PREFIX="${4:-}"
-    local TMPDIR=$(mktemp -d)
+    local TMPDIR=$(mktemp -d -p "$SHUNIT_TMPDIR")
     ORIGDIR=`pwd`
     PKG=${PKG:-foo}
     REPOPATH=${REPOPATH:-repo}
@@ -422,7 +422,7 @@ helperWatch() {
 # setup a common watch file test environment to see user-agent
 helperWatchUA() {
     local SITESCRIPT=${1:-siteWebNonNative}
-    TMPDIR=$(mktemp -d)
+    TMPDIR=$(mktemp -d -p "$SHUNIT_TMPDIR")
     ORIGDIR=`pwd`
     PKG=${PKG:-foo}
     REPOPATH=${REPOPATH:-repo}

@@ -35,7 +35,7 @@ fi
 
 . "${0%/*}/shunit2-helper-functions.sh"
 
-GPGHOME=$(mktemp -d -p /tmp gpg.XXXXX)
+GPGHOME=$(mktemp -d -p "$SHUNIT_TMPDIR" gpg.XXXXX)
 
 if [ $(id -u) -eq 0 ]; then
   FAKEROOT=

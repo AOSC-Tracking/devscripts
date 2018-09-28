@@ -1,5 +1,5 @@
 setUp() {
-    tmpdir=$(mktemp -d)
+    tmpdir=$(mktemp -d -p "$SHUNIT_TMPDIR")
     log="$tmpdir/log"
 }
 
