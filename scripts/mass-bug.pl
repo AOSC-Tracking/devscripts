@@ -154,6 +154,7 @@ use Getopt::Long qw(:config bundling permute no_getopt_compat);
 use Text::Wrap;
 use File::Basename;
 use POSIX qw(locale_h strftime);
+use Devscripts::Confvar;
 
 setlocale(LC_TIME, "C");    # so that strftime is locale independent
 
@@ -206,7 +207,6 @@ Valid options are:
   Ensure that you read the Developer\'s Reference on mass-filing bugs before
   using this script!
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOT
 }
@@ -222,54 +222,22 @@ EOF
 }
 
 # Next, read read configuration files and then command line
-# The next stuff is boilerplate
 
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files   = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars    = ('BTS_SENDMAIL_COMMAND' => '/usr/sbin/sendmail',);
-    my %config_default = %config_vars;
+Devscripts::Confvar::parse(\$modified_conf_msg,
+    Devscripts::Confvar::str('BTS_SENDMAIL_COMMAND', \$sendmailcmd, '.'),
+);
 
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'BTS_SENDMAIL_COMMAND'} =~ /./
-      or $config_vars{'BTS_SENDMAIL_COMMAND'} = '/usr/sbin/sendmail';
-
-    if ($config_vars{'BTS_SENDMAIL_COMMAND'} ne '/usr/sbin/sendmail') {
-        my $cmd = (split ' ', $config_vars{'BTS_SENDMAIL_COMMAND'})[0];
-        unless ($cmd =~ /^~?[A-Za-z0-9_\-\+\.\/]*$/) {
-            warn
+if ($sendmailcmd ne '/usr/sbin/sendmail') {
+    my $cmd = (split ' ', $sendmailcmd)[0];
+    unless ($cmd =~ /^~?[A-Za-z0-9_\-\+\.\/]*$/) {
+        warn
 "BTS_SENDMAIL_COMMAND contained funny characters: $cmd\nReverting to default value /usr/sbin/sendmail\n";
-            $config_vars{'BTS_SENDMAIL_COMMAND'} = '/usr/sbin/sendmail';
-        } elsif (system("command -v $cmd >/dev/null 2>&1") != 0) {
-            warn
+        $sendmailcmd = '/usr/sbin/sendmail';
+    } elsif (system("command -v $cmd >/dev/null 2>&1") != 0) {
+        warn
 "BTS_SENDMAIL_COMMAND $cmd could not be executed.\nReverting to default value /usr/sbin/sendmail\n";
-            $config_vars{'BTS_SENDMAIL_COMMAND'} = '/usr/sbin/sendmail';
-        }
+        $sendmailcmd = '/usr/sbin/sendmail';
     }
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $sendmailcmd = $config_vars{'BTS_SENDMAIL_COMMAND'};
 }
 
 sub gen_subject {

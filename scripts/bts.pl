@@ -55,6 +55,7 @@ use Net::SMTP;
 use Cwd;
 use IO::File;
 use IO::Handle;
+use Devscripts::Confvar;
 use Devscripts::DB_File_Lock;
 use Devscripts::Debbugs;
 use Fcntl qw(O_RDWR O_RDONLY O_CREAT F_SETFD);
@@ -507,103 +508,42 @@ my $btsserver       = 'https://bugs.debian.org';
 my $use_mutt        = 0;
 
 # Next, read read configuration files and then command line
-# The next stuff is boilerplate
 
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'BTS_OFFLINE'            => 'no',
-        'BTS_CACHE'              => 'yes',
-        'BTS_CACHE_MODE'         => 'min',
-        'BTS_FORCE_REFRESH'      => 'no',
-        'BTS_ONLY_NEW'           => 'no',
-        'BTS_MAIL_READER'        => 'mutt -f %s',
-        'BTS_SENDMAIL_COMMAND'   => '/usr/sbin/sendmail',
-        'BTS_INCLUDE_RESOLVED'   => 'yes',
-        'BTS_SMTP_HOST'          => '',
-        'BTS_SMTP_AUTH_USERNAME' => '',
-        'BTS_SMTP_AUTH_PASSWORD' => '',
-        'BTS_SMTP_HELO'          => '',
-        'BTS_SUPPRESS_ACKS'      => 'no',
-        'BTS_INTERACTIVE'        => 'no',
-        'BTS_DEFAULT_CC'         => '',
-        'BTS_SERVER'             => $btsserver,
-    );
-    my %config_default = %config_vars;
+# This trick is necessary because the same option has opposite
+# meanings on the command line and in configuration files.
+my $suppress_acks = not $requestack;
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('BTS_OFFLINE', \$offlinemode),
+    Devscripts::Confvar::bool('BTS_CACHE',   \$caching),
+    Devscripts::Confvar::str('BTS_CACHE_MODE', \$cachemode, $cachemode_re),
+    Devscripts::Confvar::bool('BTS_FORCE_REFRESH', \$refreshmode),
+    Devscripts::Confvar::bool('BTS_ONLY_NEW',      \$updatemode),
+    Devscripts::Confvar::str('BTS_MAIL_READER',        \$mailreader,  '%s'),
+    Devscripts::Confvar::str('BTS_SENDMAIL_COMMAND',   \$sendmailcmd, '.'),
+    Devscripts::Confvar::str('BTS_SMTP_HOST',          \$smtphost),
+    Devscripts::Confvar::str('BTS_SMTP_AUTH_USERNAME', \$smtpuser),
+    Devscripts::Confvar::str('BTS_SMTP_AUTH_PASSWORD', \$smtppass),
+    Devscripts::Confvar::str('BTS_SMTP_HELO',          \$smtphelo),
+    Devscripts::Confvar::bool('BTS_INCLUDE_RESOLVED', \$includeresolved),
+    Devscripts::Confvar::bool('BTS_SUPPRESS_ACKS',    \$suppress_acks),
+    Devscripts::Confvar::str(
+        'BTS_INTERACTIVE', \$interactive, $interactive_re
+    ),
+    Devscripts::Confvar::str('BTS_DEFAULT_CC', \$ccemail),
+    Devscripts::Confvar::str('BTS_SERVER', \$btsserver, '.'),
+);
+$requestack = not $suppress_acks;
 
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'BTS_OFFLINE'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_OFFLINE'} = 'no';
-    $config_vars{'BTS_CACHE'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_CACHE'} = 'yes';
-    $config_vars{'BTS_CACHE_MODE'} =~ $cachemode_re
-      or $config_vars{'BTS_CACHE_MODE'} = 'min';
-    $config_vars{'BTS_FORCE_REFRESH'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_FORCE_REFRESH'} = 'no';
-    $config_vars{'BTS_ONLY_NEW'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_ONLY_NEW'} = 'no';
-    $config_vars{'BTS_MAIL_READER'} =~ /\%s/
-      or $config_vars{'BTS_MAIL_READER'} = 'mutt -f %s';
-    $config_vars{'BTS_SENDMAIL_COMMAND'} =~ /./
-      or $config_vars{'BTS_SENDMAIL_COMMAND'} = '/usr/sbin/sendmail';
-    $config_vars{'BTS_INCLUDE_RESOLVED'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_INCLUDE_RESOLVED'} = 'yes';
-    $config_vars{'BTS_SUPPRESS_ACKS'} =~ /^(yes|no)$/
-      or $config_vars{'BTS_SUPPRESS_ACKS'} = 'no';
-    $config_vars{'BTS_INTERACTIVE'} =~ $interactive_re
-      or $config_vars{'BTS_INTERACTIVE'} = 'no';
-
-    if (!length $config_vars{'BTS_SMTP_HOST'}
-        and $config_vars{'BTS_SENDMAIL_COMMAND'} ne '/usr/sbin/sendmail') {
-        my $cmd = (split ' ', $config_vars{'BTS_SENDMAIL_COMMAND'})[0];
-        unless ($cmd =~ /^~?[A-Za-z0-9_\-\+\.\/]*$/) {
-            die
+if (not $smtphost and $sendmailcmd ne '/usr/sbin/sendmail') {
+    my $cmd = (split ' ', $sendmailcmd)[0];
+    unless ($cmd =~ /^~?[A-Za-z0-9_\-\+\.\/]*$/) {
+        die
 "BTS_SENDMAIL_COMMAND contained funny characters: $cmd\nPlease fix the configuration file.\n";
-        } elsif (system("command -v $cmd >/dev/null 2>&1") != 0) {
-            die
+    } elsif (system("command -v $cmd >/dev/null 2>&1") != 0) {
+        die
 "BTS_SENDMAIL_COMMAND $cmd could not be executed.\nPlease fix the configuration file.\n";
-        }
     }
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $offlinemode     = $config_vars{'BTS_OFFLINE'} eq 'yes'          ? 1 : 0;
-    $caching         = $config_vars{'BTS_CACHE'} eq 'no'             ? 0 : 1;
-    $cachemode       = $config_vars{'BTS_CACHE_MODE'};
-    $refreshmode     = $config_vars{'BTS_FORCE_REFRESH'} eq 'yes'    ? 1 : 0;
-    $updatemode      = $config_vars{'BTS_ONLY_NEW'} eq 'yes'         ? 1 : 0;
-    $mailreader      = $config_vars{'BTS_MAIL_READER'};
-    $sendmailcmd     = $config_vars{'BTS_SENDMAIL_COMMAND'};
-    $smtphost        = $config_vars{'BTS_SMTP_HOST'};
-    $smtpuser        = $config_vars{'BTS_SMTP_AUTH_USERNAME'};
-    $smtppass        = $config_vars{'BTS_SMTP_AUTH_PASSWORD'};
-    $smtphelo        = $config_vars{'BTS_SMTP_HELO'};
-    $includeresolved = $config_vars{'BTS_INCLUDE_RESOLVED'} eq 'yes' ? 1 : 0;
-    $requestack      = $config_vars{'BTS_SUPPRESS_ACKS'} eq 'no'     ? 1 : 0;
-    $interactive     = $config_vars{'BTS_INTERACTIVE'};
-    $ccemail         = $config_vars{'BTS_DEFAULT_CC'};
-    $btsserver       = $config_vars{'BTS_SERVER'};
 }
 
 if (exists $ENV{'BUGSOFFLINE'}) {
@@ -2547,7 +2487,6 @@ Valid options are:
    -h, --help             Display this message
    -v, --version          Display version and copyright info
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 
 Valid commands are:

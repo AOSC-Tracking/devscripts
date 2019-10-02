@@ -43,7 +43,6 @@
 # Has to be called from within the source archive
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -131,12 +130,6 @@ MPATTERN='^(?:[a-zA-Z][a-zA-Z0-9]*(?:-|_|\.))+(\d+\.(?:\d+\.)*\d+)$'
 STATUS=0
 BADVERSION=""
 
-# Boilerplate: set config variables
-DEFAULT_UUPDATE_ROOTCMD=
-DEFAULT_UUPDATE_PRISTINE=yes
-DEFAULT_UUPDATE_SYMLINK_ORIG=yes
-VARS="UUPDATE_ROOTCMD UUPDATE_PRISTINE UUPDATE_SYMLINK_ORIG"
-
 SUFFIX="1"
 if which dpkg-vendor >/dev/null 2>&1; then
   VENDER="$(dpkg-vendor --query Vendor 2>/dev/null|tr 'A-Z' 'a-z')"
@@ -146,58 +139,11 @@ if which dpkg-vendor >/dev/null 2>&1; then
   esac
 fi
 
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep '^(UUPDATE|DEVSCRIPTS)_')
-
-    # check sanity
-    case "$UUPDATE_PRISTINE" in
-	yes|no) ;;
-	*) UUPDATE_PRISTINE=yes ;;
-    esac
-
-    case "$UUPDATE_SYMLINK_ORIG" in
-	yes|no) ;;
-	*) UUPDATE_SYMLINK_ORIG=yes ;;
-    esac
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
-
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    UUPDATE_ROOTCMD= \
+    --valid='^(no|yes)$' UUPDATE_PRISTINE=yes \
+    --valid='^(no|yes)$' UUPDATE_SYMLINK_ORIG=yes
 
 TEMP=$(getopt -s bash -o v:p:r:fubs \
         --long upstream-version:,patch:,rootcmd: \

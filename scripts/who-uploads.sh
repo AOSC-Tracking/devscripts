@@ -22,7 +22,6 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -63,12 +62,6 @@ GNU General Public License, version 2 or later."
 }
 
 
-# Boilerplate: set config variables
-DEFAULT_WHOUPLOADS_KEYRINGS=/usr/share/keyrings/debian-keyring.gpg:/usr/share/keyrings/debian-maintainers.gpg
-DEFAULT_WHOUPLOADS_MAXUPLOADS=3
-DEFAULT_WHOUPLOADS_DATE=no
-VARS="WHOUPLOADS_KEYRINGS WHOUPLOADS_MAXUPLOADS WHOUPLOADS_DATE"
-
 GPG=gpg
 if ! command -v $GPG >/dev/null 2>&1; then
     echo "$GPG missing"
@@ -79,59 +72,11 @@ if ! command -v $GPG >/dev/null 2>&1; then
     fi
 fi
 
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | grep "^WHOUPLOADS_")
-
-    # check sanity
-    if [ "$WHOUPLOADS_MAXUPLOADS" != \
-	    "$(echo \"$WHOUPLOADS_MAXUPLOADS\" | tr -cd 0-9)" ]; then
-	WHOUPLOADS_MAXUPLOADS=3
-    fi
-
-    WHOUPLOADS_DATE="$(echo "$WHOUPLOADS_DATE" | tr A-Z a-z)"
-    if [ "$WHOUPLOADS_DATE" != "yes" ] && [ "$WHOUPLOADS_DATE" != "no" ]; then
-	WHOUPLOADS_DATE=no
-    fi
-
-    # don't check WHOUPLOADS_KEYRINGS here
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    WHOUPLOADS_KEYRINGS=/usr/share/keyrings/debian-keyring.gpg:/usr/share/keyrings/debian-maintainers.gpg \
+    --valid='^[0-9]+$' WHOUPLOADS_MAXUPLOADS=3 \
+    --valid='^(no|yes)$' WHOUPLOADS_DATE=no
 
 MAXUPLOADS=$WHOUPLOADS_MAXUPLOADS
 WANT_DATE=$WHOUPLOADS_DATE

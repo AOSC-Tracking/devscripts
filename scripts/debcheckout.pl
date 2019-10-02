@@ -157,6 +157,10 @@ F<debian> directory, unpack it.
 
 =back
 
+=item B<--no-conf> B<--noconf>
+
+Ignore the configuration files. This must be the first option.
+
 =back
 
 B<VCS-SPECIFIC OPTIONS>
@@ -226,6 +230,8 @@ This variable sets the username for authenticated mode. It can be overridden
 with the B<--user> option. Setting this variable does not imply the use of
 authenticated mode, it still has to be activated with B<--auth>.
 
+$modified_conf_msg
+
 =back
 
 =head1 SEE ALSO
@@ -251,34 +257,26 @@ use File::Copy qw/copy/;
 use File::Temp qw/tempdir/;
 use Cwd;
 use Devscripts::Compression;
+use Devscripts::Confvar;
 use Devscripts::Versort;
 
 my @files = ();    # files to checkout
 
 my $compression_re = compression_get_file_extension_regex();
 
-# <snippet from="bts.pl">
-# <!-- TODO we really need to factor out in a Perl module the
-#      configuration file parsing code -->
-my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-my %config_vars  = (
-    'DEBCHECKOUT_AUTH_URLS' => '',
-    'DEBCHECKOUT_SOURCE'    => 'auto',
-    'DEBCHECKOUT_USER'      => '',
+my $modified_conf_msg;
+my $cfg_auth_urls = '';
+my $cfg_source    = 'auto';
+my $cfg_user      = '';
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('DEBCHECKOUT_AUTH_URLS', \$cfg_auth_urls),
+    Devscripts::Confvar::str(
+        'DEBCHECKOUT_SOURCE', \$cfg_source,
+        '^(never|auto|download-only|always)$'
+    ),
+    Devscripts::Confvar::str('DEBCHECKOUT_USER', \$cfg_user),
 );
-my %config_default = %config_vars;
-my $shell_cmd;
-# Set defaults
-foreach my $var (keys %config_vars) {
-    $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-}
-$shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-$shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-# Read back values
-foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-my $shell_out = `/bin/bash -c '$shell_cmd'`;
-@config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-# </snippet>
 
 my $lwp_broken;
 my $ua;
@@ -436,7 +434,7 @@ sub set_destdir($$@) {
 # only on user defined rules*
 sub user_set_auth($$) {
     my ($repo_type, $url) = @_;
-    my @rules = split ' ', $config_vars{'DEBCHECKOUT_AUTH_URLS'};
+    my @rules = split ' ', $cfg_auth_urls;
     while (my $pat = shift @rules) {    # read pairs for s/$pat/$subst/
         my $subst = shift @rules
           or die
@@ -1115,8 +1113,8 @@ sub main() {
     my $user       = "";    # login name (authenticated mode only)
     my $browse_url = "";    # online browsable repository URL
     my $git_track  = "";    # list of remote GIT branches to --track
-    my $unpack_source
-      = $config_vars{DEBCHECKOUT_SOURCE};    # retrieve and unpack orig.tar.gz
+    my $unpack_source       # retrieve and unpack orig.tar.gz
+      = $cfg_source;
     GetOptions(
         "auth|a"      => \$auth,
         "help|h"      => sub { pod2usage({ -exitval => 0, -verbose => 1 }); },
@@ -1128,6 +1126,7 @@ sub main() {
         "file|f=s"    => sub { push(@files, $_[1]); },
         "git-track=s" => \$git_track,
         "source=s"    => \$unpack_source,
+        'noconf|no-conf' => sub { die '--noconf must be first option'; },
     ) or pod2usage({ -exitval => 3 });
     pod2usage({ -exitval => 3 }) if ($#ARGV < 0 or $#ARGV > 1);
     pod2usage({
@@ -1145,7 +1144,7 @@ sub main() {
     $auth = 1 if length $user;
 
     # set user from the config file to be used with -a|--auth without -u|--user
-    $user = $config_vars{DEBCHECKOUT_USER} unless $user;
+    $user = $cfg_user unless $user;
 
     $destdir = $ARGV[1] if $#ARGV > 0;
     ($pkg, $version) = split(/=/, $ARGV[0]);

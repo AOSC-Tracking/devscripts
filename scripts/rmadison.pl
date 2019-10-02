@@ -22,6 +22,7 @@ use strict;
 use warnings;
 use File::Basename;
 use Getopt::Long qw(:config bundling permute no_getopt_compat);
+use Devscripts::Confvar;
 
 BEGIN {
     pop @INC if $INC[-1] eq '.';
@@ -61,6 +62,7 @@ my $default_url = 'debian';
 if (system('dpkg-vendor', '--is', 'ubuntu') == 0) {
     $default_url = 'ubuntu';
 }
+my $modified_conf_msg;
 
 sub usage($$) {
     my ($fd, $exit) = @_;
@@ -87,9 +89,12 @@ Display information about PACKAGE(s).
   -u, --url=URL              use URL instead of $url
 
   --noconf, --no-conf        don\'t read devscripts configuration files
+                             (must be the first option)
 
 ARCH, COMPONENT and SUITE can be comma (or space) separated lists, e.g.
     --architecture=m68k,i386
+
+$modified_conf_msg
 
 Aliases for URLs:
 EOT
@@ -100,43 +105,25 @@ EOT
 }
 
 my $params;
-my $default_arch;
-my $ssl_ca_file;
-my $ssl_ca_path;
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    shift;
-} else {
-    # We don't have any predefined variables, but allow any of the form
-    # RMADISON_URL_MAP_SHORTCODE=URL
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my @config_vars  = ();
-
-    my $shell_cmd;
-    # Set defaults
-    $shell_cmd .= qq[unset `set | grep "^RMADISON_" | cut -d= -f1`;\n];
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    $shell_cmd .= 'for var in `set | grep "^RMADISON_" | cut -d= -f1`; do ';
-    $shell_cmd .= 'eval echo $var=\$$var; done;' . "\n";
-    # Read back values
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars = split /\n/, $shell_out, -1;
-
-    foreach my $confvar (@config_vars) {
-        if ($confvar =~ /^RMADISON_URL_MAP_([^=]*)=(.*)$/) {
-            $url_map{ lc($1) } = $2;
-        } elsif ($confvar =~ /^RMADISON_DEFAULT_URL=(.*)$/) {
-            $default_url = $1;
-        } elsif ($confvar =~ /^RMADISON_ARCHITECTURE=(.*)$/) {
-            $default_arch = $1;
-        } elsif ($confvar =~ /^RMADISON_SSL_CA_FILE=(.*)$/) {
-            $ssl_ca_file = $1;
-        } elsif ($confvar =~ /^RMADISON_SSL_CA_PATH=(.*)$/) {
-            $ssl_ca_path = $1;
+my $default_arch = '';
+my $ssl_ca_file  = '';
+my $ssl_ca_path  = '';
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('RMADISON_ARCHITECTURE', \$default_arch),
+    Devscripts::Confvar::str('RMADISON_SSL_CA_FILE',  \$ssl_ca_file),
+    Devscripts::Confvar::str('RMADISON_SSL_CA_PATH',  \$ssl_ca_path),
+    Devscripts::Confvar::str('RMADISON_DEFAULT_URL',  \$default_url),
+    Devscripts::Confvar::pattern(
+        '^RMADISON_URL_MAP_',
+        sub {
+            my ($key, $value) = @_;
+            $key =~ s/^RMADISON_URL_MAP_//;
+            $key = lc $key;
+            $url_map{$key} = $value;
         }
-    }
-}
+    ),
+);
 
 unless (
     GetOptions(

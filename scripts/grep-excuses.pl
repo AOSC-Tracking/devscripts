@@ -25,6 +25,7 @@ use warnings;
 use Data::Dumper;
 use File::Basename;
 use File::HomeDir;
+use Devscripts::Confvar;
 
 sub require_friendly ($) {
     my ($mod) = @_;
@@ -42,7 +43,7 @@ END
 
 open DEBUG, ">/dev/null" or die $!;
 my $do_autoremovals = 1;
-my $do_autopkgtests;
+my $do_autopkgtests = '';
 
 my $term_size_broken;
 
@@ -95,7 +96,6 @@ Options:
   --version           Give version information
   --debug             Print debugging output to stderr
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -129,45 +129,12 @@ sub wipnity {
     }
 }
 
-# Now start by reading configuration files and then command line
-# The next stuff is boilerplate
-
-my $string;
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'GREP_EXCUSES_MAINTAINER'   => '',
-        'GREP_EXCUSES_AUTOPKGTESTS' => 0,
-    );
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= "$var='$config_vars{$var}';\n";
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $string          = $config_vars{'GREP_EXCUSES_MAINTAINER'};
-    $do_autopkgtests = $config_vars{'GREP_EXCUSES_AUTOPKGTESTS'};
-}
+my $string = '';
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('GREP_EXCUSES_MAINTAINER', \$string),
+    Devscripts::Confvar::bool('GREP_EXCUSES_AUTOPKGTESTS', \$do_autopkgtests),
+);
 
 while (@ARGV and $ARGV[0] =~ /^-/) {
     if ($ARGV[0] eq '--wipnity' or $ARGV[0] eq '-w') {

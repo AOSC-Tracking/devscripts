@@ -1,0 +1,336 @@
+#!/usr/bin/perl
+# Helper for tests of Devscripts::Confvar.
+
+# Copyright 2018-2019 Nicolas Boulenguez <nicolas@debian.org>
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+use strict;
+use warnings;
+
+# So that confvar/.devscripts is used instead of ~/.devscripts.
+$ENV{HOME} = 'confvar';
+
+BEGIN {
+    unshift @INC, '../lib' unless @ARGV and $ARGV[0] eq '--installed';
+}
+use Devscripts::Confvar;
+$Devscripts::Confvar::confvar_sh = '../confvar.sh'
+  unless @ARGV and $ARGV[0] eq '--installed';
+
+my @args;
+my @tests;
+
+my $str_space = 'default';
+push @args, Devscripts::Confvar::str('str_space', \$str_space);
+push @tests, sub { die unless $str_space eq 'bla bla'; };
+
+my $str_tab = 'default';
+push @args, Devscripts::Confvar::str('str_tab', \$str_tab);
+push @tests, sub { die unless $str_tab eq 'bla	bla'; };
+
+my $str_double_quote = 'default';
+push @args, Devscripts::Confvar::str('str_double_quote', \$str_double_quote);
+push @tests, sub { die unless $str_double_quote eq 'bla"bla'; };
+
+my $str_single_quote = 'default';
+push @args, Devscripts::Confvar::str('str_single_quote', \$str_single_quote);
+push @tests, sub { die unless $str_single_quote eq q{bla'bla}; };
+
+my $str_dollar = 'default';
+push @args, Devscripts::Confvar::str('str_dollar', \$str_dollar);
+push @tests, sub { die unless $str_dollar eq 'bla$bla'; };
+
+my $str_backslash = 'default';
+push @args, Devscripts::Confvar::str('str_backslash', \$str_backslash);
+push @tests, sub { die unless $str_backslash eq 'bla\bla'; };
+
+my $str_printf_bn = 'default';
+push @args, Devscripts::Confvar::str('str_printf_bn', \$str_printf_bn);
+push @tests, sub { die unless $str_printf_bn eq 'bla\nbla'; };
+
+my $str_new_line = 'default';
+push @args, Devscripts::Confvar::str('str_new_line', \$str_new_line);
+push @tests, sub {
+    die unless $str_new_line eq 'bla
+bla';
+};
+
+my $empty_noconf = '';
+push @args, Devscripts::Confvar::str('empty_noconf', \$empty_noconf);
+push @tests, sub { die unless $empty_noconf eq ''; };
+
+my $empty_empty = '';
+push @args, Devscripts::Confvar::str('empty_empty', \$empty_empty);
+push @tests, sub { die unless $empty_empty eq ''; };
+
+my $empty_nonempty = '';
+push @args, Devscripts::Confvar::str('empty_nonempty', \$empty_nonempty);
+push @tests, sub { die unless $empty_nonempty eq 'nonempty'; };
+
+my $nonempty_noconf = 'nonempty';
+push @args, Devscripts::Confvar::str('nonempty_noconf', \$nonempty_noconf);
+push @tests, sub { die unless $nonempty_noconf eq 'nonempty'; };
+
+my $nonempty_default = 'bla';
+push @args, Devscripts::Confvar::str('nonempty_default', \$nonempty_default);
+push @tests, sub { die unless $nonempty_default eq 'bla'; };
+
+my $nonempty_nonemptynondefault = 'nonempty';
+push @args,
+  Devscripts::Confvar::str('nonempty_nonemptynondefault',
+    \$nonempty_nonemptynondefault);
+push @tests,
+  sub { die unless $nonempty_nonemptynondefault eq 'nonemptynondefault'; };
+
+my $nonempty_empty = 'nonempty';
+push @args, Devscripts::Confvar::str('nonempty_empty', \$nonempty_empty);
+push @tests, sub { die unless $nonempty_empty eq ''; };
+
+my $re_empty_empty = 'default';
+push @args, Devscripts::Confvar::str('re_empty_empty', \$re_empty_empty, '');
+push @tests, sub { die unless $re_empty_empty eq ''; };
+
+my $re_empty_a = 'default';
+push @args, Devscripts::Confvar::str('re_empty_a', \$re_empty_a, '');
+push @tests, sub { die unless $re_empty_a eq 'a'; };
+
+my $re_dot_empty = 'default';
+push @args, Devscripts::Confvar::str('re_dot_empty', \$re_dot_empty, '.');
+push @tests, sub { die unless $re_dot_empty eq 'default'; };
+
+my $re_dot_a = 'default';
+push @args, Devscripts::Confvar::str('re_dot_a', \$re_dot_a, '.');
+push @tests, sub { die unless $re_dot_a eq 'a'; };
+
+my $re_dot_ab = 'default';
+push @args, Devscripts::Confvar::str('re_dot_ab', \$re_dot_ab, '.');
+push @tests, sub { die unless $re_dot_ab eq 'ab'; };
+
+my $re_defok_noconf = 'blue';
+push @args,
+  Devscripts::Confvar::str('re_defok_noconf', \$re_defok_noconf,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defok_noconf eq 'blue'; };
+
+my $re_defok_invalid = 'blue';
+push @args,
+  Devscripts::Confvar::str('re_defok_invalid', \$re_defok_invalid,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defok_invalid eq 'blue'; };
+
+my $re_defok_default = 'blue';
+push @args,
+  Devscripts::Confvar::str('re_defok_default', \$re_defok_default,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defok_default eq 'blue'; };
+
+my $re_defok_nondef = 'blue';
+push @args,
+  Devscripts::Confvar::str('re_defok_nondef', \$re_defok_nondef,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defok_nondef eq 'red'; };
+
+my $re_defko_noconf = 'green';
+push @args,
+  Devscripts::Confvar::str('re_defko_noconf', \$re_defko_noconf,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defko_noconf eq 'green'; };
+
+my $re_defko_invalid = 'green';
+push @args,
+  Devscripts::Confvar::str('re_defko_invalid', \$re_defko_invalid,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defko_invalid eq 'green'; };
+
+my $re_defko_default = 'green';
+push @args,
+  Devscripts::Confvar::str('re_defko_default', \$re_defko_default,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defko_default eq 'green'; };
+
+my $re_defko_nondef = 'green';
+push @args,
+  Devscripts::Confvar::str('re_defko_nondef', \$re_defko_nondef,
+    '^(red|blue)$');
+push @tests, sub { die unless $re_defko_nondef eq 'blue'; };
+
+my $re_a_empty = 'default';
+push @args, Devscripts::Confvar::str('re_a_empty', \$re_a_empty, 'a');
+push @tests, sub { die unless $re_a_empty eq 'default'; };
+
+my $re_a_ba = 'default';
+push @args, Devscripts::Confvar::str('re_a_ba', \$re_a_ba, 'a');
+push @tests, sub { die unless $re_a_ba eq 'ba'; };
+
+my $re_0 = 'default';
+push @args, Devscripts::Confvar::str('re_0', \$re_0, '^[012]$');
+push @tests, sub { die unless $re_0 eq '0'; };
+
+my $check_dirname_level = $Devscripts::Confvar::default_check_dirname_level;
+push @args,  Devscripts::Confvar::check_dirname_level(\$check_dirname_level);
+push @tests, sub { die unless $check_dirname_level eq '2'; };
+
+my $check_dirname_regex = $Devscripts::Confvar::default_check_dirname_regex;
+push @args,  Devscripts::Confvar::check_dirname_regex(\$check_dirname_regex);
+push @tests, sub { die unless $check_dirname_regex eq 'bla'; };
+
+my $bool_undef_noconf = undef;
+push @args,
+  Devscripts::Confvar::bool('bool_undef_noconf', \$bool_undef_noconf);
+push @tests, sub { die if defined $bool_undef_noconf; };
+
+my $bool_undef_invalid = undef;
+push @args,
+  Devscripts::Confvar::bool('bool_undef_invalid', \$bool_undef_invalid);
+push @tests, sub { die if defined $bool_undef_invalid; };
+
+my $bool_undef_no = undef;
+push @args, Devscripts::Confvar::bool('bool_undef_no', \$bool_undef_no);
+push @tests, sub { die if defined $bool_undef_no; };
+
+my $bool_undef_yes = undef;
+push @args, Devscripts::Confvar::bool('bool_undef_yes', \$bool_undef_yes);
+push @tests, sub { die unless $bool_undef_yes eq 1; };
+
+my $bool_empty_noconf = '';
+push @args,
+  Devscripts::Confvar::bool('bool_empty_noconf', \$bool_empty_noconf);
+push @tests, sub { die unless $bool_empty_noconf eq ''; };
+
+my $bool_empty_invalid = '';
+push @args,
+  Devscripts::Confvar::bool('bool_empty_invalid', \$bool_empty_invalid);
+push @tests, sub { die unless $bool_empty_invalid eq ''; };
+
+my $bool_empty_no = '';
+push @args, Devscripts::Confvar::bool('bool_empty_no', \$bool_empty_no);
+push @tests, sub { die unless $bool_empty_no eq ''; };
+
+my $bool_empty_yes = '';
+push @args, Devscripts::Confvar::bool('bool_empty_yes', \$bool_empty_yes);
+push @tests, sub { die unless $bool_empty_yes eq 1; };
+
+my $bool_0_noconf = 0;
+push @args, Devscripts::Confvar::bool('bool_0_noconf', \$bool_0_noconf);
+push @tests, sub { die unless $bool_0_noconf eq 0; };
+
+my $bool_0_invalid = 0;
+push @args, Devscripts::Confvar::bool('bool_0_invalid', \$bool_0_invalid);
+push @tests, sub { die unless $bool_0_invalid eq 0; };
+
+my $bool_0_no = 0;
+push @args, Devscripts::Confvar::bool('bool_0_no', \$bool_0_no);
+push @tests, sub { die unless $bool_0_no eq 0; };
+
+my $bool_0_yes = 0;
+push @args, Devscripts::Confvar::bool('bool_0_yes', \$bool_0_yes);
+push @tests, sub { die unless $bool_0_yes eq 1; };
+
+my $bool_3_noconf = 3;
+push @args, Devscripts::Confvar::bool('bool_3_noconf', \$bool_3_noconf);
+push @tests, sub { die unless $bool_3_noconf eq 3; };
+
+my $bool_3_invalid = 3;
+push @args, Devscripts::Confvar::bool('bool_3_invalid', \$bool_3_invalid);
+push @tests, sub { die unless $bool_3_invalid eq 3; };
+
+my $bool_3_no = 3;
+push @args, Devscripts::Confvar::bool('bool_3_no', \$bool_3_no);
+push @tests, sub { die unless $bool_3_no eq ''; };
+
+my $bool_3_yes = 3;
+push @args, Devscripts::Confvar::bool('bool_3_yes', \$bool_3_yes);
+push @tests, sub { die unless $bool_3_yes eq 3; };
+
+my @pattern_keys   = ('wildcard_1', 'wildcard_2');
+my @pattern_values = ('bla1',       'bla2');
+push @args, Devscripts::Confvar::pattern(
+    '^wildcard_',
+    sub {
+        die unless scalar @_ == 2;
+        die unless $_[0] eq shift @pattern_keys;
+        die unless $_[1] eq shift @pattern_values;
+    });
+
+my @params1_got      = ();
+my @params1_expected = ('a', 'b', 'c', 'd');
+push @args, Devscripts::Confvar::params('params1', \@params1_got);
+push @tests,
+  sub { die unless join(" ", @params1_got) eq join(" ", @params1_expected); };
+my @params2_got      = ();
+my @params2_expected = ();
+push @args, Devscripts::Confvar::params('params2', \@params2_got);
+push @tests,
+  sub { die unless join(" ", @params2_got) eq join(" ", @params2_expected); };
+my @params_got = ();
+my @params_expected
+  = ('space', 'tab', q{squote'dquote"dollar$backslash\bn\nfinished});
+push @args, Devscripts::Confvar::params('params', \@params_got);
+push @tests,
+  sub { die unless join(" ", @params_got) eq join(" ", @params_expected); };
+
+my $modified_conf_msg;
+Devscripts::Confvar::parse(\$modified_conf_msg, @args);
+foreach (@tests) {
+    &$_;
+}
+my $modified_conf_msg_expected = <<"EOF";
+Default settings modified by devscripts configuration files:
+  str_space='bla bla' instead of 'default'
+  str_tab='bla	bla' instead of 'default'
+  str_double_quote='bla\"bla' instead of 'default'
+  str_single_quote='bla'bla' instead of 'default'
+  str_dollar='bla\$bla' instead of 'default'
+  str_backslash='bla\\bla' instead of 'default'
+  str_printf_bn='bla\\nbla' instead of 'default'
+  str_new_line='bla
+bla' instead of 'default'
+  empty_nonempty='nonempty' instead of ''
+  nonempty_nonemptynondefault='nonemptynondefault' instead of 'nonempty'
+  nonempty_empty='' instead of 'nonempty'
+  re_empty_empty='' instead of 'default'
+  re_empty_a='a' instead of 'default'
+  re_dot_a='a' instead of 'default'
+  re_dot_ab='ab' instead of 'default'
+  re_defok_nondef='red' instead of 'blue'
+  re_defko_nondef='blue' instead of 'green'
+  re_a_ba='ba' instead of 'default'
+  re_0='0' instead of 'default'
+  DEVSCRIPTS_CHECK_DIRNAME_LEVEL='2' instead of '1'
+  DEVSCRIPTS_CHECK_DIRNAME_REGEX='bla' instead of 'PACKAGE(-.+)?'
+  bool_undef_yes='yes' instead of 'no'
+  bool_empty_yes='yes' instead of 'no'
+  bool_0_yes='yes' instead of 'no'
+  bool_3_no='no' instead of 'yes'
+  wildcard_1='bla1' has a key matching '^wildcard_'
+  wildcard_2='bla2' has a key matching '^wildcard_'
+  params1 expands into words: 'a'
+  params1 expands into words: 'b'
+  params1 expands into words: 'c'
+  params1 expands into words: 'd'
+  params expands into words: 'space'
+  params expands into words: 'tab'
+  params expands into words: 'squote'dquote\"dollar\$backslash\\bn\\nfinished'
+EOF
+if ("$modified_conf_msg\n" ne $modified_conf_msg_expected) {
+    # open (my $fh1, '>', 'tmp1') or die;
+    # print $fh1 $modified_conf_msg_expected;
+    # close $fh1;
+    # open (my $fh2, '>', 'tmp2') or die;
+    # print $fh2 $Devscripts::Confvar::modified_conf_msg;
+    # close $fh2;
+    # system ('diff', '-u', 'tmp1', 'tmp2');
+    die;
+}

@@ -15,7 +15,6 @@
 set -e
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -64,89 +63,14 @@ of the GNU General Public License, version 2.
 EOF
 }
 
-# Boilerplate: set config variables
-DEFAULT_NMUDIFF_DELAY="XX"
-DEFAULT_NMUDIFF_MUTT="yes"
-DEFAULT_NMUDIFF_NEWREPORT="maybe"
-DEFAULT_BTS_SENDMAIL_COMMAND="/usr/sbin/sendmail"
-DEFAULT_NMUDIFF_PENDING=" pending"
-DEFAULT_MUTT_PRG="mutt"
-VARS="NMUDIFF_DELAY NMUDIFF_MUTT NMUDIFF_NEWREPORT BTS_SENDMAIL_COMMAND NMUDIFF_PENDING MUTT_PRG"
-# Don't think it's worth including this stuff
-# DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1
-# DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_REGEX='PACKAGE(-.+)?'
-# VARS="BTS_SENDMAIL_COMMAND DEVSCRIPTS_CHECK_DIRNAME_LEVEL DEVSCRIPTS_CHECK_DIRNAME_REGEX"
-
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep '^(NMUDIFF|BTS|DEVSCRIPTS)_')
-
-    # check sanity
-    case "$BTS_SENDMAIL_COMMAND" in
-	"") BTS_SENDMAIL_COMMAND=/usr/sbin/sendmail ;;
-	*) ;;
-    esac
-    if [ "$NMUDIFF_DELAY" = "XX" ]; then
-	# Fine
-	:
-    else
-	if ! [ "$NMUDIFF_DELAY" -ge 0 ] 2>/dev/null; then
-	    NMUDIFF_DELAY=XX
-	fi
-    fi
-    case "$NMUDIFF_MUTT" in
-	yes|no) ;;
-	*) NMUDIFF_MUTT=yes ;;
-    esac
-    case "$NMUDIFF_NEWREPORT" in
-	yes|no|maybe) ;;
-	*) NMUDIFF_NEWREPORT=maybe ;;
-    esac
-#    case "$DEVSCRIPTS_CHECK_DIRNAME_LEVEL" in
-#	0|1|2) ;;
-#	*) DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1 ;;
-#    esac
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
-
-# # synonyms
-# CHECK_DIRNAME_LEVEL="$DEVSCRIPTS_CHECK_DIRNAME_LEVEL"
-# CHECK_DIRNAME_REGEX="$DEVSCRIPTS_CHECK_DIRNAME_REGEX"
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+   --valid='^(XX|[0-9]+)$' NMUDIFF_DELAY=XX \
+   --valid='^(no|yes)$' NMUDIFF_MUTT=yes \
+   --valid='^(maybe|no|yes)$' NMUDIFF_NEWREPORT=maybe \
+   --valid=. NMUDIFF_PENDING=pending \
+   --valid=. NMUDIFF_MUTT_PRG=mutt \
+   --valid=. BTS_SENDMAIL_COMMAND=/usr/bin/sendmail
 
 # Need -o option to getopt or else it doesn't work
 # Removed: --long check-dirname-level:,check-dirname-regex: \

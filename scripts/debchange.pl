@@ -45,6 +45,7 @@ use Dpkg::Changelog::Parse qw(changelog_parse);
 use Dpkg::Control;
 use Dpkg::Version;
 use Devscripts::Compression;
+use Devscripts::Confvar;
 use Devscripts::Debbugs;
 use POSIX qw(locale_h strftime);
 
@@ -236,7 +237,6 @@ Options:
   With no options, one of -i or -a is chosen by looking at the release
   specified in the changelog.
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -253,102 +253,50 @@ EOF
 }
 
 # Start by setting default values
-my $check_dirname_level       = 1;
-my $check_dirname_regex       = 'PACKAGE(-.+)?';
-my $opt_p                     = 0;
-my $opt_query                 = 1;
-my $opt_release_heuristic     = 'changelog';
+my $check_dirname_level   = $Devscripts::Confvar::default_check_dirname_level;
+my $check_dirname_regex   = $Devscripts::Confvar::default_check_dirname_regex;
+my $opt_p                 = 0;
+my $opt_query             = 1;
+my $opt_release_heuristic = 'changelog';
 my $opt_release_heuristic_re  = '^(changelog|log)$';
 my $opt_multimaint            = 1;
 my $opt_multimaint_merge      = 0;
-my $opt_tz                    = undef;
+my $opt_tz                    = $ENV{TZ} || '';
 my $opt_t                     = '';
 my $opt_allow_lower           = '';
 my $opt_auto_nmu              = 1;
 my $opt_force_save_on_release = 1;
-my $opt_vendor                = undef;
+my $opt_vendor                = '';
 
 # Next, read configuration files and then command line
-# The next stuff is boilerplate
 
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DEBCHANGE_PRESERVE'             => 'no',
-        'DEBCHANGE_QUERY_BTS'            => 'yes',
-        'DEVSCRIPTS_CHECK_DIRNAME_LEVEL' => 1,
-        'DEVSCRIPTS_CHECK_DIRNAME_REGEX' => 'PACKAGE(-.+)?',
-        'DEBCHANGE_RELEASE_HEURISTIC'    => 'changelog',
-        'DEBCHANGE_MULTIMAINT'           => 'yes',
-        'DEBCHANGE_TZ'                   => $ENV{TZ},       # undef if TZ unset
-        'DEBCHANGE_MULTIMAINT_MERGE'     => 'no',
-        'DEBCHANGE_MAINTTRAILER'         => '',
-        'DEBCHANGE_LOWER_VERSION_PATTERN' => '',
-        'DEBCHANGE_AUTO_NMU'              => 'yes',
-        'DEBCHANGE_FORCE_SAVE_ON_RELEASE' => 'yes',
-        'DEBCHANGE_VENDOR'                => '',
-    );
-    $config_vars{'DEBCHANGE_TZ'} ||= '';
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'DEBCHANGE_PRESERVE'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_PRESERVE'} = 'no';
-    $config_vars{'DEBCHANGE_QUERY_BTS'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_QUERY_BTS'} = 'yes';
-    $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} =~ /^[012]$/
-      or $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} = 1;
-    $config_vars{'DEBCHANGE_RELEASE_HEURISTIC'} =~ $opt_release_heuristic_re
-      or $config_vars{'DEBCHANGE_RELEASE_HEURISTIC'} = 'changelog';
-    $config_vars{'DEBCHANGE_MULTIMAINT'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_MULTIMAINT'} = 'yes';
-    $config_vars{'DEBCHANGE_MULTIMAINT_MERGE'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_MULTIMAINT_MERGE'} = 'no';
-    $config_vars{'DEBCHANGE_AUTO_NMU'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_AUTO_NMU'} = 'yes';
-    $config_vars{'DEBCHANGE_FORCE_SAVE_ON_RELEASE'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCHANGE_FORCE_SAVE_ON_RELEASE'} = 'yes';
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $opt_p     = $config_vars{'DEBCHANGE_PRESERVE'} eq 'yes' ? 1 : 0;
-    $opt_query = $config_vars{'DEBCHANGE_QUERY_BTS'} eq 'no' ? 0 : 1;
-    $check_dirname_level   = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'};
-    $check_dirname_regex   = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_REGEX'};
-    $opt_release_heuristic = $config_vars{'DEBCHANGE_RELEASE_HEURISTIC'};
-    $opt_multimaint = $config_vars{'DEBCHANGE_MULTIMAINT'} eq 'no' ? 0 : 1;
-    $opt_tz         = $config_vars{'DEBCHANGE_TZ'};
-    $opt_multimaint_merge
-      = $config_vars{'DEBCHANGE_MULTIMAINT_MERGE'} eq 'no' ? 0 : 1;
-    $opt_t = ($config_vars{'DEBCHANGE_MAINTTRAILER'} eq 'no' ? 0 : 1)
-      if $config_vars{'DEBCHANGE_MAINTTRAILER'};
-    $opt_allow_lower = $config_vars{'DEBCHANGE_LOWER_VERSION_PATTERN'};
-    $opt_auto_nmu    = $config_vars{'DEBCHANGE_AUTO_NMU'} eq 'yes';
-    $opt_force_save_on_release
-      = $config_vars{'DEBCHANGE_FORCE_SAVE_ON_RELEASE'} eq 'yes' ? 1 : 0;
-    $opt_vendor = $config_vars{'DEBCHANGE_VENDOR'};
-}
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('DEBCHANGE_PRESERVE',  \$opt_p),
+    Devscripts::Confvar::bool('DEBCHANGE_QUERY_BTS', \$opt_query),
+    Devscripts::Confvar::str(
+        'DEBCHANGE_RELEASE_HEURISTIC', \$opt_release_heuristic,
+        $opt_release_heuristic_re
+    ),
+    Devscripts::Confvar::bool('DEBCHANGE_MULTIMAINT', \$opt_multimaint),
+    Devscripts::Confvar::str('DEBCHANGE_TZ', \$opt_tz),
+    Devscripts::Confvar::bool(
+        'DEBCHANGE_MULTIMAINT_MERGE', \$opt_multimaint_merge
+    ),
+    Devscripts::Confvar::bool('DEBCHANGE_MAINTTRAILER', \$opt_t),
+    Devscripts::Confvar::str(
+        'DEBCHANGE_LOWER_VERSION_PATTERN',
+        \$opt_allow_lower
+    ),
+    Devscripts::Confvar::bool('DEBCHANGE_AUTO_NMU', \$opt_auto_nmu),
+    Devscripts::Confvar::bool(
+        'DEBCHANGE_FORCE_SAVE_ON_RELEASE',
+        \$opt_force_save_on_release
+    ),
+    Devscripts::Confvar::str('DEBCHANGE_VENDOR', \$opt_vendor, '.'),
+    Devscripts::Confvar::check_dirname_level(\$check_dirname_level),
+    Devscripts::Confvar::check_dirname_regex(\$check_dirname_regex),
+);
 
 # We use bundling so that the short option behaviour is the same as
 # with older debchange versions.

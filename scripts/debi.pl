@@ -35,6 +35,7 @@ use Dpkg::Changelog::Parse qw(changelog_parse);
 use IPC::Run qw(run);
 use IO::Handle;
 use Dpkg::IPC;
+use Devscripts::Confvar;
 
 my $progname = basename($0, '.pl');    # the '.pl' is for when we're debugging
 my $modified_conf_msg;
@@ -71,7 +72,6 @@ Usage: $progname [options] [.changes file] [package ...]
     --help            Show this message
     --version         Show version and copyright information
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -105,7 +105,6 @@ Usage: $progname [options] [.changes file] [package ...]
     --help            Show this message
     --version         Show version and copyright information
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -125,61 +124,25 @@ the GNU General Public License, version 2 or later.
 EOF
 
 # Start by setting default values
-my $debsdir;
+my $debsdir = '..';
 my $debsdir_warning;
-my $check_dirname_level = 1;
-my $check_dirname_regex = 'PACKAGE(-.+)?';
+my $check_dirname_level = $Devscripts::Confvar::default_check_dirname_level;
+my $check_dirname_regex = $Devscripts::Confvar::default_check_dirname_regex;
 my $install_tool        = (-t STDOUT ? 'apt' : 'apt-get');
 
 # Next, read configuration files and then command line
-# The next stuff is boilerplate
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DEBRELEASE_DEBS_DIR'            => '..',
-        'DEVSCRIPTS_CHECK_DIRNAME_LEVEL' => 1,
-        'DEVSCRIPTS_CHECK_DIRNAME_REGEX' => 'PACKAGE(-.+)?',
-    );
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} =~ /^[012]$/
-      or $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} = 1;
-    # We do not replace this with a default directory to avoid accidentally
-    # installing a broken package
-    $config_vars{'DEBRELEASE_DEBS_DIR'} =~ s%/+%/%;
-    $config_vars{'DEBRELEASE_DEBS_DIR'} =~ s%(.)/$%$1%;
-    $debsdir_warning
-      = "config file specified DEBRELEASE_DEBS_DIR directory $config_vars{'DEBRELEASE_DEBS_DIR'} does not exist!";
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $debsdir             = $config_vars{'DEBRELEASE_DEBS_DIR'};
-    $check_dirname_level = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'};
-    $check_dirname_regex = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_REGEX'};
-}
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('DEBRELEASE_DEBS_DIR', \$debsdir),
+    Devscripts::Confvar::check_dirname_level(\$check_dirname_level),
+    Devscripts::Confvar::check_dirname_regex(\$check_dirname_regex),
+);
+# We do not replace this with a default directory to avoid accidentally
+# installing a broken package
+$debsdir =~ s%/+%/%g;
+$debsdir =~ s%(.)/$%$1%;
+$debsdir_warning
+  = "config file specified DEBRELEASE_DEBS_DIR directory $debsdir does not exist!";
 
 # Command line options next
 my ($opt_help, $opt_version, $opt_a, $opt_t, $opt_debsdir, $opt_multi);

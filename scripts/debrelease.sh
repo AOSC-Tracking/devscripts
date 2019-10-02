@@ -24,7 +24,6 @@
 set -e
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -79,43 +78,12 @@ mustsetvar () {
     fi
 }
 
-# Boilerplate: set config variables
-DEFAULT_DEBRELEASE_UPLOADER=dupload
-DEFAULT_DEBRELEASE_DEBS_DIR=..
-DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1
-DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_REGEX='PACKAGE(-.+)?'
-VARS="DEBRELEASE_UPLOADER DEBRELEASE_DEBS_DIR DEVSCRIPTS_CHECK_DIRNAME_LEVEL DEVSCRIPTS_CHECK_DIRNAME_REGEX"
-
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep "^(DEBRELEASE|DEVSCRIPTS)_")
-
-    # check sanity
-    case "$DEBRELEASE_UPLOADER" in
-	dupload|dput) ;;
-	*) DEBRELEASE_UPLOADER=dupload ;;
-    esac
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    --valid='^(dupload|dput)$' DEBRELEASE_UPLOADER=dupload \
+    DEBRELEASE_DEB_DIRS=.. \
+    $devscripts_check_dirname_level \
+    $devscripts_check_dirname_regex
 
     # We do not replace this with a default directory to avoid accidentally
     # uploading a broken package
@@ -123,33 +91,6 @@ else
     if ! [ -d "$DEBRELEASE_DEBS_DIR" ]; then
 	debsdir_warning="config file specified DEBRELEASE_DEBS_DIR directory $DEBRELEASE_DEBS_DIR does not exist!"
     fi
-
-    case "$DEVSCRIPTS_CHECK_DIRNAME_LEVEL" in
-	0|1|2) ;;
-	*) DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1 ;;
-    esac
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
-
-
-# synonyms
-CHECK_DIRNAME_LEVEL="$DEVSCRIPTS_CHECK_DIRNAME_LEVEL"
-CHECK_DIRNAME_REGEX="$DEVSCRIPTS_CHECK_DIRNAME_REGEX"
-
 
 sourceonly=
 multiarch=

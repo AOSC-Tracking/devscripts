@@ -25,7 +25,6 @@ set -e
 
 PRECIOUS_FILES=0
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 HAVE_SIGNED=""
 NUM_SIGNED=0
 
@@ -257,59 +256,17 @@ check_already_signed () {
 # Unset GREP_OPTIONS for sanity
 unset GREP_OPTIONS
 
-# Boilerplate: set config variables
-DEFAULT_DEBSIGN_ALWAYS_RESIGN=
-DEFAULT_DEBSIGN_PROGRAM=
-DEFAULT_DEBSIGN_MAINT=
-DEFAULT_DEBSIGN_KEYID=
-DEFAULT_DEBRELEASE_DEBS_DIR=..
-VARS="DEBSIGN_ALWAYS_RESIGN DEBSIGN_PROGRAM DEBSIGN_MAINT"
-VARS="$VARS DEBSIGN_KEYID DEBRELEASE_DEBS_DIR"
-
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep '^(DEBSIGN|DEBRELEASE|DEVSCRIPTS)_')
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+  DEBSIGN_ALWAYS_RESIGN= \
+  DEBSIGN_PROGRAM= \
+  DEBSIGN_MAINT= \
+  DEBSIGN_KEYID= \
+  DEBRELEASE_DEBS_DIR=..
 
     # We do not replace this with a default directory to avoid accidentally
     # signing a broken package
     DEBRELEASE_DEBS_DIR="$(echo "${DEBRELEASE_DEBS_DIR%/}" | sed -e 's%/\+%/%g')"
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
 
 maint="$DEBSIGN_MAINT"
 signkey="$DEBSIGN_KEYID"

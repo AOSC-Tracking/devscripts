@@ -25,6 +25,7 @@ use File::Spec;
 use File::Path qw/ rmtree /;
 use File::Temp qw/ tempdir tempfile /;
 use Devscripts::Compression;
+use Devscripts::Confvar;
 use Devscripts::Versort;
 
 # Predeclare functions
@@ -95,7 +96,6 @@ Valid options are:
                           directory (default)
    --no-unpack-tarballs   Do not do so
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 
 Use the diffoscope package for deeper comparisons of .deb files.
@@ -114,9 +114,9 @@ EOF
 
 # Start by setting default values
 
-my $debsdir;
+my $debsdir = '..';
 my $debsdir_warning;
-my $ignore_dirs          = 1;
+my $compare_dirs         = '';          # boolean
 my $compare_control      = 1;
 my $controlfiles         = 'control';
 my $show_moved           = 0;
@@ -130,83 +130,32 @@ my $unpack_tarballs      = 1;
 my $quiet = 0;
 
 # Next, read read configuration files and then command line
-# The next stuff is boilerplate
+# DEBDIFF_WDIFF_OPT has been broken for a while.
+# The variable may probably be removed, since nobody ever noticed it.
 
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DEBDIFF_DIRS'                 => 'no',
-        'DEBDIFF_CONTROL'              => 'yes',
-        'DEBDIFF_CONTROLFILES'         => 'control',
-        'DEBDIFF_SHOW_MOVED'           => 'no',
-        'DEBDIFF_WDIFF_OPT'            => '',
-        'DEBDIFF_SHOW_DIFFSTAT'        => 'no',
-        'DEBDIFF_WDIFF_SOURCE_CONTROL' => 'no',
-        'DEBDIFF_AUTO_VER_SORT'        => 'no',
-        'DEBDIFF_UNPACK_TARBALLS'      => 'yes',
-        'DEBRELEASE_DEBS_DIR'          => '..',
-    );
-    my %config_default = %config_vars;
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('DEBDIFF_DIRS',    \$compare_dirs),
+    Devscripts::Confvar::bool('DEBDIFF_CONTROL', \$compare_control),
+    Devscripts::Confvar::str('DEBDIFF_CONTROLFILES', \$controlfiles),
+    Devscripts::Confvar::bool('DEBDIFF_SHOW_MOVED', \$show_moved),
+    Devscripts::Confvar::str('DEBDIFF_WDIFF_OPT', \$wdiff_opt, '^(-[plt])?$'),
+    Devscripts::Confvar::bool('DEBDIFF_SHOW_DIFFSTAT', \$show_diffstat),
+    Devscripts::Confvar::bool(
+        'DEBDIFF_WDIFF_SOURCE_CONTROL',
+        \$wdiff_source_control
+    ),
+    Devscripts::Confvar::bool('DEBDIFF_AUTO_VER_SORT',   \$auto_ver_sort),
+    Devscripts::Confvar::bool('DEBDIFF_UNPACK_TARBALLS', \$unpack_tarballs),
+    Devscripts::Confvar::str('DEBRELEASE_DEBS_DIR', \$debsdir),
+);
 
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= "$var='$config_vars{$var}';\n";
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'DEBDIFF_DIRS'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_DIRS'} = 'no';
-    $config_vars{'DEBDIFF_CONTROL'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_CONTROL'} = 'yes';
-    $config_vars{'DEBDIFF_SHOW_MOVED'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_SHOW_MOVED'} = 'no';
-    $config_vars{'DEBDIFF_SHOW_DIFFSTAT'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_SHOW_DIFFSTAT'} = 'no';
-    $config_vars{'DEBDIFF_WDIFF_SOURCE_CONTROL'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_WDIFF_SOURCE_CONTROL'} = 'no';
-    $config_vars{'DEBDIFF_AUTO_VER_SORT'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_AUTO_VER_SORT'} = 'no';
-    $config_vars{'DEBDIFF_UNPACK_TARBALLS'} =~ /^(yes|no)$/
-      or $config_vars{'DEBDIFF_UNPACK_TARBALLS'} = 'yes';
-    # We do not replace this with a default directory to avoid accidentally
-    # installing a broken package
-    $config_vars{'DEBRELEASE_DEBS_DIR'} =~ s%/+%/%;
-    $config_vars{'DEBRELEASE_DEBS_DIR'} =~ s%(.)/$%$1%;
-    $debsdir_warning
-      = "config file specified DEBRELEASE_DEBS_DIR directory $config_vars{'DEBRELEASE_DEBS_DIR'} does not exist!";
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $debsdir         = $config_vars{'DEBRELEASE_DEBS_DIR'};
-    $ignore_dirs     = $config_vars{'DEBDIFF_DIRS'} eq 'yes' ? 0 : 1;
-    $compare_control = $config_vars{'DEBDIFF_CONTROL'} eq 'no' ? 0 : 1;
-    $controlfiles    = $config_vars{'DEBDIFF_CONTROLFILES'};
-    $show_moved      = $config_vars{'DEBDIFF_SHOW_MOVED'} eq 'yes' ? 1 : 0;
-    $wdiff_opt = $config_vars{'DEBDIFF_WDIFF_OPT'} =~ /^-([plt])$/ ? $1 : '';
-    $show_diffstat = $config_vars{'DEBDIFF_SHOW_DIFFSTAT'} eq 'yes' ? 1 : 0;
-    $wdiff_source_control
-      = $config_vars{'DEBDIFF_WDIFF_SOURCE_CONTROL'} eq 'yes' ? 1 : 0;
-    $auto_ver_sort = $config_vars{'DEBDIFF_AUTO_VER_SORT'} eq 'yes' ? 1 : 0;
-    $unpack_tarballs
-      = $config_vars{'DEBDIFF_UNPACK_TARBALLS'} eq 'yes' ? 1 : 0;
-
-}
+# We do not replace this with a default directory to avoid accidentally
+# installing a broken package
+$debsdir =~ s%/+%/%g;
+$debsdir =~ s%(.)/$%$1%;
+$debsdir_warning
+  = "config file specified DEBRELEASE_DEBS_DIR directory $debsdir does not exist!";
 
 # Are they a pair of debs, changes or dsc files, or a list of debs?
 my $type     = '';
@@ -281,10 +230,10 @@ while (@ARGV) {
     } elsif ($ARGV[0] =~ s/^--debs-dir=//) {
         $opt_debsdir = shift;
     } elsif ($ARGV[0] =~ /^(--dirs|-d)$/) {
-        $ignore_dirs = 0;
+        $compare_dirs = 1;
         shift;
     } elsif ($ARGV[0] eq '--nodirs') {
-        $ignore_dirs = 1;
+        $compare_dirs = '';
         shift;
     } elsif ($ARGV[0] =~ /^(--quiet|-q)$/) {
         $quiet = 1;
@@ -1065,7 +1014,7 @@ sub process_debc($$) {
     @filelist = grep !m|   /$|, split /\n/, $data;   # don't bother keeping '/'
 
     # Are we keeping directory names in our filelists?
-    if ($ignore_dirs) {
+    unless ($compare_dirs) {
         @filelist = grep !m|/$|, @filelist;
     }
 

@@ -113,6 +113,11 @@ Show version and copyright information.
 Use the specified tool to gain root privileges before installing.
 Ignored if used without the B<--install> switch.
 
+=item B<--no-conf>, B<--noconf>
+
+Do not read any configuration files.  This can only be used as the
+first option given on the command-line.
+
 =back
 
 =head1 AUTHOR
@@ -138,53 +143,29 @@ use Dpkg::IPC;
 use Dpkg::Deps;
 use FileHandle;
 use Text::ParseWords;
+use Devscripts::Confvar;
 
 my $progname = basename($0);
+my $modified_conf_msg;
 my $opt_install;
 my $opt_remove = 0;
 my ($opt_help, $opt_version, $opt_arch, $opt_dep, $opt_indep, $opt_hostarch,
     $opt_buildarch);
 my $control;
-my $install_tool;
-my $root_cmd;
+my $install_tool
+  = '/usr/bin/apt-get -o Debug::pkgProblemResolver=yes --no-install-recommends';
+# TODO: this setting seems unused. Remove the associated stuff?
+my $root_cmd = '';
 my @packages;
 
-my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-my %config_vars  = (
-    'MKBUILDDEPS_TOOL' =>
-'/usr/bin/apt-get -o Debug::pkgProblemResolver=yes --no-install-recommends',
-    'MKBUILDDEPS_REMOVE_AFTER_INSTALL' => 'no',
-    'MKBUILDDEPS_ROOTCMD'              => '',
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('MKBUILDDEPS_TOOL', \$install_tool, '.'),
+    Devscripts::Confvar::bool(
+        'MKBUILDDEPS_REMOVE_AFTER_INSTALL', \$opt_remove
+    ),
+    Devscripts::Confvar::str('MKBUILDDEPS_ROOTCMD', \$root_cmd),
 );
-my %config_default = %config_vars;
-
-my $shell_cmd;
-# Set defaults
-foreach my $var (keys %config_vars) {
-    $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-}
-$shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-$shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-# Read back values
-foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-my $shell_out = `/bin/bash -c '$shell_cmd'`;
-@config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-# Check validity
-$config_vars{'MKBUILDDEPS_TOOL'} =~ /./
-  or $config_vars{'MKBUILDDEPS_TOOL'} = $config_default{'MKBUILDDEPS_TOOL'};
-$config_vars{'MKBUILDDEPS_REMOVE_AFTER_INSTALL'} =~ /^(yes|no)$/
-  or $config_vars{'MKBUILDDEPS_REMOVE_AFTER_INSTALL'}
-  = $config_default{'MKBUILDDEPS_REMOVE_AFTER_INSTALL'};
-$config_vars{'MKBUILDDEPS_ROOTCMD'} =~ /./
-  or $config_vars{'MKBUILDDEPS_ROOTCMD'}
-  = $config_default{'MKBUILDDEPS_ROOTCMD'};
-
-$install_tool = $config_vars{'MKBUILDDEPS_TOOL'};
-
-if ($config_vars{'MKBUILDDEPS_REMOVE_AFTER_INSTALL'} =~ /yes/) {
-    $opt_remove = 1;
-}
 
 sub usage {
     my ($exitval) = @_;
@@ -193,18 +174,7 @@ sub usage {
     pod2usage({ -exitval => 'NOEXIT', -verbose => $verbose });
 
     if ($verbose) {
-        my $modified_conf_msg;
-        foreach my $var (sort keys %config_vars) {
-            if ($config_vars{$var} ne $config_default{$var}) {
-                $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-            }
-        }
-        $modified_conf_msg ||= "  (none)\n";
-        chomp $modified_conf_msg;
-        print <<EOF;
-Default settings modified by devscripts configuration files:
-$modified_conf_msg
-EOF
+        print "$modified_conf_msg\n";
     }
 
     exit $exitval;
@@ -222,6 +192,8 @@ GetOptions(
     "build-dep|B"   => \$opt_dep,
     "build-indep|A" => \$opt_indep,
     "root-cmd|s=s"  => \$root_cmd,
+    'noconf|no-conf' =>
+      sub { die '--noconf must come first on the command line'; },
 ) or usage(1);
 
 usage(0) if ($opt_help);

@@ -49,9 +49,13 @@ usage () {
     --path          Specify directory GPG binary is located on remote host
     --help          Show this message
     --version       Show version and copyright information
+    --noconf --no-conf Ignore configuration files. Must be first option.
+
   If a changes or dscfile is specified, it is signed, otherwise
   debian/changelog is parsed to find the changes file.  The signing
-  is performed on remotehost using ssh and debsign."
+  is performed on remotehost using ssh and debsign.
+
+$MODIFIED_CONF_MSG"
 }
 
 version () {
@@ -88,16 +92,9 @@ unset IFS
 PATH=/usr/local/bin:/usr/bin:/bin
 umask `perl -e 'printf "%03o\n", umask | 022'`
 
-eval $(
-    set +e
-    for var in $VARS; do
-        eval "$var=\$DEFAULT_$var"
-    done
-    for file in /etc/devscripts.conf ~/.devscripts; do
-      [ -r $file ] && . $file
-    done
-
-    set | egrep '^DEBRSIGN_')
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    DEBRSIGN_PGP_PATH=
 
 signargs=
 while [ $# != 0 ]

@@ -4,7 +4,6 @@ set -e
 # Subscribe to the PTS for a specified package for a limited length of time
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -50,52 +49,9 @@ if [ "$PROGNAME" = "pts-unsubscribe" ]; then
     ACTION="unsubscribe"
 fi
 
-# Boilerplate: set config variables
-DEFAULT_PTS_UNTIL='now + 30 days'
-VARS="PTS_UNTIL"
-
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep '^PTS_')
-
-    # check sanity - nothing to do here (at will complain if it's illegal)
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    PTS_UNTIL='now + 30 days'
 
 # Will bomb out if there are unrecognised options
 TEMP=$(getopt -s bash -o "u:" \

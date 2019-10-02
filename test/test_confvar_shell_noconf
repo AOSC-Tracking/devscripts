@@ -1,0 +1,43 @@
+#!/bin/sh
+# Test confvar.sh as shell snippet with --noconf.
+
+# Copyright 2018-2019 Nicolas Boulenguez <nicolas@debian.org>
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+set -Cefu
+
+# So that confvar/.devscripts is used instead of ~/.devscripts.
+export HOME=confvar
+
+if [ "${1:-}" = --installed ]; then
+    confvar_sh=/usr/share/devscripts/confvar.sh
+else
+    confvar_sh=../confvar.sh
+fi
+set -- --no-conf
+
+. $confvar_sh
+
+# --no-conf removed
+test $# = 0
+
+confvar_parse \
+    str_space=default
+
+# configuration not parsed
+test "$str_space" = default
+test "$MODIFIED_CONF_MSG" = \
+'Default settings modified by devscripts configuration files:
+  (no configuration files read)'

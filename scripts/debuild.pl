@@ -57,6 +57,7 @@ use Dpkg::Changelog::Parse qw(changelog_parse);
 use Dpkg::IPC;
 use IO::Handle;                         # for flushing
 use vars qw(*BUILD *OLDOUT *OLDERR);    # prevent a warning
+use Devscripts::Confvar;
 
 my $progname = basename($0);
 my $modified_conf_msg;
@@ -144,7 +145,6 @@ Second usage method:
     For available dpkg-buildpackage and lintian options, see their
     respective manpages.
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -162,15 +162,12 @@ EOF
 }
 
 # Start by reading configuration files and then command line
-# The next stuff is somewhat boilerplate and somewhat not.
-# It's complicated by the fact that the config files are in shell syntax,
-# and we don't want to have to write a general shell parser in Perl.
-# So we'll get the shell to do the work.  Yuck.
 # We allow DEBUILD_PRESERVE_ENVVARS="VAR1,VAR2,VAR3"
 # and DEBUILD_SET_ENVVAR_VAR1=VAL1, DEBUILD_SET_ENVVAR_VAR2=VAR2.
 
 # Set default values before we start
-my $preserve_env = 0;
+my $preserve_env     = 0;
+my $preserve_envvars = '';
 my %save_vars;
 my $root_command       = '';
 my $run_lintian        = 1;
@@ -179,8 +176,8 @@ my @dpkg_extra_opts    = ();
 my @lintian_extra_opts = ();
 my @lintian_opts       = ();
 my $checkbuilddep;
-my $check_dirname_level = 1;
-my $check_dirname_regex = 'PACKAGE(-.+)?';
+my $check_dirname_level = $Devscripts::Confvar::default_check_dirname_level;
+my $check_dirname_regex = $Devscripts::Confvar::default_check_dirname_regex;
 my $logging             = 0;
 my $tgz_check           = 1;
 my $prepend_path        = '';
@@ -247,155 +244,61 @@ if (@ARGV and $ARGV[0] eq '--cvs-debuild') {
     }
 }
 
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DEBUILD_PRESERVE_ENV'                => 'no',
-        'DEBUILD_PRESERVE_ENVVARS'            => '',
-        'DEBUILD_LINTIAN'                     => 'yes',
-        'DEBUILD_ROOTCMD'                     => $root_command,
-        'DEBUILD_TGZ_CHECK'                   => 'yes',
-        'DEBUILD_DPKG_BUILDPACKAGE_HOOK'      => '',
-        'DEBUILD_CLEAN_HOOK'                  => '',
-        'DEBUILD_DPKG_SOURCE_HOOK'            => '',
-        'DEBUILD_BUILD_HOOK'                  => '',
-        'DEBUILD_BINARY_HOOK'                 => '',
-        'DEBUILD_DPKG_GENCHANGES_HOOK'        => '',
-        'DEBUILD_FINAL_CLEAN_HOOK'            => '',
-        'DEBUILD_LINTIAN_HOOK'                => '',
-        'DEBUILD_SIGNING_HOOK'                => '',
-        'DEBUILD_PREPEND_PATH'                => '',
-        'DEBUILD_POST_DPKG_BUILDPACKAGE_HOOK' => '',
-        'DEBUILD_SIGNING_USERNAME'            => '',
-        'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'      => 1,
-        'DEVSCRIPTS_CHECK_DIRNAME_REGEX'      => 'PACKAGE(-.+)?',
-    );
-    my %config_default   = %config_vars;
-    my $dpkg_opts_var    = 'DEBUILD_DPKG_BUILDPACKAGE_OPTS';
-    my $lintian_opts_var = 'DEBUILD_LINTIAN_OPTS';
+my %confvarHook;
+@confvarHook{@hooks} = ('') x @hooks;
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('DEBUILD_PRESERVE_ENV', \$preserve_env),
+    Devscripts::Confvar::str('DEBUILD_PRESERVE_ENVVARS', \$preserve_envvars),
+    Devscripts::Confvar::bool('DEBUILD_LINTIAN', \$run_lintian),
+    Devscripts::Confvar::str('DEBUILD_ROOTCMD', \$root_command),
+    Devscripts::Confvar::bool('DEBUILD_TGZ_CHECK', \$tgz_check),
+    Devscripts::Confvar::str('DEBUILD_PREPEND_PATH',     \$prepend_path),
+    Devscripts::Confvar::str('DEBUILD_SIGNING_USERNAME', \$username),
+    (
+        map {
+            my $hook = $_;
+            tr/a-z-/A-Z_/;
+            s/^/DEBUILD_/;
+            s/$/_HOOK/;
+            Devscripts::Confvar::str($_, \$confvarHook{$hook});
+        } @hooks
+    ),
+    Devscripts::Confvar::params('DEBUILD_LINTIAN_OPTS', \@lintian_extra_opts),
+    Devscripts::Confvar::params(
+        'DEBUILD_DPKG_BUILDPACKAGE_OPTS',
+        \@dpkg_extra_opts
+    ),
+    Devscripts::Confvar::check_dirname_level(\$check_dirname_level),
+    Devscripts::Confvar::check_dirname_regex(\$check_dirname_regex),
+    Devscripts::Confvar::pattern(
+        '^DEBUILD_SET_ENVVAR_',
+        sub {
+            my ($key, $value) = @_;
+            $key =~ s/^DEBUILD_SET_ENVVAR_//;
+            $ENV{$key}       = $value;
+            $save_vars{$key} = 1;
+        }
+    ),
+);
+while (my ($key, $value) = each(%confvarHook)) {
+    setDebuildHook($key, $value) if ($value);
+}
 
-    my $shell_cmd;
-    # Set defaults
-    $shell_cmd .= qq[unset `set | grep "^DEBUILD_" | cut -d= -f1`;\n];
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    foreach my $var ($dpkg_opts_var, $lintian_opts_var) {
-        $shell_cmd .= "$var='';\n";
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    foreach my $var ($dpkg_opts_var, $lintian_opts_var) {
-        $shell_cmd .= "eval set -- \$$var;\n";
-        $shell_cmd .= "echo \">>> $var BEGIN <<<\";\n";
-        $shell_cmd
-          .= 'while [ $# -gt 0 ]; do printf "%s\n" "$1"; shift; done;' . "\n";
-        $shell_cmd .= "echo \">>> $var END <<<\";\n";
-    }
-    # Not totally efficient, but never mind
-    $shell_cmd
-      .= 'for var in `set | grep "^DEBUILD_SET_ENVVAR_" | cut -d= -f1`; do ';
-    $shell_cmd .= 'eval echo $var=\$$var; done;' . "\n";
-    # print STDERR "Running shell command:\n$shell_cmd";
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    # print STDERR "Shell output:\n${shell_out}End shell output\n";
-    my @othervars;
-    (@config_vars{ keys %config_vars }, @othervars) = split /\n/, $shell_out,
-      -1;
-
-    # Check validity
-    $config_vars{'DEBUILD_PRESERVE_ENV'} =~ /^(yes|no)$/
-      or $config_vars{'DEBUILD_PRESERVE_ENV'} = 'no';
-    $config_vars{'DEBUILD_LINTIAN'} =~ /^(yes|no)$/
-      or $config_vars{'DEBUILD_LINTIAN'} = 'yes';
-    $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} =~ /^[012]$/
-      or $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'} = 1;
-    $config_vars{'DEBUILD_TGZ_CHECK'} =~ /^(yes|no)$/
-      or $config_vars{'DEBUILD_TGZ_CHECK'} = 'yes';
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
+# What did we find?
+if ($preserve_envvars) {
+    my @preserve_vars = split /\s*,\s*/, $preserve_envvars;
+    foreach my $index (0 .. $#preserve_vars) {
+        my $var = $preserve_vars[$index];
+        if ($var =~ /\*$/) {
+            $var =~ s/([^.])\*$/$1.\*/;
+            my @vars = grep /^$var$/, keys %ENV;
+            push @preserve_vars, @vars;
+            delete $preserve_vars[$index];
         }
     }
-
-    # What did we find?
-    $preserve_env = $config_vars{'DEBUILD_PRESERVE_ENV'} eq 'yes' ? 1 : 0;
-    if ($config_vars{'DEBUILD_PRESERVE_ENVVARS'} ne '') {
-        my @preserve_vars = split /\s*,\s*/,
-          $config_vars{'DEBUILD_PRESERVE_ENVVARS'};
-        foreach my $index (0 .. $#preserve_vars) {
-            my $var = $preserve_vars[$index];
-            if ($var =~ /\*$/) {
-                $var =~ s/([^.])\*$/$1.\*/;
-                my @vars = grep /^$var$/, keys %ENV;
-                push @preserve_vars, @vars;
-                delete $preserve_vars[$index];
-            }
-        }
-        @preserve_vars = map { $_ if defined $_ } @preserve_vars;
-        @save_vars{@preserve_vars} = (1) x scalar @preserve_vars;
-    }
-    $run_lintian         = $config_vars{'DEBUILD_LINTIAN'} eq 'no' ? 0 : 1;
-    $root_command        = $config_vars{'DEBUILD_ROOTCMD'};
-    $tgz_check           = $config_vars{'DEBUILD_TGZ_CHECK'} eq 'yes' ? 1 : 0;
-    $prepend_path        = $config_vars{'DEBUILD_PREPEND_PATH'};
-    $username            = $config_vars{'DEBUILD_SIGNING_USERNAME'};
-    $check_dirname_level = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_LEVEL'};
-    $check_dirname_regex = $config_vars{'DEVSCRIPTS_CHECK_DIRNAME_REGEX'};
-
-    for my $hookname (@hooks) {
-        my $config_name = uc "debuild_${hookname}_hook";
-        $config_name =~ tr/-/_/;
-        setDebuildHook($hookname, $config_vars{$config_name});
-    }
-
-    # Now parse the opts lists
-    if (shift @othervars ne ">>> $dpkg_opts_var BEGIN <<<") {
-        fatal "internal error: dpkg opts list missing proper header";
-    }
-    while (($_ = shift @othervars) ne ">>> $dpkg_opts_var END <<<"
-        and @othervars) {
-        push @dpkg_extra_opts, $_;
-    }
-    if (!@othervars) {
-        fatal "internal error: dpkg opts list missing proper trailer";
-    }
-    if (@dpkg_extra_opts) {
-        $modified_conf_msg
-          .= "  $dpkg_opts_var='" . join(" ", @dpkg_extra_opts) . "'\n";
-    }
-
-    if (shift @othervars ne ">>> $lintian_opts_var BEGIN <<<") {
-        fatal "internal error: lintian opts list missing proper header";
-    }
-    while (($_ = shift @othervars) ne ">>> $lintian_opts_var END <<<"
-        and @othervars) {
-        push @lintian_extra_opts, $_;
-    }
-    if (!@othervars) {
-        fatal "internal error: lintian opts list missing proper trailer";
-    }
-    if (@lintian_extra_opts) {
-        $modified_conf_msg
-          .= "  $lintian_opts_var='" . join(" ", @lintian_extra_opts) . "'\n";
-    }
-
-    # And what is left should be any ENV settings
-    foreach my $confvar (@othervars) {
-        $confvar =~ /^DEBUILD_SET_ENVVAR_([^=]*)=(.*)$/ or next;
-        $ENV{$1}       = $2;
-        $save_vars{$1} = 1;
-        $modified_conf_msg .= "  $1='$2'\n";
-    }
-
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
+    @preserve_vars = map { $_ if defined $_ } @preserve_vars;
+    @save_vars{@preserve_vars} = (1) x scalar @preserve_vars;
 }
 
 # We first check @dpkg_extra_opts for options which may affect us;

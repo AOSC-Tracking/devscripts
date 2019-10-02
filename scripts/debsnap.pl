@@ -25,6 +25,7 @@ use Cwd qw/cwd abs_path/;
 use File::Path qw/make_path/;
 use Dpkg::Version;
 use JSON::PP;
+use Devscripts::Confvar;
 
 my $progname = basename($0);
 
@@ -45,8 +46,7 @@ if ($@) {
     }
 }
 
-my $modified_conf_msg = '';
-my %config_vars       = ();
+my $modified_conf_msg;
 
 my %opt     = (architecture => []);
 my $package = '';
@@ -92,9 +92,9 @@ The following options are supported:
     --architecture <architecture>       Specify architecture of binary packages,
                                         implies --binary. May be given multiple
                                         times
+    --no-conf --noconf                  ignore configuration files
+                                        must be the first option
 
-Default settings modified by devscripts configuration files or command-line
-options:
 $modified_conf_msg
 EOF
     exit $rc;
@@ -113,47 +113,6 @@ sub fetch_json_page {
     my $json_text = $json->allow_nonref->utf8->relaxed->decode($content);
 
     return $json_text;
-}
-
-sub read_conf {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    %config_vars = (
-        'DEBSNAP_VERBOSE'  => 'no',
-        'DEBSNAP_DESTDIR'  => '',
-        'DEBSNAP_BASE_URL' => 'https://snapshot.debian.org',
-    );
-
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    $shell_cmd .= qq[unset `set | grep "^DEBSNAP_" | cut -d= -f1`;\n];
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'DEBSNAP_VERBOSE'} =~ /^(yes|no)$/
-      or $config_vars{'DEBSNAP_VERBOSE'} = 'no';
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $opt{verbose} = $config_vars{DEBSNAP_VERBOSE} eq 'yes';
-    $opt{destdir} = $config_vars{DEBSNAP_DESTDIR};
-    $opt{baseurl} = $config_vars{DEBSNAP_BASE_URL};
 }
 
 sub have_file($$) {
@@ -209,17 +168,31 @@ sub keep_version($) {
 ###
 # Main program
 ###
-read_conf(@ARGV);
+$opt{verbose} = '';
+$opt{destdir} = '';
+$opt{baseurl} = 'http://snapshot.debian.org';
+Devscripts::Confvar::parse(
+    Devscripts::Confvar::bool('DEBSNAP_VERBOSE', \${ opt { verbose } }),
+    Devscripts::Confvar::str('DEBSNAP_DESTDIR',  \${ opt { destdir } }),
+    Devscripts::Confvar::str('DEBSNAP_BASE_URL', \${ opt { baseurl } }),
+);
+
 Getopt::Long::Configure('gnu_compat');
 Getopt::Long::Configure('no_ignore_case');
 GetOptions(
-    \%opt,    'verbose|v', 'destdir|d=s', 'force|f',
-    'help|h', 'version',   'first=s',     'last=s',
-    'list',   'binary',    'architecture|a=s@'
+    \%opt,               'verbose|v',
+    'destdir|d=s',       'force|f',
+    'help|h',            'version',
+    'first=s',           'last=s',
+    'list',              'binary',
+    'architecture|a=s@', 'noconf|no-conf',
 ) || usage(1);
 
 usage(0)  if $opt{help};
 version() if $opt{version};
+if ($opt{noconf}) {
+    fatal "--noconf must be the first option on the command line.";
+}
 usage(1) unless @ARGV;
 $package = shift;
 if (@ARGV) {

@@ -1,1 +1,2 @@
 cowpoke.conf /etc
+confvar.sh usr/share/devscripts

@@ -33,6 +33,7 @@ use IO::Dir;
 use IO::File;
 use Digest::MD5;
 use Devscripts::Compression;
+use Devscripts::Confvar;
 use Dpkg::Control;
 use Getopt::Long qw(:config bundling permute no_getopt_compat);
 use File::Basename;
@@ -89,7 +90,6 @@ It is capable of downloading several packages at once.
    -h, --help      This message
    -V, --version   Version information
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOT
 }
@@ -393,46 +393,16 @@ sub apt_get {
 # main program
 
 # Now start by reading configuration files and then command line
-# The next stuff is boilerplate
 
-my ($dget_path, $dget_unpack, $dget_verify);
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DGET_PATH'   => '',
-        'DGET_UNPACK' => 'yes',
-        'DGET_VERIFY' => 'yes',
-    );
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= "$var='$config_vars{$var}';\n";
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $dget_path   = $config_vars{'DGET_PATH'};
-    $dget_unpack = $config_vars{'DGET_UNPACK'} =~ /^y/i;
-    $dget_verify = $config_vars{'DGET_VERIFY'} =~ /^y/i;
-}
+my $dget_path   = '';
+my $dget_unpack = 1;
+my $dget_verify = 1;
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('DGET_PATH',   \$dget_path),
+    Devscripts::Confvar::bool('DGET_UNPACK', \$dget_unpack),
+    Devscripts::Confvar::bool('DGET_VERIFY', \$dget_verify),
+);
 
 # handle options
 Getopt::Long::Configure('bundling');

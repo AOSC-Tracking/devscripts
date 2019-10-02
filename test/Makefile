@@ -3,6 +3,10 @@ OUR_TESTS= \
 	perl \
 	annotate-output \
 	checkbashisms \
+	confvar_shell_noconf \
+	confvar_shell \
+	confvar_perl_noconf \
+	confvar_perl \
 	dd-list \
 	debchange \
 	debdiff \

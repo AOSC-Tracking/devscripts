@@ -1,0 +1,102 @@
+# Fake input for tests of Devscripts::Confvar.
+
+# Copyright 2018-2019 Nicolas Boulenguez <nicolas@debian.org>
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# Special characters.
+str_space=bla\ bla
+str_tab=bla\	bla
+str_single_quote=bla\'bla
+str_double_quote=bla\"bla
+str_dollar=bla\$bla
+str_backslash=bla\\bla
+str_printf_bn=bla\\nbla
+str_new_line=bla'
+'bla
+
+# Initial value and user input.
+#undef_noconf
+ undef_empty=
+ undef_nonempty=nonempty
+#empty_noconf
+ empty_empty=
+ empty_nonempty=nonempty
+#nonempty_noconf
+ nonempty_default=bla
+ nonempty_nonemptynondefault=nonemptynondefault
+ nonempty_empty=
+
+# Validation.
+re_empty_empty=
+re_empty_a=a
+re_dot_empty=
+re_dot_a=a
+re_dot_ab=ab
+re_a_empty=
+re_a_ba=ba
+#re_defok_noconf
+ re_defok_invalid=blu
+ re_defok_default=blue
+ re_defok_nondef=red
+#re_defko_noconf
+ re_defko_invalid=blu
+ re_defko_default=green
+ re_defko_nondef=blue
+ re_a_empty=
+ re_a_ba=ba
+ re_0=0
+
+DEVSCRIPTS_CHECK_DIRNAME_REGEX=bla
+DEVSCRIPTS_CHECK_DIRNAME_LEVEL=2
+
+# For Perl
+callback_default=default
+callback_changed=changed
+re_callback=blue
+#bool_undef_noconf=
+ bool_undef_invalid=maybe
+ bool_undef_no=no
+ bool_undef_yes=yes
+#bool_empty_noconf=
+ bool_empty_invalid=maybe
+ bool_empty_no=no
+ bool_empty_yes=yes
+#bool_0_noconf=
+ bool_0_invalid=maybe
+ bool_0_no=no
+ bool_0_yes=yes
+#bool_3_noconf=
+ bool_3_invalid=maybe
+ bool_3_no=no
+ bool_3_yes=yes
+
+wildcard_1=bla1
+wildcard_2=bla2
+
+params1=' a b	c
+d '
+params2=
+# Try space, tab and new line as separators.
+params='space tab	squote'\''dquote"dollar$backslash\bn\nfinished'
+# New line fails for now.
+
+# Useful when checking tools manually with a line like
+# (cd scripts && HOME=../test/confvar perl -I../lib rmadison.pl --help)
+DEBUILD_CLEAN_HOOK=debuild_clean_hook
+DEBUILD_DPKG_BUILDPACKAGE_HOOK=dpkg_buildpackage_hook
+DEBUILD_DPKG_BUILDPACKAGE_OPTS=dpkg_buildpackage_opts
+DEBUILD_SET_ENVVAR_FOO=set_envvar_foo
+RMADISON_URL_MAP_foo=foo
+RMADISON_URL_MAP_bar=bar

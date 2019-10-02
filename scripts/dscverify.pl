@@ -35,6 +35,7 @@ use File::Basename;
 use POSIX qw(:errno_h);
 use Getopt::Long qw(:config bundling permute no_getopt_compat);
 use List::Util qw(first);
+use Devscripts::Confvar;
 
 my $progname = basename $0;
 my $modified_conf_msg;
@@ -62,8 +63,6 @@ Usage: $progname [options] changes-or-buildinfo-dsc-file ...
            --verbose
 	               Do not suppress GPG output.
 
-
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -379,42 +378,13 @@ sub process_file {
 sub main {
     @ARGV or xdie "no .changes, .buildinfo or .dsc files specified\n";
 
-    my @rings;
-
-    # Handle config file unless --no-conf or --noconf is specified
-    # The next stuff is boilerplate
-    if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-        $modified_conf_msg = "  (no configuration files read)";
-        shift @ARGV;
-    } else {
-        my @config_files   = ('/etc/devscripts.conf', '~/.devscripts');
-        my %config_vars    = ('DSCVERIFY_KEYRINGS' => '',);
-        my %config_default = %config_vars;
-
-        my $shell_cmd;
-        # Set defaults
-        foreach my $var (keys %config_vars) {
-            $shell_cmd .= "$var='$config_vars{$var}';\n";
-        }
-        $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-        $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-        # Read back values
-        foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-        my $shell_out = `/bin/bash -c '$shell_cmd'`;
-        @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-        foreach my $var (sort keys %config_vars) {
-            if ($config_vars{$var} ne $config_default{$var}) {
-                $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-            }
-        }
-        $modified_conf_msg ||= "  (none)\n";
-        chomp $modified_conf_msg;
-
-        $config_vars{'DSCVERIFY_KEYRINGS'} =~ s/^\s*:\s*//;
-        $config_vars{'DSCVERIFY_KEYRINGS'} =~ s/\s*:\s*$//;
-        @rings = split /\s*:\s*/, $config_vars{'DSCVERIFY_KEYRINGS'};
-    }
+    my $dscverify_keyrings = '';
+    Devscripts::Confvar::parse(\$modified_conf_msg,
+        Devscripts::Confvar::str('DSCVERIFY_KEYRINGS', \$dscverify_keyrings),
+    );
+    $dscverify_keyrings =~ s/^\s*:\s*//;
+    $dscverify_keyrings =~ s/\s*:\s*$//;
+    my @rings = split /\s*:\s*/, $dscverify_keyrings;
 
     GetOptions(
         'help'    => sub { usage;          exit 0; },

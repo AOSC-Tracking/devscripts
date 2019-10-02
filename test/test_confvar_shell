@@ -1,0 +1,141 @@
+#!/bin/sh
+# Test confvar.sh as shell snippet.
+
+# Copyright 2018-2019 Nicolas Boulenguez <nicolas@debian.org>
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+set -Cefu
+
+# So that confvar/.devscripts is used instead of ~/.devscripts.
+export HOME=confvar
+
+if [ "${1-}" = --installed ]; then
+    confvar_sh=/usr/share/devscripts/confvar.sh
+else
+    confvar_sh=../confvar.sh
+fi
+
+. $confvar_sh
+
+confvar_parse \
+    str_space= \
+    str_tab= \
+    str_double_quote= \
+    str_single_quote= \
+    str_dollar= \
+    str_backslash= \
+    str_printf_bn= \
+    str_new_line= \
+    empty_noconf= \
+    empty_empty= \
+    empty_nonempty= \
+    nonempty_noconf=bla \
+    nonempty_default=bla \
+    nonempty_nonemptynondefault=default \
+    nonempty_empty=bla \
+    --valid='' re_empty_empty=default \
+    --valid='' re_empty_a=default \
+    --valid='.' re_dot_empty=default \
+    --valid='.' re_dot_a=default \
+    --valid='.' re_dot_ab=default \
+    --valid='^(red|blue)$' re_defok_noconf=blue \
+    --valid='^(red|blue)$' re_defok_invalid=blue \
+    --valid='^(red|blue)$' re_defok_default=blue \
+    --valid='^(red|blue)$' re_defok_nondef=blue \
+    --valid='^(red|blue)$' re_defko_noconf=green \
+    --valid='^(red|blue)$' re_defko_invalid=green \
+    --valid='^(red|blue)$' re_defko_default=green \
+    --valid='^(red|blue)$' re_defko_nondef=green \
+    --valid=a re_a_empty=default \
+    --valid=a re_a_ba=default \
+    --valid='^[012]$' re_0=default \
+    --pattern=^wildcard_ \
+    $confvar_devscripts_check_dirname_level \
+    $confvar_devscripts_check_dirname_regex
+
+# Check results.
+check() {
+    eval value=\"\$$1\"
+    test "$value" = "$2" && return
+    echo "Test $0 failed for variable $1: expected '$2', got '$value'"
+    return 1
+}
+check str_space                      'bla bla'
+check str_tab                        'bla	bla'
+check str_single_quote               'bla'\''bla'
+check str_double_quote               'bla"bla'
+check str_dollar                     'bla$bla'
+check str_backslash                  'bla\bla'
+check str_printf_bn                  'bla\nbla'
+check str_new_line                   'bla
+bla'
+check empty_noconf                   ''
+check empty_empty                    ''
+check empty_nonempty                 'nonempty'
+check nonempty_noconf                'bla'
+check nonempty_default               'bla'
+check nonempty_nonemptynondefault    'nonemptynondefault'
+check nonempty_empty                  ''
+check re_empty_empty                 ''
+check re_empty_a                     'a'
+check re_dot_empty                   'default'
+check re_dot_a                       'a'
+check re_dot_ab                      'ab'
+check re_defok_noconf                'blue'
+check re_defok_invalid               'blue'
+check re_defok_default               'blue'
+check re_defok_nondef                'red'
+check re_defko_noconf                'green'
+check re_defko_invalid               'green'
+check re_defko_default               'green'
+check re_defko_nondef                'blue'
+check re_a_empty                     'default'
+check re_a_ba                        'ba'
+check re_0                           '0'
+check DEVSCRIPTS_CHECK_DIRNAME_LEVEL '2'
+check DEVSCRIPTS_CHECK_DIRNAME_REGEX 'bla'
+check wildcard_1                     'bla1'
+check wildcard_2                     'bla2'
+
+# The help string may be long, only display the differences.
+expected="`mktemp`"
+trap "rm -f -- '$expected'" EXIT
+echo "Default settings modified by devscripts configuration files:
+  str_space='bla bla' instead of ''
+  str_tab='bla	bla' instead of ''
+  str_double_quote='bla\"bla' instead of ''
+  str_single_quote='bla'bla' instead of ''
+  str_dollar='bla\$bla' instead of ''
+  str_backslash='bla\\bla' instead of ''
+  str_printf_bn='bla\\nbla' instead of ''
+  str_new_line='bla
+bla' instead of ''
+  empty_nonempty='nonempty' instead of ''
+  nonempty_nonemptynondefault='nonemptynondefault' instead of 'default'
+  nonempty_empty='' instead of 'bla'
+  re_empty_empty='' instead of 'default'
+  re_empty_a='a' instead of 'default'
+  re_dot_a='a' instead of 'default'
+  re_dot_ab='ab' instead of 'default'
+  re_defok_nondef='red' instead of 'blue'
+  re_defko_nondef='blue' instead of 'green'
+  re_a_ba='ba' instead of 'default'
+  re_0='0' instead of 'default'
+  wildcard_1='bla1' has a key matching '^wildcard_'
+  wildcard_2='bla2' has a key matching '^wildcard_'
+  DEVSCRIPTS_CHECK_DIRNAME_LEVEL='2' instead of '1'
+  DEVSCRIPTS_CHECK_DIRNAME_REGEX='bla' instead of 'PACKAGE(-.+)?'" \
+     >| "$expected"
+echo "$MODIFIED_CONF_MSG" | diff -u "$expected" -

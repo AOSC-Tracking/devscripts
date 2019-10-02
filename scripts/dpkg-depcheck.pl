@@ -23,6 +23,7 @@ use Cwd;
 use File::Basename;
 use Getopt::Long;
 
+use Devscripts::Confvar;
 use Devscripts::Set;
 use Devscripts::Packages;
 use Devscripts::PackageDeps;
@@ -101,7 +102,6 @@ Options:
   -h, --help                 Display this help and exit
   -v, --version              Output version information and exit
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -134,40 +134,12 @@ EOF
 %default_feature = %feature;
 
 # First process configuration file options, then check for command-line
-# options.  This is pretty much boilerplate.
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files   = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars    = ('DPKG_DEPCHECK_OPTIONS' => '',);
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    if ($config_vars{'DPKG_DEPCHECK_OPTIONS'} ne '') {
-        unshift @ARGV, split(' ', $config_vars{'DPKG_DEPCHECK_OPTIONS'});
-    }
-}
+# options.
+my $confvar_opts = '';
+Devscripts::Confvar::parse(\$modified_conf_msg,
+    Devscripts::Confvar::str('DPKG_DEPCHECK_OPTIONS', \$confvar_opts),
+);
+unshift @ARGV, split(' ', $confvar_opts);
 
 # Default option:
 $opts{"pkgs"}    = 'all';

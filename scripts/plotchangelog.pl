@@ -30,6 +30,7 @@ use File::Basename;
 use File::Temp qw/ tempfile /;
 use Fcntl;
 use Getopt::Long qw(:config bundling permute no_getopt_compat);
+use Devscripts::Confvar;
 
 BEGIN {
     pop @INC if $INC[-1] eq '.';
@@ -74,7 +75,6 @@ Usage: plotchangelog [options] changelog ...
 
   At most one of -l and -b (or their long equivalents) may be used.
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 EOF
 }
@@ -96,44 +96,16 @@ my (
 ) = "";
 
 # Handle config file unless --no-conf or --noconf is specified
-# The next stuff is boilerplate
+my $confvar_opts           = '';
 my $extra_gnuplot_commands = '';
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'PLOTCHANGELOG_OPTIONS' => '',
-        'PLOTCHANGELOG_GNUPLOT' => '',
-    );
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= "$var='$config_vars{$var}';\n";
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    if ($config_vars{'PLOTCHANGELOG_OPTIONS'}) {
-        unshift @ARGV, split(' ', $config_vars{'PLOTCHANGELOG_OPTIONS'});
-    }
-    $extra_gnuplot_commands = $config_vars{'PLOTCHANGELOG_GNUPLOT'};
-}
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::str('PLOTCHANGELOG_OPTIONS', \$confvar_opts),
+    Devscripts::Confvar::str(
+        'PLOTCHANGELOG_GNUPLOT', \$extra_gnuplot_commands
+    ),
+);
+unshift @ARGV, split(' ', $confvar_opts);
 
 GetOptions(
     "no-version|v", \$no_version,

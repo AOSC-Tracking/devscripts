@@ -1,7 +1,6 @@
 #!/bin/bash
 
 PROGNAME=`basename $0`
-MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
 usage () {
     echo \
@@ -49,67 +48,11 @@ You are free to redistribute this code under the terms of the
 GNU General Public License, version 2 or later."
 }
 
-# Boilerplate: set config variables
-DEFAULT_DEBCLEAN_CLEANDEBS=no
-DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1
-DEFAULT_DEVSCRIPTS_CHECK_DIRNAME_REGEX='PACKAGE(-.+)?'
-VARS="DEBCLEAN_CLEANDEBS DEVSCRIPTS_CHECK_DIRNAME_LEVEL DEVSCRIPTS_CHECK_DIRNAME_REGEX"
-
-
-if [ "$1" = "--no-conf" -o "$1" = "--noconf" ]; then
-    shift
-    MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (no configuration files read)"
-
-    # set defaults
-    for var in $VARS; do
-	eval "$var=\$DEFAULT_$var"
-    done
-else
-    # Run in a subshell for protection against accidental errors
-    # in the config files
-    eval $(
-	set +e
-	for var in $VARS; do
-	    eval "$var=\$DEFAULT_$var"
-	done
-
-	for file in /etc/devscripts.conf ~/.devscripts
-	  do
-	  [ -r $file ] && . $file
-	done
-
-	set | egrep '^(DEBCLEAN|DEVSCRIPTS)_')
-
-    # check sanity
-    case "$DEBCLEAN_CLEANDEBS" in
-	yes|no) ;;
-	*) DEBCLEAN_CLEANDEBS=no ;;
-    esac
-    case "$DEVSCRIPTS_CHECK_DIRNAME_LEVEL" in
-	0|1|2) ;;
-	*) DEVSCRIPTS_CHECK_DIRNAME_LEVEL=1 ;;
-    esac
-
-    # set config message
-    MODIFIED_CONF=''
-    for var in $VARS; do
-	eval "if [ \"\$$var\" != \"\$DEFAULT_$var\" ]; then
-	    MODIFIED_CONF_MSG=\"\$MODIFIED_CONF_MSG
-  $var=\$$var\";
-	MODIFIED_CONF=yes;
-	fi"
-    done
-
-    if [ -z "$MODIFIED_CONF" ]; then
-	MODIFIED_CONF_MSG="$MODIFIED_CONF_MSG
-  (none)"
-    fi
-fi
-
-# synonyms
-CHECK_DIRNAME_LEVEL="$DEVSCRIPTS_CHECK_DIRNAME_LEVEL"
-CHECK_DIRNAME_REGEX="$DEVSCRIPTS_CHECK_DIRNAME_REGEX"
+. /usr/share/devscripts/confvar.sh
+confvar_parse \
+    --valid='^(no|yes)$' DEBCLEAN_CLEANDEBS=no \
+    $confvar_devscripts_check_dirname_level \
+    $confvar_devscripts_check_dirname_regex
 
 # Need -o option to getopt or else it doesn't work
 TEMP=$(getopt -s bash -o "" -o d \

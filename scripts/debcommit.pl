@@ -187,6 +187,7 @@ use Cwd;
 use File::Basename;
 use File::HomeDir;
 use File::Temp;
+use Devscripts::Confvar;
 my $progname = basename($0);
 
 my $modified_conf_msg;
@@ -228,7 +229,6 @@ Options:
                    Don\'t read devscripts config files;
                    must be the first option given
 
-Default settings modified by devscripts configuration files:
 $modified_conf_msg
 
 EOT
@@ -261,63 +261,17 @@ my $keyid;
 my ($package, $version, $date, $maintainer);
 my $onlydebian = 0;
 
-# Now start by reading configuration files and then command line
-# The next stuff is boilerplate
-
-if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
-    $modified_conf_msg = "  (no configuration files read)";
-    shift;
-} else {
-    my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
-    my %config_vars  = (
-        'DEBCOMMIT_STRIP_MESSAGE'         => 'yes',
-        'DEBCOMMIT_SIGN_COMMITS'          => 'no',
-        'DEBCOMMIT_SIGN_TAGS'             => 'no',
-        'DEBCOMMIT_RELEASE_USE_CHANGELOG' => 'no',
-        'DEBSIGN_KEYID'                   => '',
-    );
-    my %config_default = %config_vars;
-
-    my $shell_cmd;
-    # Set defaults
-    foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
-    }
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    # Read back values
-    foreach my $var (keys %config_vars) { $shell_cmd .= "echo \$$var;\n" }
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
-    @config_vars{ keys %config_vars } = split /\n/, $shell_out, -1;
-
-    # Check validity
-    $config_vars{'DEBCOMMIT_STRIP_MESSAGE'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCOMMIT_STRIP_MESSAGE'} = 'yes';
-    $config_vars{'DEBCOMMIT_SIGN_COMMITS'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCOMMIT_SIGN_COMMITS'} = 'no';
-    $config_vars{'DEBCOMMIT_SIGN_TAGS'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCOMMIT_SIGN_TAGS'} = 'no';
-    $config_vars{'DEBCOMMIT_RELEASE_USE_CHANGELOG'} =~ /^(yes|no)$/
-      or $config_vars{'DEBCOMMIT_RELEASE_USE_CHANGELOG'} = 'no';
-
-    foreach my $var (sort keys %config_vars) {
-        if ($config_vars{$var} ne $config_default{$var}) {
-            $modified_conf_msg .= "  $var=$config_vars{$var}\n";
-        }
-    }
-    $modified_conf_msg ||= "  (none)\n";
-    chomp $modified_conf_msg;
-
-    $stripmessage = $config_vars{'DEBCOMMIT_STRIP_MESSAGE'} eq 'no' ? 0 : 1;
-    $signcommit   = $config_vars{'DEBCOMMIT_SIGN_COMMITS'} eq 'no'  ? 0 : 1;
-    $signtags     = $config_vars{'DEBCOMMIT_SIGN_TAGS'} eq 'no'     ? 0 : 1;
-    $release_use_changelog
-      = $config_vars{'DEBCOMMIT_RELEASE_USE_CHANGELOG'} eq 'no' ? 0 : 1;
-    if (exists $config_vars{'DEBSIGN_KEYID'}
-        && length $config_vars{'DEBSIGN_KEYID'}) {
-        $keyid = $config_vars{'DEBSIGN_KEYID'};
-    }
-}
+Devscripts::Confvar::parse(
+    \$modified_conf_msg,
+    Devscripts::Confvar::bool('DEBCOMMIT_STRIP_MESSAGE', \$stripmessage),
+    Devscripts::Confvar::bool('DEBCOMMIT_SIGN_COMMITS',  \$signcommit),
+    Devscripts::Confvar::bool('DEBCOMMIT_SIGN_TAGS',     \$signtags),
+    Devscripts::Confvar::bool(
+        'DEBCOMMIT_RELEASE_USE_CHANGELOG',
+        \$release_use_changelog
+    ),
+    Devscripts::Confvar::str('DEBSIGN_KEYID', \$keyid),
+);
 
 # Find a good default for the changelog file location
 
