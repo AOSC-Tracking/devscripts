@@ -129,11 +129,13 @@ has downloader => (
     lazy    => 1,
     default => sub {
         Devscripts::Uscan::Downloader->new({
-            timeout => $_[0]->config->timeout,
-            agent   => $_[0]->config->user_agent,
-            pasv    => $_[0]->config->pasv,
-            destdir => $_[0]->config->destdir,
-            headers => $_[0]->config->http_header,
+            timeout          => $_[0]->config->timeout,
+            agent            => $_[0]->config->user_agent,
+            pasv             => $_[0]->config->pasv,
+            destdir          => $_[0]->config->destdir,
+            headers          => $_[0]->config->http_header,
+            retry_count      => $_[0]->config->retry_count,
+            retry_sleep_time => $_[0]->config->retry_sleep_time,
         });
     },
 );

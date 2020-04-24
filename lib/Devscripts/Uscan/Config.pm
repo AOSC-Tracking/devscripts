@@ -52,6 +52,8 @@ has orig                     => (is => 'rw');
 has package                  => (is => 'rw');
 has pasv                     => (is => 'rw');
 has http_header              => (is => 'rw', default => sub { {} });
+has retry_count              => (is => 'rw');
+has retry_sleep_time         => (is => 'rw');
 
 # repack to .tar.$zsuffix if 1
 has repack     => (is => 'rw');
@@ -207,6 +209,8 @@ use constant keys => [
             return 1;
         }
     ],
+    ['retry-count',      'USCAN_RETRY_COUNT',      sub { $_[1] >= 0 }, 0],
+    ['retry-sleep-time', 'USCAN_RETRY_SLEEP_TIME', sub { $_[1] >= 0 }, 300],
     # Display version
     [
         'version',
