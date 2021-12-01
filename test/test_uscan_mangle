@@ -845,6 +845,16 @@ testWatch4PrWebNonNative() {
     helperWatch sitePrWebNonNative
 }
 
+# test filenamemangle=auto
+testWatch4PrWebNonNativeAuto() {
+    WATCHVER=4
+    WATCHLINE='opts="downloadurlmangle = s%boo/xxx%@PACKAGE@/ooo% ; s%boo-%@PACKAGE@-%, \
+                     filenamemangle    = auto " \
+    @@@url@@@/ (?:.*)/boo@ANY_VERSION@@ARCHIVE_EXT@ \
+    debian uupdate'
+    helperWatch sitePrWebNonNative
+}
+
 # test --download-current-version
 testWatch4NonNativeDlCurrent() {
     WATCHVER=4

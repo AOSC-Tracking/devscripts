@@ -433,7 +433,7 @@ EOF
                 uscan_verbose "User-agent: $user_agent_string";
                 $opts = '';
             }
-            my @opts = split /,/, $opts;
+            my @opts = sort split /,/, $opts;
             foreach my $opt (@opts) {
                 next unless ($opt =~ /\S/);
                 uscan_verbose "Parsing $opt";
@@ -507,6 +507,32 @@ EOF
                             } split /;/,
                             $1
                         ]);
+                } elsif ($opt =~ /^\s*filenamemangle\s*=\s*(.+?)\s*$/) {
+                    $self->filenamemangle([
+                            map {
+
+              # if filenamemangle is "auto", replace it by
+              # s/.*?(@ANY_VERSION@@ARCHIVE_EXT)/@PACKAGE@-$1/
+              # or
+              # s/.*?(@ANY_VERSION@@ARCHIVE_EXT)/@PACKAGE@-<component-name>-$1/
+                                $_ eq 'auto'
+                                  ? (
+                                        's/.*?[-_]*('
+                                      . &Devscripts::Uscan::WatchFile::ANY_VERSION
+                                      . &Devscripts::Uscan::WatchFile::ARCHIVE_EXT
+                                      . ')/'
+                                      . $self->pkg
+                                      . (
+                                        $self->component
+                                        ? '-' . $self->component
+                                        : ''
+                                      )
+                                      . '-$1/'
+                                  )
+                                  : ($_)
+                            } split /;/,
+                            $1
+                        ]);
                 }
 
                 # Handle other *mangle:
@@ -520,7 +546,7 @@ EOF
                 # oversionmangle
                 # EOF
                 elsif ($opt
-                    =~ /^\s*((?:d(?:ownloadurl|irversion)|(?:filenam|pag)e|[ou]version)mangle)\s*=\s*(.+?)\s*$/
+                    =~ /^\s*((?:d(?:ownloadurl|irversion)|[ou]version|page)mangle)\s*=\s*(.+?)\s*$/
                 ) {
                     $self->$1([split /;/, $2]);
                 } else {

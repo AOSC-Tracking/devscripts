@@ -81,6 +81,12 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
     + Fix "Cc" feature (--cc-addr) that was printing the number of addresses
     instead of the actual addresses.  Closes: #1006951
 
+  [ Yadd ]
+  * uscan:
+    + Add "auto" value for filenamemangle which is replaced by
+      filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
+      @PACKAGE@ value is modified for components.  MR: !250
+
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 
 devscripts (2.22.2) unstable; urgency=medium
