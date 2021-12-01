@@ -104,7 +104,11 @@ use List::Util qw/first/;
 use Moo;
 
 use constant {
-    ANY_VERSION => '(?:[-_]?v?(\d[\-+\.:\~\da-zA-Z]*))',
+    ANY_VERSION    => '(?:[-_]?(\d[\-+\.:\~\da-zA-Z]*))',
+    STABLE_VERSION => '(?:[-_]?(\d[\.\d]*))',
+    # From semver.org
+    SEMANTIC_VERSION =>
+'(?:[-_]?((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+(?:[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?)',
     ARCHIVE_EXT =>
       '(?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))',
     DEB_EXT => '(?:[\+~](debian|dfsg|ds|deb)(\.)?(\d+)?$)',
@@ -272,6 +276,8 @@ sub BUILD {
         # Handle @PACKAGE@ @ANY_VERSION@ @ARCHIVE_EXT@ substitutions
         s/\@PACKAGE\@/$args->{package}/g;
         s/\@ANY_VERSION\@/ANY_VERSION/ge;
+        s/\@STABLE_VERSION\@/SEMANTIC_VERSION/ge;
+        s/\@SEMANTIC_VERSION\@/SEMANTIC_VERSION/ge;
         s/\@ARCHIVE_EXT\@/ARCHIVE_EXT/ge;
         s/\@SIGNATURE_EXT\@/SIGNATURE_EXT/ge;
         s/\@DEB_EXT\@/DEB_EXT/ge;

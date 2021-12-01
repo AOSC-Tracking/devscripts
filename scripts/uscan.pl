@@ -288,6 +288,12 @@ This is substituted by the legal upstream version regex (capturing).
 
   [-_]?v?(\d[\-+\.:\~\da-zA-Z]*)
 
+=item B<@SEMANTIC_VERSION@>
+
+This is substituted by pure digit upstream version regex (capturing).
+
+  [-_]?(\d[\.\d]*)
+
 =item B<@ARCHIVE_EXT@>
 
 This is substituted by the typical archive file extension regex (non-capturing).

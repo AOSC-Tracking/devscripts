@@ -86,6 +86,7 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
     + Add "auto" value for filenamemangle which is replaced by
       filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
       @PACKAGE@ value is modified for components.  MR: !250
+    + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 
