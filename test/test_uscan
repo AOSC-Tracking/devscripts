@@ -223,6 +223,11 @@ Files-Excluded: exclude-this
  */js/jquery.js
  ;?echo?baz;?#
 END
+    cat <<'END' > $PKG/debian/rules
+%:
+	dh $@
+END
+    chmod +x $PKG/debian/rules
     if [ -n "${SRCFORMAT:-}" ]; then
         mkdir -p $PKG/debian/source
         echo "$SRCFORMAT" > $PKG/debian/source/format
