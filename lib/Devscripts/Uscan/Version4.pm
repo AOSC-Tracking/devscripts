@@ -2,6 +2,7 @@ package Devscripts::Uscan::Version4;
 
 use strict;
 use Devscripts::Uscan::Output;
+use Devscripts::Uscan::Config;
 use IO::String;
 
 my %order = (
@@ -14,7 +15,6 @@ sub new {
     my ($class, $file, $opt) = @_;
     local $/ = "\n";
     my ($WATCH);
-    my $res = {};
     unless (open $WATCH, '<', $file) {
         uscan_die "could not open $file: $!";
     }
@@ -23,6 +23,7 @@ sub new {
 
     # Taken from uscan 2.21.6
     while (<$WATCH>) {
+        my $res = {};
         if (s/^\s*\#/#/) {
             $comments .= $_;
             next;
@@ -136,15 +137,15 @@ EOF
                       "malformed opts=... in watch file, skipping line:\n$_";
                     next;
                 }
-                uscan_verbose "opts: $opts";
-                uscan_verbose "line: $_";
+                uscan_debug "opts: $opts";
+                uscan_debug "line: $_";
                 if ($opts =~ s/(?:^|,)\s*user-?agent\s*=\s*(.+?)\s*$//) {
                     $res->{'User-Agent'} = $1;
                 }
                 my @opts = sort split /,/, $opts;
                 foreach my $opt (@opts) {
                     next unless ($opt =~ /\S/);
-                    uscan_verbose "Parsing $opt";
+                    uscan_debug "Parsing $opt";
                     unless ($opt =~ /^\s*([\w\-]+)(?:\s*=\s*(.*?))?\s*$/) {
                         uscan_warn "Unable to parse '$opt', skipping";
                         next;
@@ -167,18 +168,20 @@ EOF
         }
         # End: Taken form uscan 2.21.6
 
-        if ($lastversion) {
+        if (defined $lastversion) {
             if ($lastversion =~ m/^(?:group|checksum|ignore)$/) {
                 $res->{'Version-Schema'} = $lastversion;
             } elsif ($lastversion eq 'debian') {
             } elsif ($lastversion eq 'prev') {
-                $res->{'Fixed-Version'} = 'previous';
+                $res->{'Version-Schema'} = 'previous';
             } else {
                 $res->{'Fixed-Version'} = $lastversion;
             }
         }
         $res->{Source}          = $base;
-        $res->{'Version-Regex'} = $filepattern if defined $filepattern;
+        # TODO: find why $filepattern can be "debian"
+        $res->{'Version-Regex'} = $filepattern if defined $filepattern and $filepattern ne 'debian';
+        $res->{Action} = $action if defined $action;
         # Line was split, storing it now
         $newContent .= $comments . join(
             "\n",
@@ -194,7 +197,9 @@ EOF
     close $WATCH or uscan_warn "problems reading $file: $!";
 
     $newContent =~ s/\n\n$/\n/s;
-    my $self = IO::String->new("Version: 5\n\n$newContent");
+    $newContent = "Version: ". $Devscripts::Uscan::Config::CURRENT_WATCHFILE_VERSION. "\n\n$newContent";
+    my $self = IO::String->new($newContent);
+    uscan_warn "File $file converted into << ==EOF==\n$newContent\n==EOF==";
     return $self;
 }
 

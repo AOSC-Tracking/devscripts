@@ -25,7 +25,7 @@ use Moo;
 
 extends 'Devscripts::Config';
 
-our $CURRENT_WATCHFILE_VERSION = 4;
+our $CURRENT_WATCHFILE_VERSION = 5;
 
 use constant default_user_agent => "Debian uscan"
   . ($main::uscan_version ? " $main::uscan_version" : '');
