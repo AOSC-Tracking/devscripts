@@ -87,6 +87,7 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
       filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
       @PACKAGE@ value is modified for components.  MR: !250
     + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.
+    + Implement new watchfile format (version 5).  MR: !251
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 
