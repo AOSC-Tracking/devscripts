@@ -103,7 +103,8 @@ use File::Copy qw/copy move/;
 use List::Util qw/first/;
 use Moo;
 
-with 'Devscripts::Uscan::WatchSource::Parser','Devscripts::Uscan::WatchSource::Transform';
+with 'Devscripts::Uscan::WatchSource::Parser',
+  'Devscripts::Uscan::WatchSource::Transform';
 
 # Required new() parameters
 has config      => (is => 'rw', required => 1);
@@ -239,7 +240,7 @@ sub BUILD {
         });
         push @{ $self->group }, $lineNumber
           if ($line->type and $line->type =~ /^(?:group|checksum)$/);
-        push @{$self->watchSources}, $line;
+        push @{ $self->watchSources }, $line;
         $lineNumber++;
     }
 }

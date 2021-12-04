@@ -178,9 +178,10 @@ EOF
                 $res->{'Fixed-Version'} = $lastversion;
             }
         }
-        $res->{Source}          = $base;
+        $res->{Source} = $base;
         # TODO: find why $filepattern can be "debian"
-        $res->{'Version-Regex'} = $filepattern if defined $filepattern and $filepattern ne 'debian';
+        $res->{'Version-Regex'} = $filepattern
+          if defined $filepattern and $filepattern ne 'debian';
         $res->{Action} = $action if defined $action;
         # Line was split, storing it now
         $newContent .= $comments . join(
@@ -197,7 +198,10 @@ EOF
     close $WATCH or uscan_warn "problems reading $file: $!";
 
     $newContent =~ s/\n\n$/\n/s;
-    $newContent = "Version: ". $Devscripts::Uscan::Config::CURRENT_WATCHFILE_VERSION. "\n\n$newContent";
+    $newContent
+      = "Version: "
+      . $Devscripts::Uscan::Config::CURRENT_WATCHFILE_VERSION
+      . "\n\n$newContent";
     my $self = IO::String->new($newContent);
     uscan_warn "File $file converted into << ==EOF==\n$newContent\n==EOF==";
     return $self;

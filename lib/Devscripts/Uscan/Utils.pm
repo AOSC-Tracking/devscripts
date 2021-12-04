@@ -31,9 +31,7 @@ sub fix_href ($) {
 sub recursive_regex_dir ($$$$$) {
 
     # If return '', parent code to cause return 1
-    my ($line, $base, $dirversionmangle, $watchfile,
-        $download_version)
-      = @_;
+    my ($line, $base, $dirversionmangle, $watchfile, $download_version) = @_;
 
     $base =~ m%^(\w+://[^/]+)/(.*)$%;
     my $site = $1;
@@ -46,7 +44,7 @@ sub recursive_regex_dir ($$$$$) {
     foreach my $dirpattern (@dirs) {
         if ($dirpattern =~ /\(.*\)/) {
             uscan_verbose "dir=>$dir  dirpattern=>$dirpattern";
-            my $newest_dir = newest_dir($line,$site, $dir, $dirpattern,
+            my $newest_dir = newest_dir($line, $site, $dir, $dirpattern,
                 $dirversionmangle, $watchfile, $download_version);
             uscan_verbose "newest_dir => '$newest_dir'";
             if ($newest_dir ne '') {
