@@ -111,6 +111,7 @@ use constant keys => [
     ['package=s'],
     ['uversion|upstream-version=s'],
     ['watchfile=s'],
+    ['update-watchfile', undef, 'bool', 0],
     # 2.3 - More complex options
     # http headers (#955268)
     ['http-header=s', 'USCAN_HTTP_HEADER', undef, sub { {} }],

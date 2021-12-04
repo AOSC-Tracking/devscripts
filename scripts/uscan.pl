@@ -1596,6 +1596,12 @@ send all other uscan output to STDERR.
 
 Use only traditional uscan output format. (default)
 
+=item B<--update-watchfile>
+
+When this option is set, uscan converts watch files I<(debian/watch)> from
+format version 4 to version 5. When done, uscan exits without doing anything
+else.
+
 =item B<--download>, B<-d>
 
 Download the new upstream release. (default)

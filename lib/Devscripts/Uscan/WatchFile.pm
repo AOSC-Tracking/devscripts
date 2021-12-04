@@ -185,6 +185,30 @@ sub BUILD {
     $dehs_tags = {};
     my $watchFileHandle;
 
+    if ($self->config->{update_watchfile}) {
+        require Devscripts::Uscan::Version4;
+        eval {
+            $watchFileHandle
+              = Devscripts::Uscan::Version4->new($args->{watchfile});
+        };
+        if ($@) {
+            uscan_warn
+              "Unable to load $args->{watchfile} with Version4.pm:\n$@";
+        } else {
+            local $/ = undef;
+            my $content = <$watchFileHandle>;
+            $watchFileHandle->close;
+            $watchFileHandle = undef;
+            if (open $watchFileHandle, '>', $args->{watchfile}) {
+                print $watchFileHandle $content;
+                $watchFileHandle->close;
+            } else {
+                uscan_warn "Unable to write $args->{watchfile}: $!";
+            }
+        }
+        return;
+    }
+
     uscan_verbose "Process watch file at: $args->{watchfile}\n"
       . "    package = $args->{package}\n"
       . "    version = $args->{pkg_version}\n"
@@ -199,7 +223,8 @@ sub BUILD {
     my $error;
     if ($@) {
         uscan_debug "Version 5 parser returned: $@";
-        uscan_warn
+        # TODO: later, increase log level to uscan_warn
+        uscan_verbose
           "$args->{watchfile} isn't formatted in version 5, trying version 4";
         $error = $@;
         $watchFileHandle->close;

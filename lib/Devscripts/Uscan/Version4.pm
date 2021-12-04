@@ -69,6 +69,8 @@ sub new {
 
                 # Next line
                 next;
+            } elsif (/^Version: \d+$/) {
+                die "$file seems to be already updated, aborting";
             }
 
             # version=1 is deprecated
@@ -203,7 +205,7 @@ EOF
       . $Devscripts::Uscan::Config::CURRENT_WATCHFILE_VERSION
       . "\n\n$newContent";
     my $self = IO::String->new($newContent);
-    uscan_warn "File $file converted into << ==EOF==\n$newContent\n==EOF==";
+    uscan_verbose "File $file converted into << ==EOF==\n$newContent\n==EOF==";
     return $self;
 }
 

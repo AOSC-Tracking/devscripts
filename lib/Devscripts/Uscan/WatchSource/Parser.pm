@@ -45,6 +45,7 @@ sub parseWatchFile {
           . '), skipping this file';
     }
     $self->watch_version($self->commonOpts->{version});
+    delete $self->commonOpts->{version};
     my $line;
     while (defined($line = $watchFileHandle->getline)) {
         my $watchOptions = $map->($line);
