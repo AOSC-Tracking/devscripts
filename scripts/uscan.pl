@@ -288,11 +288,15 @@ This is substituted by the legal upstream version regex (capturing).
 
   [-_]?v?(\d[\-+\.:\~\da-zA-Z]*)
 
-=item B<@SEMANTIC_VERSION@>
+=item B<@STABLE_VERSION@>
 
 This is substituted by pure digit upstream version regex (capturing).
 
-  [-_]?(\d[\.\d]*)
+  [-_]?((?:0|[1-9]\d*)(?:\.\d+)*))
+
+=item B<@SEMANTIC_VERSION@>
+
+This is substituted by the regex given by L<https://semver.org>.
 
 =item B<@ARCHIVE_EXT@>
 
