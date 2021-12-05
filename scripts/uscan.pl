@@ -100,7 +100,7 @@ Please note the following.
 B<.gz> suffix.  Other methods such as B<xz>, B<bzip2>, and B<lzma> with
 corresponding B<xz>, B<bz2> and B<lzma> suffixes may also be used.
 
-=item * The new B<version=4> enables handling of multiple upstream tarball
+=item * Since B<version=4> enables handling of multiple upstream tarball
 (MUT) packages but this is a rare case for Debian packaging.  For a single
 upstream tarball package, there is only one watch line and no I<<
 ../<spkg>_<oversion>.orig-<component>.tar.gz >> .
@@ -353,7 +353,7 @@ For example, the repacked upstream tarball may be:
 =back
 
 B<uscan> normally invokes "B<uupdate> B<--find --upstream-version> I<oversion>
-" for the version=4 watch file.
+" for the watch file versions 4 and later.
 
 Please note that B<--find> option is used here since B<mk-origtargz> has been
 invoked to make B<*.orig.tar.gz> file already.  B<uscan> picks I<< bar >> from
@@ -382,15 +382,14 @@ accept such common sense abbreviations but don't push the limit.
 
 Here is an example for the basic single upstream tarball.
 
-  version=4
-  http://example.com/~user/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/~user/release/@PACKAGE@.html
+  Version-Regex: .*?files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 Or without using the substitution strings (not recommended):
   http://example.com/~user/release/foo.html \
       files/foo-([\d\.]+)\.tar\.gz
-
-  version=4
 
 For the upstream source package B<foo-2.0.tar.gz>, this watch file downloads
 and creates the Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
@@ -400,9 +399,11 @@ and creates the Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
 Here is an example for the basic single upstream tarball with the matching
 signature file in the same file path.
 
-  version=4
-  opts="pgpsigurlmangle=s%$%.asc%" http://example.com/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.asc%
 
 For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
 file B<foo-2.0.tar.gz.asc>, this watch file downloads these files, verifies the
@@ -412,10 +413,12 @@ Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
 Here is another example for the basic single upstream tarball with the matching
 signature file on decompressed tarball in the same file path.
 
-  version=4
-  opts="pgpsigurlmangle=s%@ARCHIVE_EXT@$%.asc%,decompress" \
-      http://example.com/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Versio-Regex: files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%@ARCHIVE_EXT@$%.asc%
+  Decompress: yes
 
 For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
 file B<foo-2.0.tar.asc>, this watch file downloads these files, verifies the
@@ -427,11 +430,16 @@ Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
 Here is an example for the basic single upstream tarball with the matching
 signature file in the unrelated file path.
 
-  version=4
-  opts="pgpmode=next" http://example.com/release/@PACKAGE@.html \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/release/@PACKAGE@.html \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ previous
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgp-Mode: next
+
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@
+  Pgp-Mode: previous
+  Version-Schema: previous
 
 B<(?:\d+)> part can be any random value.  The tarball file can have B<53>,
 while the signature file can have B<33>.
@@ -445,27 +453,37 @@ as I<version> in the watch line.
 Here is an example for the maximum flexibility of upstream tarball and
 signature file extensions.
 
-  version=4
-  opts="pgpmode=next" http://example.com/DL/ \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/DL/ \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ \
-      previous
+  Version: 5
+  
+  Source: http://example.com/DL/
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgp-Mode: next
+  
+  Source: http://example.com/DL/
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@
+  Pgp-Mode: previous
+  Version-Schema: previous
 
 =head2 HTTP site (basic MUT)
 
 Here is an example for the basic multiple upstream tarballs.
 
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://example.com/release/foo.html \
-      files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpsigurlmangle=s%$%.sig%, component=bar" \
-      http://example.com/release/foo.html \
-      files/foobar-@ANY_VERSION@@ARCHIVE_EXT@ same
-  opts="pgpsigurlmangle=s%$%.sig%, component=baz" \
-      http://example.com/release/foo.html \
-      files/foobaz-@ANY_VERSION@@ARCHIVE_EXT@ same
+  Version: 5
+  
+  Source: http://example.com/release/foo.html
+  Version-Regex: .*?files/foo-@ANY_VERSION@@ARCHIVE_EXT@
+  
+  Component: bar
+  Source: http://example.com/release/foo.html
+  Version-Regex: .*?files/foobar-@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.sig%
+  Version-Schema: same
+  
+  Component: baz
+  Source: http://example.com/release/foo.html
+  Version-Regex: .*?files/foobaz-@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.sig%
+  Version-Schema: same
 
 For the main upstream source package B<foo-2.0.tar.gz> and the secondary
 upstream source packages B<foobar-2.0.tar.gz> and B<foobaz-2.0.tar.gz> which
@@ -480,10 +498,12 @@ Here is an example with the recursive directory scanning for the upstream tarbal
 and its signature files released in a directory named
 after their version.
 
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%, dirversionmangle=s/-PRE/~pre/;s/-RC/~rc/" \
-      http://tmrc.mit.edu/mirror/twisted/Twisted/@ANY_VERSION@/ \
-      Twisted-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://tmrc.mit.edu/mirror/twisted/Twisted/@ANY_VERSION@/
+  Version-Regex: .*?Twisted-@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.sig%
+  Dirversion-Mangle: s/-PRE/~pre/;s/-RC/~rc/
 
 Here, the web site should be accessible at the following URL:
 
@@ -497,45 +517,33 @@ directory names.
 For the bare HTTP site where you can directly see archive filenames, the normal
 watch file:
 
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/ \
-      Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-can be rewritten in an alternative shorthand form only with a single string
-covering URL and filename:
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-In version=4, initial white spaces are dropped.  Thus, this alternative
-shorthand form can also be written as:
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/\
-      Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-Please note the subtle difference of a space before the tailing B<\>
-between the first and the last examples.
+  Version: 5
+  
+  Source: http://www.cpan.org/modules/by-module/Text/
+  Version-Regex: .*?Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.sig%
 
 =head2 HTTP site (funny version)
 
 For a site which has funny version numbers, the parenthesized groups will be
 joined with B<.> (period) to make a sanitized version number.
 
-  version=4
-  http://www.site.com/pub/foobar/foobar_v(\d+)_(\d+)@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://www.site.com/pub/foobar/
+  Version-Regex: .*?foobar_v(\d+)_(\d+)@ARCHIVE_EXT@
 
 =head2 HTTP site (DFSG)
 
 The upstream part of the Debian version number can be mangled to indicate the
 source package was repackaged to clean up non-DFSG files:
 
-  version=4
-  opts="dversionmangle=s/\+dfsg\d*$//,repacksuffix=+dfsg1" \
-  http://some.site.org/some/path/foobar-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://some.site.org/some/path/
+  Version-Regex: .*?foobar-@ANY_VERSION@@ARCHIVE_EXT@
+  Dversion-Mangle: s/\+dfsg\d*$//
+  Repack-Suffix: +dfsg1
 
 See L<COPYRIGHT FILE EXAMPLES>.
 
@@ -548,23 +556,29 @@ If this does not fit to you, use B<filenamemangle>.  For example, F<< <A
 href="http://foo.bar.org/dl/?path=&dl=foo-0.1.1.tar.gz"> >> could be handled
 as:
 
-  version=4
-  opts=filenamemangle=s/.*=(.*)/$1/ \
-  http://foo.bar.org/dl/\?path=&dl=foo-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://foo.bar.org/dl/
+  Version-Regex: .*?\?path=&dl=foo-@ANY_VERSION@@ARCHIVE_EXT@
+  Filename-Mangle: s/.*=(.*)/$1/
 
 F<< <A href="http://foo.bar.org/dl/?path=&dl_version=0.1.1"> >>
 could be handled as:
 
-  version=4
-  opts=filenamemangle=s/.*=(.*)/foo-$1\.tar\.gz/ \
-  http://foo.bar.org/dl/\?path=&dl_version=@ANY_VERSION@
+  Version: 5
+  
+  Source: http://foo.bar.org/dl/
+  Version-Regex: .*?\?path=&dl_version=@ANY_VERSION@
+  Filename-Mangle: s/.*=(.*)/foo-$1\.tar\.gz
 
 If the href string has no version using <I>matching-pattern>, the version can
 be obtained from the full URL using B<filenamemangle>.
 
-  version=4
-  opts=filenamemangle=s&.*/dl/(.*)/foo\.tar\.gz&foo-$1\.tar\.gz& \
-  http://foo.bar.org/dl/@ANY_VERSION@/ foo.tar.gz
+  Version: 5
+  
+  Source: http://foo.bar.org/dl/
+  Version-Regex: .*?@ANY_VERSION@/foo\.tar\.gz
+  Filename-Mangle: s&.*/dl/(.*)/foo(@ARCHIVE_EXT@)&foo-$1$2z&
 
 =head2 HTTP site (downloadurlmangle)
 
@@ -573,10 +587,11 @@ to download.  This can only be used with B<http://> URLs.  This may be
 necessary if the link given on the web page needs to be transformed in
 some way into one which will work automatically, for example:
 
-  version=4
-  opts=downloadurlmangle=s/prdownload/download/ \
-  http://developer.berlios.de/project/showfiles.php?group_id=2051 \
-  http://prdownload.berlios.de/softdevice/vdr-softdevice-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://developer.berlios.de/project/showfiles.php?group_id=2051
+  Version-Regex: http://prdownload.berlios.de/softdevice/vdr-softdevice-@ANY_VERSION@@ARCHIVE_EXT@
+  Downloadurl-Mangle: s/prdownload/download/
 
 =head2 HTTP site (oversionmangle, MUT)
 
@@ -584,13 +599,16 @@ The option B<oversionmangle> can be used to mangle the version of the source
 tarball (B<.orig.tar.gz> and B<.orig-bar.tar.gz>).  For example, B<+dfsg1> can
 be added to the upstream version as:
 
-  version=4
-  opts=oversionmangle=s/(.*)/$1+dfsg1/ \
-  http://example.com/~user/release/foo.html \
-  files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="component=bar" \
-  http://example.com/~user/release/foo.html \
-  files/bar-@ANY_VERSION@@ARCHIVE_EXT@ same
+  Version: 5
+  
+  Source: http://example.com/~user/release/foo.html
+  Version-Regex: .*?files/foo-@ANY_VERSION@@ARCHIVE_EXT@
+  Oversion-Mangle: s/(.*)/$1+dfsg1/
+  
+  Component: bar
+  Source: http://example.com/~user/release/foo.html
+  Version-Regex: .*?files/bar-@ANY_VERSION@@ARCHIVE_EXT@
+  Version-Schema: same
 
 See L<COPYRIGHT FILE EXAMPLES>.
 
@@ -602,31 +620,36 @@ applying other rules.  The non-standard web page without proper B<< <a href="
 uses B<< <a bogus=" >> I<< ... >> B<< "> >>, this can be converted to the
 standard page format with:
 
-  version=4
-  opts=pagemangle="s/<a\s+bogus=/<a href=/g" \
-  http://example.com/release/foo.html \
-  files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/foo.html
+  Version-Regex: .*?files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Page-Mangle: s/<a\s+bogus=/<a href=/g
 
 Please note the use of B<g> here to replace all occurrences.
 
 If F<foo.html> uses B<< <Key> >> I<< ... >> B<< </Key> >>, this can be
 converted to the standard page format with:
 
-  version=4
-  opts="pagemangle=s%<Key>([^<]*)</Key>%<Key><a href="$1">$1</a></Key>%g" \
-  http://example.com/release/foo.html \
-  (?:.*)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/foo.html
+  Version-Regex: (?:.*)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Page-Mangle: s%<Key>([^<]*)</Key>%<Key><a href="$1">$1</a></Key>%g
 
 =head2 FTP site (basic):
 
-  version=4
-  ftp://ftp.tex.ac.uk/tex-archive/web/c_cpp/cweb/cweb-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.tex.ac.uk/tex-archive/web/c_cpp/cweb/
+  Version-Regex: .*?cweb-@ANY_VERSION@@ARCHIVE_EXT@
 
 =head2 FTP site (regex special characters):
 
-  version=4
-  ftp://ftp.worldforge.org/pub/worldforge/libs/\
-  Atlas-C++/transitional/Atlas-C\+\+-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.worldforge.org/pub/worldforge/libs/Atlas-C++/transitional/
+  Version-Regex: .*?Atlas-C\+\+-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note that this URL is connected to be I< ... >B<libs/Atlas-C++/>I< ... >
 . For B<++>, the first one in the directory path is verbatim while the one in
@@ -640,10 +663,11 @@ concatenated before mangling is performed, and that mangling will
 only be performed on the basename version number, not any path
 version numbers.)
 
-  version=4
-  opts="uversionmangle=s/^/0.0./" \
-  ftp://ftp.ibiblio.org/pub/Linux/ALPHA/wine/\
-  development/Wine-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.ibiblio.org/pub/Linux/ALPHA/wine/development/
+  Version-Regex: .*?Wine-@ANY_VERSION@@ARCHIVE_EXT@
+  Uversion-Mangle: s/^/0.0./" \
 
 =head2 sf.net
 
@@ -651,23 +675,27 @@ For SourceForge based projects, qa.debian.org runs a redirector which allows a
 simpler form of URL. The format below will automatically be rewritten to use
 the redirector with the watch file:
 
-  version=4
-  https://sf.net/<project>/ <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://sf.net/<project>/
+  Version-Regex: <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
 
 For B<audacity>, set the watch file as:
 
-  version=4
-  https://sf.net/audacity/ audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://sf.net/audacity/
+  Version-Regex: audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note, you can still use normal functionalities of B<uscan> to set up a
 watch file for this site without using the redirector.
 
-  version=4
-  opts="uversionmangle=s/-pre/~pre/, \
-    filenamemangle=s%(?:.*)audacity-minsrc-(.+)\.tar\.xz/download%\
-                         audacity-$1.tar.xz%" \
-    http://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/ \
-    (?:.*)audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@/download
+  Version: 5
+  
+  Source: http://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/
+  Version-Regex: (?:.*)audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@/download
+  Uversion-Mangle: s/-pre/~pre/
+  Filename-Mangle: s%(?:.*)audacity-minsrc-(.+)\.tar\.xz/download%audacity-$1.tar.xz%"
 
 Here, B<%> is used as the separator instead of the standard B</>.
 
@@ -678,10 +706,11 @@ URL uses only the version as the filename.  You can rename the downloaded
 upstream tarball from into the standard F<< <project>-<version>.tar.gz >> using
 B<filenamemangle>:
 
-  version=4
-  opts="filenamemangle=s%(?:.*?)?v?(\d[\d.]*@ARCHIVE_EXT@)%@PACKAGE@-$1%" \
-      https://github.com/<user>/<project>/tags \
-      (?:.*?/)?v?@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://github.com/<user>/<project>/tags
+  Version-Regex: (?:.*?/)?v?@ANY_VERSION@@ARCHIVE_EXT@
+  Filename-Mangle: auto
 
 =head2 PyPI
 
@@ -689,24 +718,26 @@ For PyPI based projects, pypi.debian.net runs a redirector which allows a
 simpler form of URL. The format below will automatically be rewritten to use
 the redirector with the watch file:
 
-  version=4
-  https://pypi.python.org/packages/source/<initial>/<project>/ \
-      <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://pypi.python.org/packages/source/<initial>/<project>/
+  Version-Regex: <tar-name>-@@ANY_VERSION@@ARCHIVE_EXT@
 
 For B<cfn-sphere>, set the watch file as:
 
-  version=4
-  https://pypi.python.org/packages/source/c/cfn-sphere/ \
-      cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://pypi.python.org/packages/source/c/cfn-sphere/
+  Version-Regex: cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note, you can still use normal functionalities of B<uscan> to set up a
 watch file for this site without using the redirector.
 
-  version=4
-  opts="pgpmode=none" \
-      https://pypi.python.org/pypi/cfn-sphere/ \
-      https://pypi.python.org/packages/.*/.*/.*/\
-      cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@#.*
+  Version: 5
+  
+  Source: https://pypi.python.org/pypi/cfn-sphere/
+  Version-Regex: https://pypi.python.org/packages/.*/cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@#.*
+  Pgp-Mode=none
 
 =head2 code.google.com
 
@@ -717,49 +748,65 @@ to elsewhere (github?).  Please look for the newer upstream site if available.
 
 npmjs.org modules are published in JSON files. Here is a way to read them:
 
-  version=4
-  opts="searchmode=plain" \
-   https://registry.npmjs.org/aes-js \
-   https://registry.npmjs.org/aes-js/-/aes-js-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://registry.npmjs.org/aes-js
+  Version-Regex: .*?aes-js-@ANY_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
 
 =head2 grouped package
 
 Some node modules are split into multiple little upstream package. Here is
 a way to group them:
 
-  version=4
-  opts="searchmode=plain,pgpmode=none" \
-    https://registry.npmjs.org/mongodb \
-    https://registry.npmjs.org/mongodb/-/mongodb-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=bson" \
-    https://registry.npmjs.org/bson \
-    https://registry.npmjs.org/bson/-/bson-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=mongodb-core" \
-    https://registry.npmjs.org/mongodb-core \
-    https://registry.npmjs.org/mongodb-core/-/mongodb-core-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=requireoptional" \
-    https://registry.npmjs.org/require_optional \
-    https://registry.npmjs.org/require_optional/-/require_optional-@ANY_VERSION@@ARCHIVE_EXT@ group
+  Version: 5
+  Version-Schema: group
+  
+  Source: https://github.com/mongodb/node-mongodb-native/tags
+  Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
+  Filenamemangle: auto
+  
+  Component: mongodb-core
+  Source: https://registry.npmjs.org/mongodb-core
+  Version-Regex: .*?/mongodb-core-@STABLE_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
+  
+  Component: requireoptional
+  Source: https://registry.npmjs.org/require_optional
+  Version-Regex: .*?/require_optional-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
+  
+  Component: bson
+  Source: https://registry.npmjs.org/bson
+  Version-Regex: .*?/bson-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
 
 Package version is then the concatenation of upstream versions separated by
 "+~".
 
 To avoid having a too long version, the "checksum" method can be used.
-In this case, the main source has to be declared as "group":
 
-  version=4
-  opts="searchmode=plain,pgpmode=none" \
-    https://registry.npmjs.org/mongodb \
-    https://registry.npmjs.org/mongodb/-/mongodb-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=bson" \
-    https://registry.npmjs.org/bson \
-    https://registry.npmjs.org/bson/-/bson-@ANY_VERSION@@ARCHIVE_EXT@ checksum
-  opts="searchmode=plain,pgpmode=none,component=mongodb-core" \
-    https://registry.npmjs.org/mongodb-core \
-    https://registry.npmjs.org/mongodb-core/-/mongodb-core-@ANY_VERSION@@ARCHIVE_EXT@ checksum
-  opts="searchmode=plain,pgpmode=none,component=requireoptional" \
-    https://registry.npmjs.org/require_optional \
-    https://registry.npmjs.org/require_optional/-/require_optional-@ANY_VERSION@@ARCHIVE_EXT@ checksum
+  Version: 5
+  Version-Schema: checksum
+  
+  Source: https://github.com/mongodb/node-mongodb-native/tags
+  Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
+  Filenamemangle: auto
+  
+  Component: mongodb-core
+  Source: https://registry.npmjs.org/mongodb-core
+  Version-Regex: .*?/mongodb-core-@STABLE_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
+  
+  Component: requireoptional
+  Source: https://registry.npmjs.org/require_optional
+  Version-Regex: .*?/require_optional-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
+  
+  Component: bson
+  Source: https://registry.npmjs.org/bson
+  Version-Regex: .*?/bson-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
 
 The "checksum" is made up of the separate sum of each number composing the
 component versions.  Following is an example with 3 components whose versions
@@ -782,7 +829,7 @@ easily follow the changes:
   2.0.6+~1.2.4+~2.0.1+~10.0
 
 B<Note>: This feature currently accepts only versions composed of digits and
-full stops (`.`).
+full stops (`.`), that's what C<@STABLE_VERSION@> does.
 
 =head2 direct access to the git repository (tags)
 
@@ -790,10 +837,13 @@ If the upstream only publishes its code via the git repository and its code has
 no web interface to obtain the release tarball, you can use B<uscan> with the
 tags of the git repository to track and package the new upstream release.
 
-  version=4
-  opts="mode=git, gitmode=full, pgpmode=none" \
-  http://git.ao2.it/tweeper.git \
-  refs/tags/v@ANY_VERSION@
+  Version: 5
+  
+  Source: http://git.ao2.it/tweeper.git
+  Version-Regex: refs/tags/v@ANY_VERSION@
+  Mode: git
+  Git-Mode: full
+  Pgp-Mode: none
 
 Please note "B<git ls-remote>" is used to obtain references for tags.
 
@@ -810,10 +860,12 @@ no web interface nor the tags to obtain the released tarball, you can use
 B<uscan> with the HEAD of the git repository to track and package the new
 upstream release with an automatically generated version string.
 
-  version=4
-  opts="mode=git, pgpmode=none" \
-  https://github.com/Debian/dh-make-golang \
-  HEAD
+  Version: 5
+  
+  Source: https://github.com/Debian/dh-make-golang
+  Version-Regex: HEAD
+  Mode: git
+  Pgp-Mode: none
 
 Please note that a local shallow copy of the git repository is made with "B<git
 clone --bare --depth=1> ..." normally in the target directory.  B<uscan>
@@ -831,10 +883,12 @@ code has no web interface to obtain the release tarball, you can use B<uscan>
 with the tags of the Subversion repository to track and package the new upstream
 release.
 
-  version=4
-  opts="mode=svn, pgpmode=none" \
-  svn://svn.code.sf.net/p/jmol/code/tags/ \
-  @ANY_VERSION@\/
+  Version: 5
+  
+  Source: svn://svn.code.sf.net/p/jmol/code/tags/
+  Version-Regex: @ANY_VERSION@/
+  Mode: svn
+  Pgp-Mode: none
 
 =head2 direct access to the Subversion repository (HEAD)
 
@@ -843,10 +897,12 @@ code has no web interface to obtain the release tarball, you can use B<uscan>
 to get the most recent source of a subtree in the repository with an
 automatically generated version string.
 
-  version=4
-  opts="mode=svn, pgpmode=none" \
-  svn://svn.code.sf.net/p/jmol/code/trunk/ \
-  HEAD
+  Version: 5
+  
+  Source: svn://svn.code.sf.net/p/jmol/code/trunk/
+  Version-Regex: HEAD
+  Mode: svn
+  Pgp-Mode: none
 
 By default, B<uscan> generates the new upstream version by appending the
 revision number to "0.0~svn". This can later be changed using B<uversionmangle>.
