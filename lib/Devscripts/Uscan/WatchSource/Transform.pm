@@ -60,6 +60,14 @@ sub transformWatchSource {
                 }
             }
         }
+
+        # When global "Version-Schema" is "checksum", the main watch source has
+        # to be "group"
+        if (    $watchSource->{versionschema}
+            and $watchSource->{versionschema} eq 'checksum'
+            and !$watchSource->{component}) {
+            $watchSource->{versionschema} = 'group';
+        }
     }
 }
 
