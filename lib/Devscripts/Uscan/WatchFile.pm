@@ -202,6 +202,10 @@ sub BUILD {
             if (open $watchFileHandle, '>', $args->{watchfile}) {
                 print $watchFileHandle $content;
                 $watchFileHandle->close;
+                uscan_warn "$args->{watchfile} is now converted to version 5.";
+                uscan_warn
+                  'BE CAREFUL, some default values changed in version 5, '
+                  . "you shouldn't commit this without test.";
             } else {
                 uscan_warn "Unable to write $args->{watchfile}: $!";
             }
@@ -237,8 +241,12 @@ sub BUILD {
             uscan_warn "Unable to read $args->{watchfile}:\n"
               . " - version  5: $error\n"
               . " - version <5: $@\n";
+            return;
         }
         $self->parseWatchFile($watchFileHandle, $args);
+        uscan_verbose 'Reset watch_version to 4 because '
+          . 'default value may change in version 5';
+        $self->watch_version(4);
     }
     close $watchFileHandle
       or $self->status(1),
