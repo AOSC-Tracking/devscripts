@@ -282,6 +282,10 @@ to write the watch file.
 This is substituted with the source package name found in the first line of the
 F<debian/changelog> file.
 
+=item B<@COMPONENT@>
+
+This is subsituted with the component name.
+
 =item B<@ANY_VERSION@>
 
 This is substituted by the legal upstream version regex (capturing).

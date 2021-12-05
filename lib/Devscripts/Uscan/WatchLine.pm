@@ -420,61 +420,21 @@ sub parse {
         } elsif ($optName eq 'pgpsigurlmangle') {
             $self->pgpsigurlmangle([split /;/, $optVal]);
             $self->pgpmode('mangle');
-        } elsif ($optName eq 'dversionmangle') {
-            # TODO: move this to WatchSource::transform
-            $self->dversionmangle([
-                    map {
-
-                        # If dversionmangle is "auto", replace it by
-                        # DEB_EXT removal
-                        $_ eq 'auto'
-                          ? ('s/'
-                              . &Devscripts::Uscan::WatchFile::DEB_EXT
-                              . '//')
-                          : ($_)
-                    } split /;/,
-                    $optVal
-                ]);
-        } elsif ($optName eq 'filenamemangle') {
-            $self->filenamemangle([
-                    map {
-
-              # if filenamemangle is "auto", replace it by
-              # s/.*?(@ANY_VERSION@@ARCHIVE_EXT)/@PACKAGE@-$1/
-              # or
-              # s/.*?(@ANY_VERSION@@ARCHIVE_EXT)/@PACKAGE@-<component-name>-$1/
-                        $_ eq 'auto'
-                          ? (
-                                's/.*?[-_]*('
-                              . &Devscripts::Uscan::WatchFile::ANY_VERSION
-                              . &Devscripts::Uscan::WatchFile::ARCHIVE_EXT
-                              . ')/'
-                              . $self->pkg
-                              . (
-                                $self->component
-                                ? '-' . $self->component
-                                : ''
-                              )
-                              . '-$1/'
-                          )
-                          : ($_)
-                    } split /;/,
-                    $optVal
-                ]);
         }
-
         # Handle other *mangle:
         #
         # $ regexp-assemble <<EOF
-        # pagemangle
         # dirversionmangle
-        # uversionmangle
         # downloadurlmangle
+        # dversionmangle
         # filenamemangle
         # oversionmangle
+        # pagemangle
+        # uversionmangle
         # EOF
         elsif ($optName
-            =~ /^((?:d(?:ownloadurl|irversion)|[ou]version|page)mangle)$/) {
+            =~ /^(?:d(?:(?:ir)?version|ownloadurl)|(?:filenam|pag)e|[ou]version)mangle$/
+        ) {
             $self->$optName([split /;/, $optVal]);
         } elsif ($optName eq 'versionschema') {
             # Version mode
