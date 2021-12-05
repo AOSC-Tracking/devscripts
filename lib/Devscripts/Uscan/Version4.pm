@@ -228,6 +228,11 @@ Devscripts::Uscan::Version4 - convert on-the-fly old formatted debian/watch to f
 
 Uscan class to convert on the fly a old formatted debian/watch.
 
+=head2 Functioning
+
+Devscripts::Uscan::Version4::new() reads the given watchfile, transform it and
+returns a L<IO::String> object.
+
 =head1 SEE ALSO
 
 L<uscan>, L<Devscripts::Config>
