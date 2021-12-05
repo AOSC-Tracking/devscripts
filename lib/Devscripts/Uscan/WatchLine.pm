@@ -362,7 +362,7 @@ sub parse {
         delete $opts->{useragent};
     }
     foreach my $optName (sort keys %$opts) {
-        next if $optName =~ /(?:source|version|versionregex|_raw|action)$/;
+        next if $optName =~ /(?:source|version|versionregex|_raw|updatescript)$/;
         my $optVal = $opts->{$optName};
         uscan_verbose "Option: $optName: $optVal";
         $optVal = 1 if ($optVal =~ /^yes$/i);
@@ -450,7 +450,7 @@ sub parse {
     # 4 parameter watch line
     ($base, $filepattern, $lastversion, $action) = (
         $opts->{source},             $opts->{versionregex},
-        $opts->{fixedversion} // '', $opts->{action} // ''
+        $opts->{fixedversion} // '', $opts->{updatescript} // ''
     );
 
     if ($self->mode eq 'LWP') {

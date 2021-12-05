@@ -184,7 +184,7 @@ EOF
         # TODO: find why $filepattern can be "debian"
         $res->{'Version-Regex'} = $filepattern
           if defined $filepattern and $filepattern ne 'debian';
-        $res->{Action} = $action if defined $action;
+        $res->{'Update-Script'} = $action if defined $action;
         # Line was split, storing it now
         $newContent .= $comments . join(
             "\n",
