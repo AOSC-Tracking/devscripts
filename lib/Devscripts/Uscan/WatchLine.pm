@@ -362,16 +362,16 @@ sub parse {
         delete $opts->{useragent};
     }
     foreach my $optName (sort keys %$opts) {
-        next if $optName =~ /(?:source|version|versionregex|_raw|updatescript)$/;
+        next
+          if $optName =~ /(?:source|version|versionregex|_raw|updatescript)$/;
         my $optVal = $opts->{$optName};
         uscan_verbose "Option: $optName: $optVal";
-        $optVal = 1 if ($optVal =~ /^yes$/i);
-        $optVal = 0 if ($optVal =~ /^no$/i);
         uscan_verbose "Parsing $optName: $optVal";
         if ($optName =~ /^(?:pasv|passive)/) {
-            $self->downloader->pasv($optVal);
+            $self->downloader->pasv(_booleanVal($optVal, $optName));
+
         } elsif ($optName =~ /^(?:active|nopasv|nopassive)$/) {
-            $self->downloader->pasv($optVal);
+            $self->downloader->pasv(!_booleanVal($optVal, $optName));
         }
 
         # Line option "compression" is ignored if "--compression"
@@ -381,17 +381,12 @@ sub parse {
         } elsif ($optName eq 'bare') {
 
             # persistent $bare
-            ${ $self->shared->{bare} } = $optVal;
+            ${ $self->shared->{bare} } = _booleanVal($optVal, $optName);
         }
 
         # Boolean line parameter
-        #
-        # $ regexp-assemble <<EOF
-        # decompress
-        # repack
-        # EOF
         elsif ($optName =~ /^(decompress|repack)$/) {
-            $self->$1($optVal);
+            $self->setBooleanValue($optName, $optVal);
         }
 
         # Line parameter with a value
@@ -449,8 +444,9 @@ sub parse {
 
     # 4 parameter watch line
     ($base, $filepattern, $lastversion, $action) = (
-        $opts->{source},             $opts->{versionregex},
-        $opts->{fixedversion} // '', $opts->{updatescript} // ''
+        $opts->{source}, $opts->{versionregex},
+        $opts->{fixedversion} // '',
+        $opts->{updatescript} // ''
     );
 
     if ($self->mode eq 'LWP') {
@@ -1708,6 +1704,19 @@ sub _do {
         $self->status(1);
     }
     return $self->$sub;
+}
+
+sub setBooleanValue {
+    my ($self, $key, $value) = @_;
+    $self->$key(_booleanVal($value, $key));
+}
+
+sub _booleanVal {
+    uscan_warn 'Option '
+      . ucfirst($_[1] // 'Unkwown')
+      . " should be yes or no, not '$_[0]'. Set it to 'no'"
+      if $_[0] != /^(?:1|0|yes|no)$/i;
+    return $_[0] =~ /^(?:1|yes)$/ ? 1 : 0;
 }
 
 1;

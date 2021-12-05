@@ -1,0 +1,470 @@
+=pod
+
+=head1 NAME
+
+debian/watch - Format specification for current format, version 5
+
+=head1 DESCRIPTION
+
+This document describe format of F<debian/watch>, version 5. Older format is
+documented in L<debian-watch-4> manpage.
+
+=head1 FORMAT OF THE WATCH FILE, VERSION 5
+
+The version 5 format of F<debian/watch> can be summarized as follows:
+
+=over
+
+=item * File is written using rfc822-style, like other debian files.
+
+=item * Key names are case-insensitive
+
+=item * Key names hyphens are ignored. Then B<Version-Regex> is equivalent
+to B<Versionregex>
+
+=item * A line started by B<#> (hash) is a comment line and dropped.
+
+=item * First paragraph
+
+=over
+
+=item * The first non-comment line of the first paragraph is:
+
+=over
+
+=item B<Version: 5>
+
+=back
+
+This is a required line and the recommended version number.
+
+=item * All other options inserted into first paragraph are used ad default
+values for next paragraphs
+
+=back
+
+=item * The following paragraphs (watch sources) specify the rules for the
+selection of the candidate upstream tarball URLs:
+
+=over
+
+=item * The B<Source:> field is required. It gives the URL where B<uscan> will
+look at candidate upstream tarballs.
+
+=item * The B<Version-Regex> field is recommended. It specifies the full string
+matching pattern for hrefs in the web page. B<uscan> provides also templates
+that fill this field automatically I<(see below)>:
+
+=back
+
+Other available fields are described in B<WATCH FILE OPTIONS>.
+
+=back
+
+=head1 WATCH FILE OPTIONS
+
+=over
+
+=item * B<Source>
+
+URL where B<uscan> will look at candidate upstream tarballs
+(required)
+
+=item * B<Version-Regex>
+
+It specifies the full string matching pattern for hrefs
+in the web page. B<uscan> provides also templates that fill this field
+automatically I<(see below)>:
+
+=over
+
+=item * All matching parts in B<(> and B<)> are concatenated with B<.> (period)
+to form the upstream version.
+
+=back
+
+=item * B<Component>
+
+Set the name of the secondary source tarball as
+I<< <spkg>_<oversion>.orig-<component>.tar.gz >> for a B<MUT> package
+I<(multiple upstream tarballs package)>.
+
+=item * B<Ctype>
+
+Set the type of component I<(only "nodejs" and "perl" are available for now)>.
+This will help uscan to find current version if component version is ignored.
+
+When using B<Ctype: nodejs>, uscan tries to find a version in C<package.json>,
+when using B<Ctype: perl>, uscan tries to find a version in C<META.json>.
+If a version is found, it is used as current version for this component,
+regardless version found in Debian version string. This permits a better
+change detection when using I<ignore> or I<checksum> to build upstream version.
+
+=item * B<Compression=>
+
+Set the compression I<method> when the tarball is repacked (persistent).
+
+Available I<method> values are what mk-origtargz supports, so B<xz>, B<gzip>
+(alias B<gz>), B<bzip2> (alias B<bz2>), B<lzma>, B<default>. The default method
+is currently B<xz>.
+When uscan is launched in a debian source repository which format is "1.0" or
+undefined, the method switches to B<gzip>.
+
+Please note the repacking of the upstream tarballs by B<mk-origtargz> happens
+only if one of the following conditions is satisfied:
+
+=over
+
+=item * B<USCAN_REPACK> is set in the devscript configuration.  See DEVSCRIPT
+CONFIGURATION VARIABLES in L<uscan>
+
+=item * B<--repack> is set on the commandline.  See COMMANDLINE OPTIONS in
+L<uscan>.
+
+=item * B<repack> is set in the watch line as B<opts="repack,>I<...>B<">.
+
+=item * The upstream archive is of B<zip> type including B<jar>, B<xpi>, ...
+
+=item * The upstream archive is of B<zstd> (Zstandard) type.
+
+=item * B<Files-Excluded> or B<Files-Excluded->I<component> stanzas are set in
+F<debian/copyright> to make B<mk-origtargz> invoked from B<uscan> remove
+files from the upstream tarball and repack it.  See COPYRIGHT FILE
+EXAMPLES I<(L<uscan>)> and mk-origtargz(1).
+
+=back
+
+=item * B<Repack>
+
+When set to B<yes>, force repacking of the upstream tarball using the
+compression I<method>.
+
+=item * B<Repacksuffix>
+
+Add I<suffix> to the Debian package upstream version only when the
+source tarball is repackaged.  This rule should be used only for a single
+upstream tarball package.
+
+=item * B<mode>
+
+Set the archive download mode. Available values:
+
+=over
+
+=item * B<LWP>
+
+This mode is the default one which downloads the specified tarball from the
+archive URL on the web.  Automatically internal B<mode> value is updated to
+either B<http> or B<ftp> by URL.
+
+=item * B<git>
+
+This mode accesses the upstream git archive directly with the B<git> command
+and packs the source tree with the specified tag via I<Version-Regex> into
+I<spkg-version>B<.tar.xz>.
+
+If the upstream publishes the released tarball via its web interface, please
+use it instead of using this mode. This mode is the last resort method.
+
+For git mode, I<Version-Regex> specifies the full string matching pattern for
+tags instead of hrefs. If I<Version-Regex> is set to
+B<refs/tags/>I<tag-matching-pattern>, B<uscan> downloads source from the
+B<refs/tags/>I<matched-tag> of the git repository.  The upstream version is
+extracted from concatenating the matched parts in B<(> ... B<)> with B<.>.
+
+If I<Version-Regex> is set to B<HEAD>, B<uscan> downloads source from the
+B<HEAD> of the git repository and the pertinent I<version> is automatically
+generated with the date and hash of the B<HEAD> of the git repository.
+
+If I<Version-Regex> is set to B<refs/heads/>I<branch>, B<uscan> downloads source
+from the named I<branch> of the git repository.
+
+The local repository is temporarily created as a bare git repository directory
+under the destination directory where the downloaded archive is generated.  This
+is normally erased after the B<uscan> execution.  This local repository is kept
+if B<--debug> option is used.
+
+If the current directory is a git repository and the searched repository is
+listed among the registered "remotes", then uscan will use it instead of cloning
+separately.  The only local change is that uscan will run a "fetch" command to
+refresh the repository.
+
+=item * B<svn>
+
+This mode accesses the upstream Subversion archive directly with the B<svn>
+command and packs the source tree.
+
+For svn mode, I<Version-Regex> specifies the full string matching pattern for
+directories under Subversion repository directory, specified via URL.  The
+upstream version is extracted from concatenating the matched parts in B<(> ...
+B<)> with B<.> .
+
+If I<Version-Regex> is set to B<HEAD>, B<uscan> downloads the latest source
+tree of the URL.  The upstream version is then constructed by appending the last
+revision of the URL to B<0.0~svn>.
+
+As commit signing is not possible with Subversion, the default B<PGP-Mode> is set
+to B<none> when B<mode=svn>. Settings of B<PGP-Mode> other than B<default> and
+B<none> are reported as errors.
+
+=back
+
+=item * B<Pretty>
+
+Set the upstream version string to an arbitrary format as an optional B<opts>
+argument when the I<Version-Regex> is B<HEAD> or B<heads/>I<branch> for
+B<git> mode.  For the exact syntax, see the B<git-log> manpage under B<tformat>.
+The default is B<pretty=0.0~git%cd.%h>.  No B<Uversion-Mangle> rules is
+applicable for this case.
+
+When B<"Pretty: describe"> is used, the upstream version string is the output of
+the "B<git describe --tags | sed s/-/./g>" command instead. For example, if the
+commit is the B<5>-th after the last tag B<v2.17.12> and its short hash is
+B<ged992511>, then the string is B<v2.17.12.5.ged992511> .  For this case, it is
+good idea to add B<"Uversion-Mangle: s/^/0.0~/> or B<"Uversion-Mangle: s/^v//"> to make
+the upstream version string compatible with Debian.  B<"Uversion-Mangle: s/^v//">
+may work as well. Please note that in order for B<Pretty: describe> to function
+well, upstream need to avoid tagging with random alphabetic tags.
+
+The B<"Pretty: describe"> forces to set B<"Git-Mode: full"> to make a full
+local clone of the repository automatically.
+
+=item * B<Date>
+
+Set the date string used by the B<Pretty> option to an arbitrary format as an
+optional B<opts> argument when the I<Version-Regex> is B<HEAD> or
+B<heads/>I<branch> for B<git> mode.  For the exact syntax, see the
+B<strftime> manpage.  The default is B<"Date: %Y%m%d">.
+
+=item * B<Git-Export>
+
+Set the git archive export operation I<mode>. The default is
+B<"Git-Export: default">.  Set this to B<gitexport=all> to include all files in the
+.orig.tar archive, ignoring any I<export-ignore> git attributes defined by the
+upstream.
+
+This option is valid only in git mode.
+
+=item * B<Git-Mode>
+
+Set the git clone operation I<mode>. The default is B<"Git-Mode: shallow">.  For
+some dumb git server, you may need to manually set B<"Git-Mode: full"> to force full
+clone operation.
+
+If the current directory is a git repository and the searched repository is
+listed among the registered "remotes", then uscan will use it instead of cloning
+separately.
+
+=item * B<PGP-Mode>
+
+Set the PGP/GPG signature verification mode. Available values:
+
+=over
+
+=item * B<auto>
+
+B<uscan> checks possible URLs for the signature file and autogenerates a
+B<PgpsigURL-Mangle> rule to use it.
+
+=item * B<default>
+
+Use "B<PgpsigURL-Mangle:>I< rules>" to generate the candidate upstream signature
+file URL string from the upstream tarball URL. (default)
+
+If the specified B<PgpsigURL-Mangle> is missing, B<uscan> checks possible URLs
+for the signature file and suggests adding a B<PgpsigURL-Mangle> rule.
+
+=item * B<mangle>
+
+Use "B<PgpsigURL-Mangle:>I< rules>" to generate the candidate upstream signature
+file URL string from the upstream tarball URL.
+
+=item * B<next>
+
+Verify this downloaded tarball file with the signature file specified in the
+next watch line.  The next watch line must be "B<Pgp-Mode: previous>".  Otherwise,
+no verification occurs.
+
+=item * B<previous>
+
+Verify the downloaded tarball file specified in the previous watch line with
+this signature file.  The previous watch line must be "B<PGP-Mode: next>".
+
+=item * B<self>
+
+Verify the downloaded file I<foo.ext> with its self signature and extract its
+content tarball file as I<foo>.
+
+=item * B<gittag>
+
+Verify tag signature if B<mode=git>.
+
+=item * B<none>
+
+No signature available. (No warning.)
+
+=back
+
+=item * B<Search-Mode>
+
+Set the parsing search mode. Available values:
+
+=over
+
+=item B<html> I<(default)>: search pattern in "href" parameter of E<lt>aE<gt>
+HTML tags
+
+=item B<plain>: search pattern in the full page
+
+This is useful if page content is not HTML but JSON. Example with
+npmjs.com:
+
+  Version: 5
+
+  Source: https://registry.npmjs.org/aes-js
+  Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
+
+=back
+
+=item * B<Decompress>
+
+When set to "yes", decompress compressed archive before the pgp/gpg signature
+verification.
+
+=item * B<Bare>
+
+Disable all site specific special case code such as URL redirector uses and
+page content alterations. (persistent)
+
+=item * B<User-Agent>
+
+Set the user-agent string used to contact the HTTP(S) server. (persistent)
+
+=item * B<Pasv>, B<Passive>
+
+Use (or don't use) PASV mode for the FTP connection. Available values: yes, no.
+
+If PASV mode is required due to the client side network environment, set
+B<uscan> to use PASV mode via command-line option or
+devscripts configuration variables instead.
+
+=item * B<active>, B<nopasv>
+
+If set to "yes", equivalent to "B<Passive: no>.
+
+=item * B<Unzip-Opt>
+
+Add the extra options to use with the B<unzip> command, such as B<-a>, B<-aa>,
+and B<-b>, when executed by B<mk-origtargz>.
+
+=item * B<Dversion-Mangle>
+
+Normalize the last upstream version string found in F<debian/changelog> to
+compare it to the available upstream tarball version.  Removal of the Debian
+specific suffix such as B<s/@DEB_EXT@//> is usually done here.
+
+You can also use "B<Dversion-Mangle: auto>", this is exactly the same than
+"B<Dversion-Mangle: s/@DEB_EXT@//>"
+
+=item * B<Dirversion-Mangle>
+
+Normalize the directory path string matching the regex in a set of parentheses
+of B<http://>I<URL> as the sortable version index string.  This is used as the
+directory path sorting index only.
+
+Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
+
+=item * B<Page-Mangle>
+
+Normalize the downloaded web page string.  (Don't use this unless this is
+absolutely needed.  Generally, B<g> flag is required for these I<rules>.)
+
+This is handy if you wish to access Amazon AWS or Subversion repositories in
+which <a href="..."> is not used.
+
+=item * B<Uversion-Mangle:>
+
+Normalize the candidate upstream version strings extracted from hrefs in the
+source of the web page.  This is used as the version sorting index when
+selecting the latest upstream version.
+
+Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
+
+=item * B<Version-Mangle>
+
+Syntactic shorthand for B<Uversion-Mangle:>I< rules>B<, Dversion-Mangle:>I< rules>
+
+=item * B<Href-Decode> I<(percent-encoding)>
+
+Convert the selected upstream tarball href string from the percent-encoded
+hexadecimal string to the decoded normal URL string for obfuscated web sites.
+Only B<percent-encoding> is available and it is decoded with
+B<s/%([A-Fa-f\d]{2})/chr hex $1/eg>.
+
+=item * B<Downloadurl-Mangle>
+
+Convert the selected upstream tarball href string into the accessible URL for
+obfuscated web sites. This is run after B<hrefdecode>.
+
+=item * B<Filename-Mangle>
+
+Generate the upstream tarball filename from the selected href string if
+I<Version-Regex> can extract the latest upstream version I<< <uversion> >>
+from the selected href string.  Otherwise, generate the upstream tarball
+filename from its full URL string and set the missing I<< <uversion> >> from
+the generated upstream tarball filename.
+
+Without this option, the default upstream tarball filename is generated by
+taking the last component of the URL and removing everything after any '?' or
+'#'.
+
+You can also use "B<Filename-Mangle: auto>", this is exactly the same than
+"B<Filename-Mangle: s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/>" except for
+components where component name is added to B<@PACKAGE@> value.
+
+=item * B<PgpsigURL-Mangle>
+
+Generate the candidate upstream signature file URL string from the upstream
+tarball URL.
+
+=item * B<Oversion-Mangle>
+
+Generate the version string I<< <oversion> >> of the source tarball I<<
+<spkg>_<oversion>.orig.tar.gz >> from I<< <uversion> >>.  This should be used
+to add a suffix such as B<+dfsg1> to a MUT package.
+
+=back
+
+Here, the mangling rules apply the I<rules> to the pertinent string.  Multiple
+rules can be specified in a mangling rule string by making a concatenated
+string of each mangling I<rule> separated by B<;> (semicolon).
+
+Each mangling I<rule> cannot contain B<;> (semicolon), B<,> (comma), or B<">
+(double quote).
+
+Each mangling I<rule> behaves as if a Perl command "I<$string> B<=~> I<rule>"
+is executed.  There are some notable details.
+
+=over
+
+=item * I<rule> may only use the B<s>, B<tr>, and B<y> operations.
+
+=over
+
+=item B<s/>I<regex>B</>I<replacement>B</>I<options>
+
+Regex pattern match and replace the target string.  Only the B<g>, B<i> and
+B<x> flags are available.  Use the B<$1> syntax for back references (No
+B<\1> syntax).  Code execution is not allowed (i.e. no B<(?{})> or B<(??{})>
+constructs).
+
+=item B<y/>I<source>B</>I<dest>B</> or B<tr/>I<source>B</>I<dest>B</>
+
+Transliterate the characters in the target string.
+
+=back
+
+=back
+
+=cut
