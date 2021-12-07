@@ -177,7 +177,7 @@ EOF
             } elsif ($lastversion eq 'prev') {
                 $res->{'Version-Schema'} = 'previous';
             } else {
-                $res->{'Fixed-Version'} = $lastversion;
+                $res->{'Version-Constraint'} = $lastversion;
             }
         }
         $res->{Source} = $base;

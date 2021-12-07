@@ -57,6 +57,8 @@ sub transformWatchSource {
                         ? '-' . $watchSource->{component}
                         : ''
                       ) . '-$1/';
+                } elsif ($k eq 'uversionmangle') {
+                    $watchSource->{$k} = 's/-/~/g';
                 }
             }
         }

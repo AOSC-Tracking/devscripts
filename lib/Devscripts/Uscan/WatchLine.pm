@@ -445,7 +445,7 @@ sub parse {
     # 4 parameter watch line
     ($base, $filepattern, $lastversion, $action) = (
         $opts->{source}, $opts->{versionregex},
-        $opts->{fixedversion} // '',
+        $opts->{versionconstraint} // '',
         $opts->{updatescript} // ''
     );
 
