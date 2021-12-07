@@ -52,10 +52,14 @@ GEN_MAN1S += \
 	salsa.1 \
 	reproducible-check.1 \
 	uscan.1 \
+	uscan-git.1 \
+	uscan-sig.1 \
+	uscan-svn.1 \
 
 GEN_MAN5S += \
 	debian-watch.5 \
 	debian-watch-4.5 \
+	uscan-configuration-variables.5 \
 
 all: $(SCRIPTS) $(GEN_MAN1S) $(GEN_MAN5S) $(CWRAPPERS) $(COMPLETION)
 

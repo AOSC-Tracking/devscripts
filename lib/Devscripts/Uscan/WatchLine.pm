@@ -446,7 +446,7 @@ sub parse {
     ($base, $filepattern, $lastversion, $action) = (
         $opts->{source}, $opts->{versionregex},
         $opts->{versionconstraint} // '',
-        $opts->{updatescript} // ''
+        $opts->{updatescript}      // ''
     );
 
     if ($self->mode eq 'LWP') {

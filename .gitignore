@@ -124,7 +124,8 @@ scripts/tagpending.1
 scripts/transition-check
 scripts/transition-check.1
 scripts/uscan
-scripts/uscan.1
+scripts/uscan*.1
+scripts/uscan*.5
 scripts/uupdate
 scripts/what-patch
 scripts/who-permits-upload
