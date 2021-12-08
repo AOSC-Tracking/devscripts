@@ -239,11 +239,11 @@ L<uscan>, L<Devscripts::Config>
 
 =head1 AUTHOR
 
-Yadd E<lt>yadd@debian.orgE<gt>.
+Xavier Guimard E<lt>yadd@debian.orgE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-2021 by Yadd <yadd@debian.org>
+2021 by Xavier Guimard <yadd@debian.org>
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
