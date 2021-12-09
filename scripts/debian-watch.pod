@@ -443,6 +443,10 @@ You can replace B<@ANY_VERSION@> by:
 =item * B<@SEMANTIC_VERSION@> to match versions following semantic versions
 I<(see L<https://semver.org>)>
 
+When using B<@SEMANTIC_VERSION@>, you should also use "B<Uversion-Mangle: auto>"
+to replace "B<-beta>" by "B<~beta>", else uscan will consider that
+"2.0.0-beta" is newer than "2.0.0".
+
 =back
 
 Or without using the substitution strings (not recommended):

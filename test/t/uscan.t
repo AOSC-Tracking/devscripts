@@ -13,69 +13,34 @@ my $archive_ext = Devscripts::Uscan::WatchSource::Transform::ARCHIVE_EXT();
 $archive_ext = qr/$archive_ext$/;
 
 sub SERVER_ERROR {
-    fail join( "\n", @_ );
-    return [ 500, [], [] ];
+    fail join("\n", @_);
+    return [500, [], []];
 }
 
 sub FILE_NOT_FOUND {
     diag "File not found $_[0]";
-    return [ 404, [], [] ];
+    return [404, [], []];
 }
 
 our $cwd = `pwd`;
 
-LWP::Protocol::PSGI->register(
-    sub {
-        my $req  = Plack::Request->new(@_);
-        my $file = $req->path_info;
-        $file =~ s#/+#_#g;
-        if ( $file =~ $archive_ext ) {
-            my ( $contentType, $content ) = build_tar($file);
-            return [
-                200,
-                [
-                    'Content-Type'   => $contentType,
-                    'Content-Length' => length($content)
-                ],
-                [$content]
-            ];
-            return SERVER_ERROR( 'TODO' . $file );
-        }
-        else {
-            $file = "$file.html" if ( -e "$file.html" );
-            return FILE_NOT_FOUND($file) unless -e $file;
-            local $/ = undef;
-            open my $fh, '<', $file;
-            my $content = <$fh>;
-            close $fh;
-            return [
-                200,
-                [
-                    'Content-Length' => length($content),
-                    'Content-Type'   => 'text/html'
-                ],
-                [$content]
-            ];
-        }
-    }
-);
+LWP::Protocol::PSGI->register(\&http_server);
 
 opendir my $dir, 't/uscan';
-foreach my $test_dir ( readdir $dir ) {
+foreach my $test_dir (readdir $dir) {
     next unless $test_dir =~ /^\w+$/;
     diag "Test: $test_dir";
     chdir "t/uscan/$test_dir" or fail "Unable to chdir to t/uscan/$test_dir";
     my @remove;
-    @remove = prepare_testdir() unless ( $test_dir eq 'simple_test' );
-    @ARGV   = ( '--no-conf', ( $ENV{TEST_USCAN_DEBUG} ? ('-v') : () ) );
-    my ( $res, $found ) = uscan();
-    if ( -e 'fail' ) {
-        ok( $res, 'uscan failed' );
+    @remove = prepare_testdir() unless ($test_dir eq 'simple_test');
+    @ARGV   = ('--no-conf', ($ENV{TEST_USCAN_DEBUG} ? ('-v') : ()));
+    my ($res, $found) = uscan();
+    if (-e 'fail') {
+        ok($res, 'uscan failed');
+    } else {
+        ok($res == 0, 'uscan succeeded');
     }
-    else {
-        ok( $res == 0, 'uscan succeeded' );
-    }
-    if ( -e 'wanted_files' ) {
+    if (-e 'wanted_files') {
         open my $f, '<', 'wanted_files';
         while (<$f>) {
             chomp;
@@ -84,10 +49,9 @@ foreach my $test_dir ( readdir $dir ) {
             s/\s+$//;
             next if /^$/;
             if (s/\s+link//) {
-                ok( -l "../$_", "Link $_ exists" );
-            }
-            else {
-                ok( -f "../$_", "File $_ exists" );
+                ok(-l "../$_", "Link $_ exists");
+            } else {
+                ok(-f "../$_", "File $_ exists");
             }
             unlink "../$_";
         }
@@ -95,9 +59,9 @@ foreach my $test_dir ( readdir $dir ) {
     opendir my $d, '../';
     map {
         fail "$_ exists and is not declared in wanted_files"
-          unless ( $_ =~ /^\./ or -d "../$_" );
+          unless ($_ =~ /^\./ or -d "../$_");
     } readdir($d);
-    clean_testdir(@remove) unless ( $test_dir eq 'simple_test' );
+    clean_testdir(@remove) unless ($test_dir eq 'simple_test');
     closedir $dir;
     chdir('../../..') or fail($!);
     reset_uscan();
@@ -107,7 +71,7 @@ done_testing();
 
 sub build_tar {
     my $tar = Archive::Tar->new;
-    $tar->add_data( 'README', 'Readme content' );
+    $tar->add_data('README', 'Readme content');
     my $out = IO::String->new;
     binmode $out;
     $tar->write($out);
@@ -115,7 +79,7 @@ sub build_tar {
     local $/ = undef;
     my $ret = <$out>;
     close $out;
-    return ( 'application/gzip', Compress::Zlib::memGzip($ret) );
+    return ('application/gzip', Compress::Zlib::memGzip($ret));
 }
 
 sub prepare_testdir {
@@ -132,13 +96,12 @@ sub prepare_testdir {
     foreach my $src (@refs) {
         my $dest = $src;
         $dest =~ s#^../simple_test/##;
-        if ( !-e $dest ) {
+        if (!-e $dest) {
             unshift @remove, $dest;
-            if ( -d $src ) {
+            if (-d $src) {
                 mkdir $dest;
-            }
-            else {
-                copy( $src, $dest )
+            } else {
+                copy($src, $dest)
                   or fail "Unable to copy $dest: $!\n" . `pwd`;
             }
         }
@@ -148,10 +111,9 @@ sub prepare_testdir {
 
 sub clean_testdir {
     foreach (@_) {
-        if ( -d $_ ) {
+        if (-d $_) {
             rmdir $_ or fail "Unable to rmdir $_";
-        }
-        else {
+        } else {
             unlink $_ or fail "Unable to remove $_";
         }
     }
@@ -163,4 +125,48 @@ sub reset_uscan {
         eval "\$Devscripts::Uscan::Output::$_ = undef" if s/^\$//;
     }
     `rm -f t/uscan/*z`;
+}
+
+sub http_server {
+    my $req  = Plack::Request->new(@_);
+    my $file = $req->path_info;
+    $file =~ s#/+#_#g;
+    if ($file =~ $archive_ext) {
+        if (-e $file) {
+            open my $fh, '<', $file;
+            binmode $fh;
+            local $/ = undef;
+            my $content = <$fh>;
+            close $fh;
+            return [
+                200,
+                [
+                    'Content-Type'   => 'application/data',
+                    'Content-Length' => length($content)
+                ],
+                [$content]];
+        }
+        my ($contentType, $content) = build_tar($file);
+        return [
+            200,
+            [
+                'Content-Type'   => $contentType,
+                'Content-Length' => length($content)
+            ],
+            [$content]];
+    } else {
+        $file = "$file.html" if (-e "$file.html");
+        return FILE_NOT_FOUND($file) unless -e $file;
+        local $/ = undef;
+        open my $fh, '<', $file;
+        my $content = <$fh>;
+        close $fh;
+        return [
+            200,
+            [
+                'Content-Length' => length($content),
+                'Content-Type'   => 'text/html'
+            ],
+            [$content]];
+    }
 }
