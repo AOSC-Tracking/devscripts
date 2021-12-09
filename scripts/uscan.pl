@@ -132,8 +132,8 @@ This also changes the default to B<--no-download> and B<--skip-signature>.
 
 =head1 FORMAT OF THE WATCH FILE
 
-The current debian/watch format is describe in L<debian-watch> manpage. Old
-formats I<(version 1 to 4)> are described in L<debian-watch-4> manpage.
+The current debian/watch format is describe in L<debian-watch(5)> manpage. Old
+formats I<(version 1 to 4)> are described in L<debian-watch-4(5)> manpage.
 
 =head1 EXAMPLE OF EXECUTION
 
@@ -296,7 +296,7 @@ and B<sign>. (You can avoid this warning by setting B<pgpmode=none>.)
 
 If the signature file is downloaded, the downloaded upstream tarball is checked
 for its authenticity against the downloaded signature file using the armored keyring
-F<debian/upstream/signing-key.asc>  (see L<uscan-sig>).  If its
+F<debian/upstream/signing-key.asc>  (see L<uscan-sig(1)>).  If its
 signature is not valid, or not made by one of the listed keys, B<uscan> will
 report an error.
 
@@ -928,7 +928,7 @@ This is useful when running B<uscan> not within a source package directory.
 =head1 DEVSCRIPT CONFIGURATION VARIABLES
 
 For the basic usage, B<uscan> does not require to set any configuration
-variables. These variables are documented in L<uscan-configuration-variables>
+variables. These variables are documented in L<uscan-configuration-variables(5)>
 
 =head1 EXIT STATUS
 
@@ -1127,7 +1127,7 @@ The original version of uscan was written by Christoph Lameter
 <clameter@debian.org>. Significant improvements, changes and bugfixes were
 made by Julian Gilbey <jdg@debian.org>. HTTP support was added by Piotr
 Roszatycki <dexter@debian.org>. The program was rewritten in Perl by Julian
-Gilbey. Xavier Guimard converted it in object-oriented Perl using L<Moo>.
+Gilbey. Xavier Guimard converted it in object-oriented Perl using L<Moo(3pm)>.
 
 =cut
 

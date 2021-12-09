@@ -9,32 +9,28 @@ use File::Copy;
 use_ok('Devscripts::Uscan');
 use_ok('Devscripts::Uscan::WatchSource::Transform');
 
+# Constants
 my $archive_ext = Devscripts::Uscan::WatchSource::Transform::ARCHIVE_EXT();
 $archive_ext = qr/$archive_ext$/;
 
-sub SERVER_ERROR {
-    fail join("\n", @_);
-    return [500, [], []];
-}
-
-sub FILE_NOT_FOUND {
-    diag "File not found $_[0]";
-    return [404, [], []];
-}
-
 our $cwd = `pwd`;
 
+# Register fake HTTP server
 LWP::Protocol::PSGI->register(\&http_server);
+
+# TESTS (see t/uscan/README.md)
 
 opendir my $dir, 't/uscan';
 foreach my $test_dir (readdir $dir) {
     next unless $test_dir =~ /^\w+$/;
+    next unless -d "t/uscan/$test_dir";
     diag "Test: $test_dir";
     chdir "t/uscan/$test_dir" or fail "Unable to chdir to t/uscan/$test_dir";
     my @remove;
     @remove = prepare_testdir() unless ($test_dir eq 'simple_test');
     @ARGV   = ('--no-conf', ($ENV{TEST_USCAN_DEBUG} ? ('-v') : ()));
     my ($res, $found) = uscan();
+
     if (-e 'fail') {
         ok($res, 'uscan failed');
     } else {
@@ -59,7 +55,7 @@ foreach my $test_dir (readdir $dir) {
     opendir my $d, '../';
     map {
         fail "$_ exists and is not declared in wanted_files"
-          unless ($_ =~ /^\./ or -d "../$_");
+          unless ($_ =~ /^\./ or -d "../$_" or /\.md$/);
     } readdir($d);
     clean_testdir(@remove) unless ($test_dir eq 'simple_test');
     closedir $dir;
@@ -69,9 +65,23 @@ foreach my $test_dir (readdir $dir) {
 
 done_testing();
 
+# FUNCTIONS
+
 sub build_tar {
     my $tar = Archive::Tar->new;
-    $tar->add_data('README', 'Readme content');
+    if (-e 'tar_content') {
+        open my $fh, '<', 'tar_content';
+        while (<$fh>) {
+            chomp;
+            s/\s*#.*$//;
+            s/^\s*//;
+            s/\s*$//;
+            next if /^$/;
+            $tar->add_data($_, '$_ content');
+        }
+    } else {
+        $tar->add_data('README', 'Readme content');
+    }
     my $out = IO::String->new;
     binmode $out;
     $tar->write($out);
@@ -127,6 +137,8 @@ sub reset_uscan {
     `rm -f t/uscan/*z`;
 }
 
+# Fake HTTP server
+
 sub http_server {
     my $req  = Plack::Request->new(@_);
     my $file = $req->path_info;
@@ -169,4 +181,14 @@ sub http_server {
             ],
             [$content]];
     }
+}
+
+sub SERVER_ERROR {
+    fail join("\n", @_);
+    return [500, [], []];
+}
+
+sub FILE_NOT_FOUND {
+    diag "File not found $_[0]";
+    return [404, [], []];
 }
