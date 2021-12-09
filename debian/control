@@ -28,6 +28,7 @@ Build-Depends:
  libipc-run-perl <!nocheck>,
  libio-string-perl <!nocheck>,
  liblist-compare-perl <!nocheck>,
+ liblwp-protocol-psgi-perl <!nocheck>,
  libmoo-perl <!nocheck>,
  libstring-shellquote-perl <!nocheck>,
  libtest-output-perl <!nocheck>,
