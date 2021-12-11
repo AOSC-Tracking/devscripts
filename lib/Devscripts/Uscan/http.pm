@@ -79,8 +79,8 @@ sub http_search {
     $request->header('Accept'          => '*/*');
     my $response = $self->downloader->user_agent->request($request);
     if (!$response->is_success) {
-        uscan_warn
-"In watchfile $self->{watchfile}, reading webpage\n  $self->{parse_result}->{base} failed: "
+        uscan_warn "In watchfile $self->{watchfile}, reading webpage\n  "
+          . "$self->{parse_result}->{base} failed: "
           . $response->status_line;
         return undef;
     }
@@ -123,8 +123,8 @@ sub http_search {
         if (@vhrefs) {
             (undef, $newversion, $newfile, undef) = @{ $vhrefs[0] };
         } else {
-            uscan_warn
-"In $self->{watchfile} no matching hrefs for version $self->{shared}->{download_version}"
+            uscan_warn "In $self->{watchfile} no matching hrefs for version "
+              . $self->{shared}->{download_version}
               . " in watch line\n  $self->{line}";
             return undef;
         }
@@ -133,7 +133,8 @@ sub http_search {
             (undef, $newversion, $newfile, undef) = @{ $hrefs[0] };
         } else {
             uscan_warn
-"In $self->{watchfile} no matching files for watch line\n  $self->{line}";
+              "In $self->{watchfile} no matching files for watch source\n  "
+              . $self->{watchSource}->{source};
             return undef;
         }
     }
