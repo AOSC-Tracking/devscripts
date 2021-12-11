@@ -1,3 +1,6 @@
+# This test launch a test for each directory in t/uscan/. See
+# t/uscan/README.md to learn how to write a test
+
 use Test::More;
 use Archive::Tar;
 use Compress::Zlib;
@@ -29,6 +32,21 @@ foreach my $test_dir (readdir $dir) {
     my @remove;
     @remove = prepare_testdir() unless ($test_dir eq 'simple_test');
     @ARGV   = ('--no-conf', ($ENV{TEST_USCAN_DEBUG} ? ('-v') : ()));
+    if (-e 'options') {
+        open my $f, '<', 'options';
+        while (<$f>) {
+            chomp;
+            s/\s*(?:#.*)$//;
+            s/^\s+//;
+            next if /^$/;
+            if (/(-\S+)\s+["']?(.+?)["']?$/) {
+                push @ARGV, $1, $2;
+            } else {
+                push @ARGV, $_;
+            }
+        }
+        close $f;
+    }
     my ($res, $found) = uscan();
 
     if (-e 'fail') {
@@ -54,13 +72,14 @@ foreach my $test_dir (readdir $dir) {
     }
     opendir my $d, '../';
     map {
-        fail "$_ exists and is not declared in wanted_files"
-          unless ($_ =~ /^\./ or -d "../$_" or /\.md$/);
+        unless ($_ =~ /^\./ or -d "../$_" or /\.md$/) {
+            fail "$_ exists and is not declared in wanted_files";
+            unlink "../$_";
+        }
     } readdir($d);
     clean_testdir(@remove) unless ($test_dir eq 'simple_test');
     closedir $dir;
     chdir('../../..') or fail($!);
-    reset_uscan();
 }
 
 done_testing();
@@ -128,10 +147,6 @@ sub clean_testdir {
         }
     }
     rmdir 'debian';
-}
-
-sub reset_uscan {
-    `rm -f t/uscan/*z`;
 }
 
 # Fake HTTP server

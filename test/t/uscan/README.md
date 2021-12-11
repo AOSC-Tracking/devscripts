@@ -9,14 +9,20 @@ Test directory contains:
  * some files to check result:
    * `fail`: if exists, uscan should fail
    * HTML response files _(see below)_
-   * `tar_content`: see **HTML response files**
+   * `tar_content`: see [HTML response files](#html-response-files)
    * `wanted_files`: a file that contains the list of files that uscan should
      have downloaded after test. Each file not declared here will produce an
      error. If file has to be a symlink, add ` link` after its name. Example:
-```
-foo-2.0.0.tar.gz
-foo_2.0.0.orig.tar.gz   link
-```
+     ```
+     foo-2.0.0.tar.gz
+     foo_2.0.0.orig.tar.gz   link
+     ```
+   * `options`: add here additional command-line options to give to uscan. One
+     option perl line with its optional argument. Example:
+     ```
+     --download-version 1.0.0
+     --repack
+     ```
 
 ## HTML response files
 
