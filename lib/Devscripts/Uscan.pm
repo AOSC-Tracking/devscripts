@@ -12,6 +12,11 @@ use Devscripts::Uscan::WatchFile;
 our @EXPORT = (qw(uscan process_watchfile));
 
 sub uscan {
+    # Reset global variables
+    %Devscripts::Uscan::WatchLine::already_downloaded = ();
+    Devscripts::Uscan::Output::reset();
+
+    # Initialize configuration
     my $config = Devscripts::Uscan::Config->new->parse;
     if ($dehs) {
         uscan_verbose "The --dehs option enabled.\n"
@@ -20,11 +25,13 @@ sub uscan {
           . "        Use the redirection of STDOUT to a file to get the clean XML data";
     }
 
-    # Did we find any new upstream versions on our wanderings?
     my $res = 0;
 
+    # Search for watchfiles
     my @wf = find_watch_files($config);
     foreach (@wf) {
+
+        # Read watchfiles
         my ($tmp) = process_watchfile($config, @$_);
         $res ||= $tmp;
 

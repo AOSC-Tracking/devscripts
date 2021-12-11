@@ -127,13 +127,10 @@ sub clean_testdir {
             unlink $_ or fail "Unable to remove $_";
         }
     }
+    rmdir 'debian';
 }
 
 sub reset_uscan {
-    %Devscripts::Uscan::WatchLine::already_downloaded = ();
-    foreach (@Devscripts::Uscan::Output::EXPORT) {
-        eval "\$Devscripts::Uscan::Output::$_ = undef" if s/^\$//;
-    }
     `rm -f t/uscan/*z`;
 }
 
