@@ -363,7 +363,8 @@ sub parse {
     }
     foreach my $optName (sort keys %$opts) {
         next
-          if $optName =~ /(?:source|version|versionregex|_raw|updatescript)$/;
+          if $optName
+          =~ /(?:source|version|versionschema|versionregex|_raw|updatescript)$/;
         my $optVal = $opts->{$optName};
         uscan_verbose "Option: $optName: $optVal";
         uscan_verbose "Parsing $optName: $optVal";
@@ -431,10 +432,6 @@ sub parse {
             =~ /^(?:d(?:(?:ir)?version|ownloadurl)|(?:filenam|pag)e|[ou]version)mangle$/
         ) {
             $self->$optName([split /;/, $optVal]);
-        } elsif ($optName eq 'versionschema') {
-            # Version mode
-            $self->versionmode($optVal)
-              ;    # unless $optVal =~ /^(?:group|checksum)$/;
         } else {
             uscan_warn "unrecognized option $optName: $optVal";
         }
@@ -465,8 +462,7 @@ sub parse {
 
     # Set $lastversion to the numeric last version
     # Update $self->versionmode (its default "newer")
-    if (!length($lastversion)
-        or $self->versionmode =~ /^(group|checksum)$/) {
+    if (!length($lastversion)) {
         if (!defined $self->pkg_version) {
             uscan_warn "Unable to determine the current version\n"
               . "  in $watchfile, skipping:\n  $self->{line}";
@@ -1024,7 +1020,7 @@ sub cmp_versions {
           . "$self->{search_result}->{newversion}, "
           . "specified download version is $self->{shared}->{download_version}";
         $found++ unless ($self->versionmode =~ /(?:same|ignore)/);
-    } elsif ($self->versionmode =~ /(?:newer|group|checksum$)/) {
+    } elsif ($self->versionmode eq 'newer') {
         if ($compver eq 'newer') {
             uscan_msg "Newest version of $name on remote site is "
               . "$self->{search_result}->{newversion}, "
