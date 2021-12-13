@@ -85,8 +85,10 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
   * uscan:
     + Add "auto" value for filenamemangle which is replaced by
       filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
-      @PACKAGE@ value is modified for components.  MR: !250
-    + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.
+      @PACKAGE@ value is modified for components.  MR: !251
+    + Add "auto" value for uversionmangle which is replaced by
+      uversionmangle=s/-/~/g.  MR: !251
+    + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.  MR: !251
     + Implement new watchfile format (version 5).  MR: !251
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
@@ -124,12 +126,6 @@ devscripts (2.22.2) unstable; urgency=medium
   [ Yadd ]
   * mk-origtargz:
     + Display compression/tar errors
-
-  [ Jelmer Vernooĳ ]
-  * deb-janitor:
-    + Add a new 'review' subcommand.  MR: !261
-  * README: Drop reference to 'bazaar' (1.x) package that has long been
-    removed from Debian.  MR: !264
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:20:42 +0200
 
