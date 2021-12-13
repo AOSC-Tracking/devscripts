@@ -1711,7 +1711,7 @@ sub _booleanVal {
     uscan_warn 'Option '
       . ucfirst($_[1] // 'Unkwown')
       . " should be yes or no, not '$_[0]'. Set it to 'no'"
-      if $_[0] != /^(?:1|0|yes|no)$/i;
+      if $_[0] !~ /^(?:1|0|yes|no)$/i;
     return $_[0] =~ /^(?:1|yes)$/ ? 1 : 0;
 }
 
