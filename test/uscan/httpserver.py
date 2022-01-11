@@ -1,18 +1,32 @@
 #!/usr/bin/python3
-import http.server
-from http.server import SimpleHTTPRequestHandler
+
+import sys
 import logging
+import http.server
+from http import HTTPStatus
 
 
-class GetHandler(SimpleHTTPRequestHandler):
+class StandardHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         logging.error(self.headers)
-        SimpleHTTPRequestHandler.do_GET(self)
+        super().do_GET()
 
 
-def test():
-    Handler = GetHandler
-    httpd = http.server.HTTPServer(('', 0), Handler)
+class TooManyHandler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        self.send_header("Retry-After", "10")
+        self.send_error(HTTPStatus.TOO_MANY_REQUESTS)
+        self.end_headers()
+        logging.error(self.headers)
+        return None
+
+
+def test(opt):
+    handler = StandardHandler
+    if opt == "--code429":
+        handler = TooManyHandler
+
+    httpd = http.server.HTTPServer(('', 0), handler)
 
     sa = httpd.socket.getsockname()
     with open('port', 'w') as f:
@@ -22,4 +36,12 @@ def test():
 
 
 if __name__ == '__main__':
-    test()
+    try:
+        opt = sys.argv[1]
+    except IndexError:
+        opt = False
+    else:
+        if opt != "--code429":
+            logging.error("unknwon opt: %", opt)
+            sys.exit(1)
+    test(opt)
