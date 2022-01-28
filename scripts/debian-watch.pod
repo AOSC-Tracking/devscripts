@@ -216,6 +216,8 @@ specific suffix such as B<s/@DEB_EXT@//> is usually done here.
 You can also use "B<Dversion-Mangle: auto>", this is exactly the same than
 "B<Dversion-Mangle: s/@DEB_EXT@//>"
 
+From version 5, "B<auto>" is the default value.
+
 =item * B<Uversion-Mangle>
 
 Normalize the candidate upstream version strings extracted from hrefs in the
@@ -226,6 +228,8 @@ Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
 
 You can use B<Uversion-Mangle: auto> which is exactly the same than
 "B<Uversion-Mangle: s/(\d)[_\.\-\+]?((?:RC|rc|pre|dev|beta|alpha)\d*)$/$1~$2/>"
+
+From version 5, "B<auto>" is the default value.
 
 =item * B<Filename-Mangle>
 
@@ -242,6 +246,8 @@ taking the last component of the URL and removing everything after any '?' or
 You can also use "B<Filename-Mangle: auto>", this is exactly the same than
 "B<Filename-Mangle: s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/>" except for
 components where component name is added to B<@PACKAGE@> value.
+
+From version 5, "B<auto>" is the default value.
 
 =back
 
@@ -629,7 +635,23 @@ be added to the upstream version as:
 
 =cut
 
-=head1 RENAMED VARIABLES
+=head1 CHANGES SINCE VERSION 4
+
+=head2 DEFAULT VALUES
+
+From version 5, default values of the following options changed:
+
+=over
+
+=item B<DVersion-Mangle>: B<auto>
+
+=item B<UVersion-Mangle>: B<auto>
+
+=item B<Filename-Mangle>: B<auto>
+
+=back
+
+=head2 RENAMED VARIABLES
 
 Version 5 changes some option names. Here is the list:
 

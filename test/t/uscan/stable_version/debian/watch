@@ -2,5 +2,4 @@ Version: 5
 
 Source: https://foo
 Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
-Uversion-Mangle: auto
 Pgp-Mode: none

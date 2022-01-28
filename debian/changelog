@@ -52,10 +52,6 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
   [ Américo Monteiro ]
   * Update Portuguese translations.  Closes: #1019170
 
-  [ Yadd ]
-  * uscan:
-    + Fix DEHS output.  Closes: #1019259; MR: !279
-
   [ Paul Wise ]
   * grep-excuses:
     + Add support for the pseudo-excuses for experimental.  MR: !280
@@ -83,6 +79,7 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
 
   [ Yadd ]
   * uscan:
+    + Fix DEHS output.  Closes: #1019259; MR: !279
     + Add "auto" value for filenamemangle which is replaced by
       filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
       @PACKAGE@ value is modified for components.  MR: !251
@@ -91,7 +88,9 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
       MR: !251
     + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.  MR: !251
     + Implement new watchfile format (version 5).  MR: !251
-      - this renames some watchsource options (list in debian-watch(5))
+      Changes for native version 5 files:
+      - Rename some watchsource options (list in debian-watch(5))
+      - Change some default values (list in debian-watch(5))
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 

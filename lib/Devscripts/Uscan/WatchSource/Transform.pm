@@ -2,6 +2,7 @@ package Devscripts::Uscan::WatchSource::Transform;
 
 use Moo::Role;
 use Devscripts::Uscan::Output;
+use Devscripts::Uscan::WatchSource::DefaultValues;
 
 # Common macros
 use constant {
@@ -23,8 +24,14 @@ sub transformWatchSource {
 
         # TODO: insert here templates
 
+        if ($self->watch_version > 4) {
+            foreach (keys %$Default5) {
+                $watchSource->{$_} = $Default5->{$_}
+                  unless exists $watchSource->{$_};
+            }
+        }
         foreach my $k (keys %$watchSource) {
-            # Handle @PACKAGE@ @ANY_VERSION@ @ARCHIVE_EXT@ substitutions
+            # Handle @FOO@ substitutions
             $watchSource->{$k} =~ s/\@PACKAGE\@/$args->{package}/g;
             $watchSource->{$k} =~ s/\@ANY_VERSION\@/ANY_VERSION/ge;
             $watchSource->{$k} =~ s/\@STABLE_VERSION\@/STABLE_VERSION/ge;
