@@ -162,7 +162,8 @@ F<debian/changelog> file.
 
 =item B<@COMPONENT@>
 
-This is subsituted with the component name.
+This is subsituted with the component name of the component name that uscan is
+currently handling. Value is empty if used in main paragraph.
 
 =item B<@ANY_VERSION@>
 
@@ -248,7 +249,7 @@ only if one of the following conditions is satisfied:
 
 =over
 
-=item * B<USCAN_REPACK> is set in the devscript configuration.  See DEVSCRIPT
+=item * B<USCAN_REPACK> is set in the devscripts configuration.  See DEVSCRIPTS
 CONFIGURATION VARIABLES.
 
 =item * B<--repack> is set on the commandline.  See <COMMANDLINE OPTIONS>.
@@ -480,7 +481,7 @@ I<URL>, to allow using semicolons and commas in it.
 Use PASV mode for the FTP connection.
 
 If PASV mode is required due to the client side network environment, set
-B<uscan> to use PASV mode via COMMANDLINE OPTIONS or DEVSCRIPT
+B<uscan> to use PASV mode via COMMANDLINE OPTIONS or DEVSCRIPTS
 CONFIGURATION VARIABLES instead.
 
 =item B<active>, B<nopasv>

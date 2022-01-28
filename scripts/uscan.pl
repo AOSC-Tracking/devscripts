@@ -421,7 +421,7 @@ version numbers.)
   
   Source: ftp://ftp.ibiblio.org/pub/Linux/ALPHA/wine/development/
   Version-Regex: .*?Wine-@ANY_VERSION@@ARCHIVE_EXT@
-  Uversion-Mangle: s/^/0.0./" \
+  Uversion-Mangle: s/^/0.0./"
 
 =head2 sf.net
 
@@ -925,7 +925,7 @@ This is useful when running B<uscan> not within a source package directory.
 
 =back
 
-=head1 DEVSCRIPT CONFIGURATION VARIABLES
+=head1 DEVSCRIPTS CONFIGURATION VARIABLES
 
 For the basic usage, B<uscan> does not require to set any configuration
 variables. These variables are documented in L<uscan-configuration-variables(5)>
@@ -961,7 +961,7 @@ If you are not sure what exactly is happening behind the scene, please enable
 the B<--verbose> option.  If this is not enough, enable the B<--debug> option
 too see all the internal activities.
 
-See L<COMMANDLINE OPTIONS> and L<DEVSCRIPT CONFIGURATION VARIABLES> for other
+See L<COMMANDLINE OPTIONS> and L<DEVSCRIPTS CONFIGURATION VARIABLES> for other
 variations.
 
 =head2 Custom script

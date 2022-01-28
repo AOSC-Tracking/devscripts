@@ -99,7 +99,7 @@ signature file on decompressed tarball in the same file path.
   Version: 5
   
   Source: http://example.com/release/@PACKAGE@.html
-  Versio-Regex: files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version-Regex: files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
   Pgpsigurl-Mangle: s%@ARCHIVE_EXT@$%.asc%
   Decompress: yes
 

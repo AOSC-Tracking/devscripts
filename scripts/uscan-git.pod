@@ -31,9 +31,9 @@ is normally erased after the B<uscan> execution.  This local repository is kept
 if B<--debug> option is used.
 
 If the current directory is a git repository and the searched repository is
-listed among the registered "remotes", then uscan will use it instead of cloning
-separately.  The only local change is that uscan will run a "fetch" command to
-refresh the repository.
+listed among the registered "remotes", then uscan will use it instead of
+cloning separately.  The only local change is that uscan will run a "fetch"
+command to refresh the repository.
 
 To enable git mode, add B<Mode: git> in your watch-source paragraph.
 
@@ -43,9 +43,9 @@ To enable git mode, add B<Mode: git> in your watch-source paragraph.
 
 =item * B<Pretty>
 
-Set the upstream version string to an arbitrary format as an optional B<opts>
-argument when the I<Version-Regex> is B<HEAD> or B<heads/>I<branch> for
-B<git> mode.  For the exact syntax, see the B<git-log> manpage under B<tformat>.
+Set the upstream version string to an arbitrary format when the I<Version-Regex>
+is B<HEAD> or B<heads/>I<branch> for B<git> mode. For the exact syntax, see the
+B<git-log> manpage under B<tformat>.
 The default is B<pretty=0.0~git%cd.%h>.  No B<Uversion-Mangle> rules is
 applicable for this case.
 

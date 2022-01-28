@@ -5,7 +5,7 @@
 uscan-configuration-variables - L<devscripts> configuration variables for
 L<uscan>
 
-=head1 DEVSCRIPT CONFIGURATION VARIABLES
+=head1 DEVSCRIPTS CONFIGURATION VARIABLES
 
 For the basic usage, B<uscan> does not require to set these configuration
 variables.

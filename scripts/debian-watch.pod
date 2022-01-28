@@ -38,7 +38,7 @@ to B<Versionregex>
 
 This is a required line and the recommended version number.
 
-=item * All other options inserted into first paragraph are used ad default
+=item * All other options inserted into first paragraph are used as default
 values for next paragraphs
 
 =back
@@ -129,7 +129,7 @@ only if one of the following conditions is satisfied:
 
 =over
 
-=item * B<USCAN_REPACK> is set in the devscript configuration.  See DEVSCRIPT
+=item * B<USCAN_REPACK> is set in the devscripts configuration.  See DEVSCRIPTS
 CONFIGURATION VARIABLES in L<uscan>
 
 =item * B<--repack> is set on the commandline.  See COMMANDLINE OPTIONS in
@@ -157,7 +157,16 @@ compression I<method>.
 
 Add I<suffix> to the Debian package upstream version only when the
 source tarball is repackaged.  This rule should be used only for a single
-upstream tarball package.
+upstream tarball package. "+dfsg" or "+ds" are the common values used here.
+
+=over
+
+=item B<+dfsg> is used when some non-free files are removed
+
+=item B<+ds> is used when some files are removed for another reason
+I<(useless,...)>.
+
+=back
 
 =back
 
@@ -330,8 +339,8 @@ Set the archive download mode. Available values:
 =item * B<LWP>
 
 This mode is the default one which downloads the specified tarball from the
-archive URL on the web.  Automatically internal B<mode> value is updated to
-either B<http> or B<ftp> by URL.
+archive URL on the web. Internally the value of B<mode> is automatically
+updated to either B<http> or B<ftp> by URL.
 
 =item * B<git>
 
