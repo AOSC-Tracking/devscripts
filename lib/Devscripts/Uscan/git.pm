@@ -88,7 +88,7 @@ sub git_search {
 "--git-dir=$self->{downloader}->{destdir}/$self->{gitrepo_dir}",
                     'log',
                     '-1',
-                    "--date=format-local:$self->{date}",
+                    "--date=format-local:$self->{gitdate}",
                     "--pretty=$self->{pretty}"
                 ],
                 wait_child => 1,

@@ -89,8 +89,8 @@ sub make_orig_targz {
                 return $self->status(1);
             }
             @cmd = ('unzip', '-q');
-            push @cmd, split ' ', $self->config->unzipopt
-              if defined $self->config->unzipopt;
+            push @cmd, split ' ', $self->config->unzipopts
+              if defined $self->config->unzipopts;
             push @cmd, ('-d', $tempdir, $upstream_tar);
             unless (ds_exec_no_fail(@cmd) >> 8 == 0) {
                 ds_die("Repacking from zip or jar failed (could not unzip)\n");

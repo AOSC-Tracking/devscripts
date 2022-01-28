@@ -91,6 +91,7 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
       MR: !251
     + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.  MR: !251
     + Implement new watchfile format (version 5).  MR: !251
+      - this renames some watchsource options (list in debian-watch(5))
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 

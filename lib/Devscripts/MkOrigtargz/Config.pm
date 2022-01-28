@@ -44,7 +44,7 @@ has signature      => (is => 'rw');
 has signature_file => (is => 'rw');
 has repack         => (is => 'rw');
 has repack_suffix  => (is => 'rw');
-has unzipopt       => (is => 'rw');
+has unzipopts      => (is => 'rw');
 has version        => (is => 'rw');
 
 # Internal accessors
@@ -93,7 +93,15 @@ use constant keys => [
     ['copy',    undef, \&setmode],
     ['repack'],
     ['repack-suffix|S=s', undef, undef, ''],
-    ['unzipopt=s'],
+    [
+        'unzipopt=s',
+        undef,
+        sub {
+            $_[0]->unzipopts($_[1]);
+            return 1;
+        }
+    ],
+    ['unzipopts=s'],
 ];
 
 use constant rules => [

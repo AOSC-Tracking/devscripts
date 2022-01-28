@@ -11,6 +11,16 @@ my %order = (
     'Version-Regex' => 3,
 );
 
+our %RENAMED = (
+    active     => 'FTP-Active',
+    pasv       => 'FTP-Passive',
+    passive    => 'FTP-Passive',
+    nopasv     => 'No-FTP-Passive',
+    date       => 'Git-Date',
+    decompress => 'PGP-Decompress-First',
+    unzipopt   => 'Unzip-Opts',
+);
+
 sub new {
     my ($class, $file, $opt) = @_;
     local $/ = "\n";
@@ -188,7 +198,7 @@ EOF
         # Line was split, storing it now
         $newContent .= $comments . join(
             "\n",
-            map { "$_: $res->{$_}" } sort {
+            map { ($RENAMED{ lc $_ } || $_) . ": $res->{$_}" } sort {
                 $order{$a} ? ($order{$b} ? ($order{$a} <=> $order{$b}) : -1)
                   : $order{$b} ? 1
                   : $a cmp $b

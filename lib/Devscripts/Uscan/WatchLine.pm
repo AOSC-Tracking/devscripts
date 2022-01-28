@@ -114,7 +114,7 @@ has sigfile  => (is => 'rw');
 # 2 - Line options read/write attributes
 
 foreach (qw(
-    component ctype hrefdecode repacksuffix unzipopt searchmode
+    component ctype hrefdecode repacksuffix unzipopts searchmode
     dirversionmangle downloadurlmangle dversionmangle filenamemangle pagemangle
     oversionmangle oversionmanglepagemangle pgpsigurlmangle uversionmangle
     versionmangle
@@ -161,11 +161,11 @@ foreach (qw(force_repack type upstream_url newfile_base)) {
 }
 
 # 3.1 - Attributes initialized with default value, modified by watch source options
-has date => (
+has gitdate => (
     is      => 'rw',
     default => sub { '%Y%m%d' },
 );
-has decompress => (
+has pgpdecompressfirst => (
     is      => 'rw',
     default => sub { 0 },
 );
@@ -368,10 +368,10 @@ sub parse {
         my $optVal = $opts->{$optName};
         uscan_verbose "Option: $optName: $optVal";
         uscan_verbose "Parsing $optName: $optVal";
-        if ($optName =~ /^(?:pasv|passive)/) {
+        if ($optName eq 'ftppassive') {
             $self->downloader->pasv(_booleanVal($optVal, $optName));
 
-        } elsif ($optName =~ /^(?:active|nopasv|nopassive)$/) {
+        } elsif ($optName =~ /^(?:ftpactive|noftppassive)$/) {
             $self->downloader->pasv(!_booleanVal($optVal, $optName));
         }
 
@@ -386,7 +386,7 @@ sub parse {
         }
 
         # Boolean line parameter
-        elsif ($optName =~ /^(decompress|repack)$/) {
+        elsif ($optName =~ /^(pgpdecompressfirst|repack)$/) {
             $self->setBooleanValue($optName, $optVal);
         }
 
@@ -395,7 +395,7 @@ sub parse {
         # $ regexp-assemble <<EOF
         # component
         # ctype
-        # date
+        # gitdate
         # gitexport
         # gitmode
         # hrefdecode
@@ -404,10 +404,10 @@ sub parse {
         # pretty
         # repacksuffix
         # searchmode
-        # unzipopt
+        # unzipopts
         # EOF
         elsif ($optName
-            =~ /^((?:(?:(?:(?:search)?m|hrefdec)od|dat)e|c(?:omponent|type)|git(?:export|mode)|p(?:gpmode|retty)|repacksuffix|unzipopt))$/
+            =~ /^(?:(?:(?:search)?m|hrefdec)ode|git(?:(?:dat|mod)e|export)|c(?:omponent|type)|p(?:gpmode|retty)|repacksuffix|unzipopts)$/
         ) {
             $self->$optName($optVal);
         } elsif ($optName eq 'versionmangle') {
@@ -1207,7 +1207,7 @@ sub download_file_and_sig {
     if ($self->pgpmode ne 'previous') {
 
         # Decompress archive if requested and applicable
-        if ($download_available == 1 and $self->{'decompress'}) {
+        if ($download_available == 1 and $self->{'pgpdecompressfirst'}) {
             my $suffix_gz = $sigfile_base;
             $suffix_gz =~ s/.*?(\.gz|\.xz|\.bz2|\.lzma|\.zstd?)?$/$1/;
             if ($suffix_gz eq '.gz') {
@@ -1469,7 +1469,7 @@ sub download_file_and_sig {
           . " No further processing with mk_origtargz ...";
         return $self->status(1);
     }
-    if ($self->signature_available == 1 and $self->decompress) {
+    if ($self->signature_available == 1 and $self->pgpdecompressfirst) {
         $self->signature_available(2);
     }
     $self->search_result->{sigfile} = $sigfile;
@@ -1522,8 +1522,8 @@ sub mkorigtargz {
           if ($self->config->exclusion && -e "debian/copyright");
         push @ARGV, "--copyright-file", $self->config->copyright_file
           if ($self->config->exclusion && $self->config->copyright_file);
-        push @ARGV, "--unzipopt", $self->unzipopt
-          if $self->unzipopt;
+        push @ARGV, "--unzipopt", $self->unzipopts
+          if $self->unzipopts;
         push @ARGV, $path;
         my $tmp = $Devscripts::Output::die_on_error;
 

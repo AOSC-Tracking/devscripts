@@ -313,7 +313,7 @@ B<uscan> automatically use FTP mode when "Source:" contains a FTP url.
 
 =over
 
-=item * B<Pasv>, B<Passive>
+=item * B<FTP-Passive>
 
 Use (or don't use) PASV mode for the FTP connection. Available values: yes, no.
 
@@ -321,9 +321,9 @@ If PASV mode is required due to the client side network environment, set
 B<uscan> to use PASV mode via command-line option or
 devscripts configuration variables instead.
 
-=item * B<active>, B<nopasv>
+=item * B<FTP-Active>, B<No-FTP-Passive>
 
-If set to "yes", equivalent to "B<Passive: no>.
+If set to "yes", equivalent to "B<FTP-Passive: no>.
 
 =back
 
@@ -360,11 +360,11 @@ See L<uscan-svn> for more
 
 =back
 
-=item * B<Pretty>, B<Date>, B<Git-Export>, B<Git-Mode>
+=item * B<Pretty>, B<Git-Date>, B<Git-Export>, B<Git-Mode>
 
 See L<uscan-git>.
 
-=item * B<PGP-Mode>, B<Decompress>
+=item * B<PGP-Mode>, B<PGP-Decompress-First>
 
 See L<uscan-sig>.
 
@@ -400,7 +400,7 @@ npmjs.com:
 
 Set the user-agent string used to contact the HTTP(S) server. (persistent)
 
-=item * B<Unzip-Opt>
+=item * B<Unzip-Opts>
 
 Add the extra options to use with the B<unzip> command, such as B<-a>, B<-aa>,
 and B<-b>, when executed by B<mk-origtargz>.
@@ -628,3 +628,23 @@ be added to the upstream version as:
   Version-Schema: same
 
 =cut
+
+=head1 RENAMED VARIABLES
+
+Version 5 changes some option names. Here is the list:
+
+=over
+
+=item B<FTP-Active> instead of "active"
+
+=item B<FTP-Passive> instead of "pasv" and "passive"
+
+=item B<No-FTP-Passive> instead of "nopasv"
+
+=item B<Git-Date> instead of "date"
+
+=item B<PGP-Decompress-First> instead of "decompress"
+
+=item B<Unzip-Opts> instead of "unzipopt"
+
+=back
