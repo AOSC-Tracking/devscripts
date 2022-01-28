@@ -59,7 +59,7 @@ automatically generated version string.
   Pgp-Mode: none
 
 By default, B<uscan> generates the new upstream version by appending the
-revision number to "0.0~svn". This can later be changed using B<uversionmangle>.
+revision number to "0.0~svn". This can later be changed using B<Uversion-Mangle>.
 
 
 =cut

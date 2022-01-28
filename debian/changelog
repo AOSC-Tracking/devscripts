@@ -87,7 +87,8 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
       filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
       @PACKAGE@ value is modified for components.  MR: !251
     + Add "auto" value for uversionmangle which is replaced by
-      uversionmangle=s/-/~/g.  MR: !251
+      uversionmangle=s/(\d)[_\.\-\+]?((?:RC|rc|pre|dev|beta|alpha)\d*)$/$1~$2/.
+      MR: !251
     + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.  MR: !251
     + Implement new watchfile format (version 5).  MR: !251
 

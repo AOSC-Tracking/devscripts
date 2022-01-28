@@ -224,7 +224,8 @@ selecting the latest upstream version.
 
 Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
 
-You can use B<Uversion-Mangle: auto> which replaces all "B<->" by "B<~>".
+You can use B<Uversion-Mangle: auto> which is exactly the same than
+"B<Uversion-Mangle: s/(\d)[_\.\-\+]?((?:RC|rc|pre|dev|beta|alpha)\d*)$/$1~$2/>"
 
 =item * B<Filename-Mangle>
 

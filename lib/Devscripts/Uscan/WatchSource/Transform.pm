@@ -58,7 +58,8 @@ sub transformWatchSource {
                         : ''
                       ) . '-$1/';
                 } elsif ($k eq 'uversionmangle') {
-                    $watchSource->{$k} = 's/-/~/g';
+                    $watchSource->{$k}
+                      = 's/(\d)[_\.\-\+]?((?:RC|rc|pre|dev|beta|alpha)\d*)$/$1~$2/';
                 }
             }
         }

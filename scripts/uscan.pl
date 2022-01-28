@@ -240,11 +240,11 @@ Then, the candidate upstream versions are:
 The downloaded tarball filename is basically set to the same as the filename in
 the remote URL of the selected href.
 
-If the B<uversionmangle> rule exists, the candidate upstream versions are
+If the B<Uversion-Mangle> rule exists, the candidate upstream versions are
 normalized by applying this rule to them. (This rule may be useful if the
 upstream version scheme doesn't sort correctly to identify the newest version.)
 
-The upstream tarball href corresponding to the newest (uversionmangled)
+The upstream tarball href corresponding to the newest (uversion-mangled)
 candidate upstream version newer than the (dversionmangled) last upstream
 version is selected.
 
@@ -746,7 +746,7 @@ considered, rather than using the release with the highest version.
 =item B<--download-debversion> I<version>
 
 Specify the Debian package version to download the corresponding upstream
-release version.  The B<Dversion-Mangle> and B<uversionmangle> rules are considered.
+release version.  The B<Dversion-Mangle> and B<Uversion-Mangle> rules are considered.
 (a best effort feature)
 
 =item B<--download-current-version>
