@@ -151,58 +151,8 @@ should not be typed.
 =back
 
 There are a few special strings which are substituted by B<uscan> to make it easy
-to write the watch file.
-
-=over
-
-=item B<@PACKAGE@>
-
-This is substituted with the source package name found in the first line of the
-F<debian/changelog> file.
-
-=item B<@COMPONENT@>
-
-This is subsituted with the component name of the component name that uscan is
-currently handling. Value is empty if used in main paragraph.
-
-=item B<@ANY_VERSION@>
-
-This is substituted by the legal upstream version regex (capturing).
-
-  [-_]?(\d[\-+\.:\~\da-zA-Z]*)
-
-=item B<@STABLE_VERSION@>
-
-This is substituted by pure digit upstream version regex (capturing).
-
-  [-_]?((?:0|[1-9]\d*)(?:\.\d+)*))
-
-=item B<@SEMANTIC_VERSION@>
-
-This is substituted by the regex given by L<https://semver.org>.
-
-=item B<@ARCHIVE_EXT@>
-
-This is substituted by the typical archive file extension regex (non-capturing).
-
-  (?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))
-
-=item B<@SIGNATURE_EXT@>
-
-This is substituted by the typical signature file extension regex (non-capturing).
-
-  (?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))'(?:\.(?:asc|pgp|gpg|sig|sign))'
-
-=item B<@DEB_EXT@>
-
-This is substituted by the typical Debian extension regexp (capturing).
-
-  [\+~](debian|dfsg|ds|deb)(\.)?(\d+)?$
-
-=back
-
-Some file extensions are not included in the above intentionally to avoid false
-positives.  You can still set such file extension patterns manually.
+to write the watch file. These substitutions are detailed into L<debian-watch(5)>
+manpage.
 
 =head1 WATCH FILE OPTIONS
 
