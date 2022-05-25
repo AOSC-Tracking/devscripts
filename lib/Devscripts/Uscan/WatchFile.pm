@@ -192,7 +192,7 @@ sub BUILD {
               = Devscripts::Uscan::Version4->new($args->{watchfile});
         };
         if ($@) {
-            uscan_warn
+            uscan_die
               "Unable to load $args->{watchfile} with Version4.pm:\n$@";
         } else {
             local $/ = undef;
