@@ -6,11 +6,11 @@ use Devscripts::Uscan::WatchSource::DefaultValues;
 
 # Common macros
 use constant {
-    ANY_VERSION    => '(?:[-_]?(\d[\-+\.:\~\da-zA-Z]*))',
-    STABLE_VERSION => '(?:[-_]?((?:0|[1-9]\d*)(?:\.\d+)*))',
+    ANY_VERSION    => '(?:[-_]?v?(\d[\-+\.:\~\da-zA-Z]*))',
+    STABLE_VERSION => '(?:[-_]?v?((?:0|[1-9]\d*)(?:\.\d+)*))',
     # From semver.org
     SEMANTIC_VERSION =>
-'(?:[-_]?((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+(?:[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?))',
+'(?:[-_]?v?((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+(?:[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?))',
     ARCHIVE_EXT =>
       '(?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))',
     DEB_EXT => '(?:[\+~](debian|dfsg|ds|deb)(\.)?(\d+)?$)',
