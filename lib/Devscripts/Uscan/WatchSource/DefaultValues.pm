@@ -9,6 +9,7 @@ our $Default5 = {
     dversionmangle => 'auto',
     uversionmangle => 'auto',
     filenamemangle => 'auto',
+    versionregex   => '(?:@PACKAGE@)?@ANY_VERSION@@ARCHIVE_EXT@',
 };
 
 1;

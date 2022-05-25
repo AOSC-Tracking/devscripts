@@ -53,7 +53,8 @@ look at candidate upstream tarballs.
 
 =item * The B<Version-Regex> field is recommended. It specifies the full string
 matching pattern for hrefs in the web page. B<uscan> provides also templates
-that fill this field automatically I<(see below)>:
+that fill this field automatically I<(see below)>. Default value:
+C<(?:@PACKAGE@)?@ANY_VERSION@@ARCHIVE_EXT@>.
 
 =back
 
