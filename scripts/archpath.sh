@@ -1,6 +1,6 @@
-#!/bin/bash
+#!/bin/sh
 
-# Output arch (tla/Bazaar) archive names, with support for branches
+# Output arch (tla) archive names, with support for branches
 
 # Copyright (C) 2005 Colin Watson <cjwatson@debian.org>
 
@@ -17,30 +17,26 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-set -e
-
-# Which arch implementation should we use?
-if type baz >/dev/null 2>&1; then
-	PROGRAM=baz
-else
-	PROGRAM=tla
+if ! cmd=$(command -V tla); then
+	printf "%s\n" "$cmd"
+	exit 1
 fi
 
-WANTED="$1"
-ME="$($PROGRAM tree-version)"
+me=$(tla tree-version)
 
-if [ "$WANTED" ]; then
-	ARCHIVE="$($PROGRAM parse-package-name --arch "$ME")"
-	CATEGORY="$($PROGRAM parse-package-name --category "$ME")"
-	case $WANTED in
+if [ $# -ne 0 ]; then
+	wanted=$1
+	archive=$(tla parse-package-name --arch "$me")
+	category=$(tla parse-package-name --category "$me")
+	case $wanted in
 		*--*)
-			echo "$ARCHIVE/$CATEGORY--$WANTED"
+			printf "%s/%s--%s\n" "$archive" "$category" "$wanted"
 			;;
 		*)
-			VERSION="$($PROGRAM parse-package-name --vsn "$ME")"
-			echo "$ARCHIVE/$CATEGORY--$WANTED--$VERSION"
-			;;
+			version=$(tla parse-package-name --vsn "$me")
+			printf "%s/%s--%s--%s\n" \
+				"$archive" "$category" "$wanted" "$version"
 	esac
 else
-	echo "$ME"
+	printf "%s\n" "$me"
 fi
