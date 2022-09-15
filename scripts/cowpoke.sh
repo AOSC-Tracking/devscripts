@@ -6,9 +6,11 @@
 
 set -e
 
+PROGNAME=${0##*/}
+
 #BUILDD_HOST=
 #BUILDD_USER=
-BUILDD_ARCH="$(dpkg-architecture -qDEB_BUILD_ARCH 2>/dev/null)"
+BUILDD_ARCH=$(dpkg-architecture -qDEB_BUILD_ARCH 2> /dev/null)
 
 # The 'default' dist is whatever cowbuilder is locally configured for
 BUILDD_DIST="default"
@@ -23,54 +25,64 @@ BUILDD_ROOTCMD="sudo"
 REMOTE_SCRIPT="cowssh_it"
 DEBOOTSTRAP="cdebootstrap"
 
-for f in /etc/cowpoke.conf ~/.cowpoke .cowpoke "$COWPOKE_CONF"; do [ -r "$f" ] && . "$f"; done
-
+for f in /etc/cowpoke.conf ~/.cowpoke .cowpoke "$COWPOKE_CONF"; do
+	[ -f "$f" ] && [ -r "$f" ] && . "$f"
+done
 
 get_archdist_vars() {
-    _ARCHDIST_OPTIONS="RESULT_DIR BASE_PATH BASE_DIST CREATE_OPTS UPDATE_OPTS BUILD_OPTS SIGN_KEYID UPLOAD_QUEUE"
-    _RESULT_DIR="result"
-    _BASE_PATH="base.cow"
+	_ARCHDIST_OPTIONS="RESULT_DIR BASE_PATH BASE_DIST CREATE_OPTS \
+UPDATE_OPTS BUILD_OPTS SIGN_KEYID UPLOAD_QUEUE"
+	_RESULT_DIR="result"
+	_BASE_PATH="base.cow"
 
     for arch in $BUILDD_ARCH; do
 	for dist in $BUILDD_DIST; do
 	    for var in $_ARCHDIST_OPTIONS; do
 		eval "val=( \"\${${arch}_${dist}_${var}[@]}\" )"
 
-		if [ "$1" = "display" ]; then
+		if [ "$1" = display ]; then
 		    case $var in
 			RESULT_DIR | BASE_PATH )
-			    [ ${#val[@]} -gt 0 ] || eval "val=\"$PBUILDER_BASE/$arch/$dist/\$_$var\""
+			    [ ${#val[@]} -gt 0 ] \
+			    || eval "val=\"$PBUILDER_BASE/$arch/$dist/\$_$var\""
 			    echo "   ${arch}_${dist}_${var} = $val"
 			    ;;
 
 			*_OPTS )
-			    # Don't display these if they are overridden on the command line.
+			    # Don't display these if they are overridden
+			    # on the command line.
 			    eval "override=( \"\${OVERRIDE_${var}[@]}\" )"
-			    [ ${#override[@]} -gt 0 ] || [ ${#val[@]} -eq 0 ] ||
-				echo "   ${arch}_${dist}_${var} =$(printf " '%s'" "${val[@]}")"
+			    [ ${#override[@]} -gt 0 ] \
+			    || [ ${#val[@]} -eq 0 ] \
+			    || echo "   ${arch}_${dist}_${var} =$(printf " '%s'" "${val[@]}")"
 			    ;;
 
 			* )
-			    [ ${#val[@]} -eq 0 ] || echo "   ${arch}_${dist}_${var} = $val"
+			    [ ${#val[@]} -eq 0 ] \
+			    || echo "   ${arch}_${dist}_${var} = $val"
 			    ;;
 		    esac
 		else
 		    case $var in
 			RESULT_DIR | BASE_PATH )
-			    # These are always a single value, and must always be set,
-			    # either by the user or to their default value.
-			    [ ${#val[@]} -gt 0 ] || eval "val=\"$PBUILDER_BASE/$arch/$dist/\$_$var\""
+			    # These are always a single value, and must always
+			    # be set, either by the user or to their default
+			    # value.
+			    [ ${#val[@]} -gt 0 ] \
+			    || eval "val=\"$PBUILDER_BASE/$arch/$dist/\$_$var\""
 			    echo "${arch}_${dist}_${var}='$val'"
 			    ;;
 
 			*_OPTS )
-			    # These may have zero, one, or many values which we must not word-split.
-			    # They can safely remain unset if there are no values.
+			    # These may have zero, one, or many values which we
+			    # must not word-split. They can safely remain unset
+			    # if there are no values.
 			    #
-			    # We don't need to worry about the command line overrides here,
-			    # they will be taken care of in the remote script.
-			    [ ${#val[@]} -eq 0 ] ||
-				echo "${arch}_${dist}_${var}=($(printf " %q" "${val[@]}") )"
+			    # We don't need to worry about the command line
+			    # overrides here, they will be taken care of in
+			    # the remote script.
+			    [ ${#val[@]} -eq 0 ] \
+			    || echo "${arch}_${dist}_${var}=($(printf " %q" "${val[@]}") )"
 			    ;;
 
 			SIGN_KEYID | UPLOAD_QUEUE )
@@ -80,7 +92,8 @@ get_archdist_vars() {
 			* )
 			    # These may have zero or one value.
 			    # They can safely remain unset if there are no values.
-			    [ ${#val[@]} -eq 0 ] || echo "${arch}_${dist}_${var}='$val'"
+			    [ ${#val[@]} -eq 0 ] \
+			    || echo "${arch}_${dist}_${var}='$val'"
 			    ;;
 		    esac
 		fi
@@ -90,16 +103,16 @@ get_archdist_vars() {
 }
 
 display_override_vars() {
-    _OVERRIDE_OPTIONS="CREATE_OPTS UPDATE_OPTS BUILD_OPTS SIGN_KEYID UPLOAD_QUEUE"
+	_OVERRIDE_OPTIONS="CREATE_OPTS UPDATE_OPTS BUILD_OPTS SIGN_KEYID \
+UPLOAD_QUEUE"
 
     for var in $_OVERRIDE_OPTIONS; do
 	eval "override=( \"\${OVERRIDE_${var}[@]}\" )"
-	[ ${#override[@]} -eq 0 ] || echo "   override: $var =$(printf " '%s'" "${override[@]}")"
+	[ ${#override[@]} -eq 0 ] \
+	|| echo "   override: $var =$(printf " '%s'" "${override[@]}")"
     done
 }
 
-
-PROGNAME=${0##*/}
 version() {
     echo \
 "This is $PROGNAME, from the Debian devscripts package, version ###VERSION###
@@ -111,7 +124,7 @@ GNU General Public License."
 }
 
 usage() {
-    cat 1>&2 <<EOF
+    cat >&2 <<EOF
 
 cowpoke [options] package.dsc
 
@@ -197,28 +210,31 @@ for arg; do
 	    ;;
 
 	--dpkg-opts=*)
-	    # This one is a bit tricky, given the combination of the calling convention here,
-	    # the calling convention for cowbuilder, and the behaviour of things that might
-	    # pass this option to us.  Some things, like when we are called from the gitpkg
-	    # hook using options from git-config, will preserve any quoting that was used in
-	    # the .gitconfig file, which is natural for anyone to want to use in a construct
-	    # like: options = --dpkg-opts='-uc -us -j6'.  People are going to cringe if we
-	    # tell them they must not use quotes there no matter how much it may 'make sense'
-	    # if you know too much about the internals.  And it will only get worse when we
-	    # then tell them they must quote it like that if they type it directly in their
-	    # shell ...
+	    # This one is a bit tricky, given the combination of the calling
+	    # convention here, the calling convention for cowbuilder, and the
+	    # behaviour of things that might pass this option to us.  Some
+	    # things, like when we are called from the gitpkg hook using options
+	    # from git-config, will preserve any quoting that was used in the
+	    # .gitconfig file, which is natural for anyone to want to use in a
+	    # construct like: options = --dpkg-opts='-uc -us -j6'.  People are
+	    # going to cringe if we tell them they must not use quotes there no
+	    # matter how much it may 'make sense' if you know too much about the
+	    # internals.  And it will only get worse when we then tell them they
+	    # must quote it like that if they type it directly in their shell...
 	    #
-	    # So we do the only thing that seems sensible, and try to Deal With It here.
-	    # If the outermost characters are paired quotes, we manually strip them off.
-	    # We don't want to let the shell do quote removal, since that might change a
-	    # part of this which we don't want modified.
-	    # We collect however many sets of those we are passed in an array, which we'll
-	    # then combine back into a single argument at the final point of use.
+	    # So we do the only thing that seems sensible, and try to Deal With
+	    # It here.  If the outermost characters are paired quotes, we
+	    # manually strip them off.  We don't want to let the shell do quote
+	    # removal, since that might change a part of this which we don't
+	    # want modified.  We collect however many sets of those we are
+	    # passed in an array, which we'll then combine back into a single
+	    # argument at the final point of use.
 	    #
-	    # Which _should_ DTRT for anyone who isn't trying to blow this up deliberately
-	    # and maybe will still do it for them too in spite of their efforts. But unless
-	    # someone finds a sensible case this fails on, I'm not going to cry over people
-	    # who want to stuff up their own system with input they created themselves.
+	    # Which _should_ DTRT for anyone who isn't trying to blow this up
+	    # deliberately and maybe will still do it for them too in spite of
+	    # their efforts. But unless someone finds a sensible case this fails
+	    # on, I'm not going to cry over people who want to stuff up their
+	    # own system with input they created themselves.
 	    val=${arg#*=}
 	    [[ $val == \'*\' || $val == \"*\" ]] && val=${val:1:-1}
 	    DEBBUILDOPTS+=( "$val" )
@@ -292,10 +308,10 @@ if [ -e "$REMOTE_SCRIPT" ]; then
     echo -n "Do you wish to continue (Y/n)? "
     read -e yesno
     case "$yesno" in
-	N* | n*)
-	    echo "Ok, bailing out."
-	    echo "You should set the REMOTE_SCRIPT variable to some other value"
-	    echo "if this name conflicts with something you already expect to use"
+	[Nn]*)
+	    echo "Ok, bailing out." \
+	    "You should set the REMOTE_SCRIPT variable to some other value" \
+	    "if this name conflicts with something you already expect to use"
 	    exit 1
 	    ;;
 	*) ;;
@@ -304,8 +320,8 @@ fi
 
 [ -z "$BUILDD_USER" ] || BUILDD_USER="$BUILDD_USER@"
 
-PACKAGE="$(basename $DSC .dsc)"
-DATE="$(date +%Y%m%d 2>/dev/null)"
+PACKAGE=$(basename "$DSC" .dsc)
+DATE=$(date +%Y%m%d 2> /dev/null)
 
 
 cat > "$REMOTE_SCRIPT" <<-EOF
@@ -407,7 +423,7 @@ cat > "$REMOTE_SCRIPT" <<-EOF
 	                               --buildresult "\$RESULT_DIR"          \\
 	                               "\${DEBBUILDOPTS[@]}"                 \\
 	                               "\${BUILD_OPTS[@]}"                   \\
-	                               "$INCOMING_DIR/$(basename $DSC)" 2>&1 \\
+	                               "$INCOMING_DIR/$(basename "$DSC")" 2>&1 \\
 	    | tee "\$LOGFILE"
 
 	    set +eo pipefail
@@ -434,12 +450,13 @@ EOF
 chmod 755 "$REMOTE_SCRIPT"
 
 
-if ! dcmd rsync -vP $DSC "$REMOTE_SCRIPT" "$BUILDD_USER$BUILDD_HOST:$INCOMING_DIR";
+if ! dcmd rsync -vP "$DSC" "$REMOTE_SCRIPT" "$BUILDD_USER$BUILDD_HOST:$INCOMING_DIR"
 then
-    dcmd scp $DSC "$REMOTE_SCRIPT" "$BUILDD_USER$BUILDD_HOST:$INCOMING_DIR"
+    dcmd scp "$DSC" "$REMOTE_SCRIPT" "$BUILDD_USER$BUILDD_HOST:$INCOMING_DIR"
 fi
 
-ssh -t "$BUILDD_USER$BUILDD_HOST" "\"$INCOMING_DIR/$REMOTE_SCRIPT\" && rm -f \"$INCOMING_DIR/$REMOTE_SCRIPT\""
+ssh -t "$BUILDD_USER$BUILDD_HOST" "\"$INCOMING_DIR/$REMOTE_SCRIPT\" \
+&& rm -f \"$INCOMING_DIR/$REMOTE_SCRIPT\""
 
 echo
 echo "Build completed."
@@ -464,10 +481,12 @@ for arch in $BUILDD_ARCH; do
 	    read -e yesno
 	    case "$yesno" in
 		YES | yes)
-		    debsign "-k$sign_keyid" -r "$BUILDD_USER$BUILDD_HOST" "$RESULT_DIR/${PACKAGE}_$CHANGES"
+		    debsign "-k$sign_keyid" -r "$BUILDD_USER$BUILDD_HOST" \
+			    "$RESULT_DIR/${PACKAGE}_$CHANGES"
 
 		    upload_queue=$OVERRIDE_UPLOAD_QUEUE
-		    [ -n "$upload_queue" ] || eval "upload_queue=\"\$${arch}_${dist}_UPLOAD_QUEUE\""
+		    [ -n "$upload_queue" ] \
+		    || eval "upload_queue=\"\$${arch}_${dist}_UPLOAD_QUEUE\""
 		    [ -n "$upload_queue" ] || upload_queue="$UPLOAD_QUEUE"
 
 		    if [ -n "$upload_queue" ]; then
@@ -520,11 +539,11 @@ if [ -n "$RETURN_DIR" ]; then
 
 	scp "$BUILDD_USER$BUILDD_HOST:$RESULT_DIR/${PACKAGE}_$CHANGES" $cache_dir
 
-	for f in $(cd $cache_dir && dcmd ${PACKAGE}_$CHANGES); do
+	for f in $(cd $cache_dir && dcmd "${PACKAGE}_$CHANGES"); do
 	    RESULTS="$RESULTS $RESULT_DIR/$f"
 	done
 
-	rm -f $cache_dir/${PACKAGE}_$CHANGES
+	rm -f $cache_dir/"${PACKAGE}_$CHANGES"
 	rmdir $cache_dir
 
 
