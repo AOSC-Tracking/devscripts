@@ -71,7 +71,7 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):  # pylint: disable=too-many-branches,too-many-statements
         # check validity and extract the timestamp
-        url = "http://snapshot.debian.org/" + self.path
+        url = "https://snapshot.debian.org/" + self.path
         start = None
         state = ""
         written = 0
@@ -204,9 +204,9 @@ class Source:
     suite: str
     components: list[str]
 
-    def deb_line(self, host: str = "snapshot.debian.org") -> str:
+    def deb_line(self, proto: str = "https", host: str = "snapshot.debian.org") -> str:
         return (
-            f"deb [check-valid-until=no] http://{host}/archive/{self.archive}"
+            f"deb [check-valid-until=no] {proto}://{host}/archive/{self.archive}"
             f"/{self.timestamp}/ {self.suite} {' '.join(self.components)}\n"
         )
 
@@ -343,7 +343,7 @@ Or use a buildinfo file as input:
 def query_metasnap(pkgsleft, archive, nativearch):
     handled_pkgs = set(pkgsleft)
     r = requests.post(
-        "http://metasnap.debian.net/cgi-bin/api",
+        "https://metasnap.debian.net/cgi-bin/api",
         files={
             "archive": archive,
             "arch": nativearch,
@@ -356,7 +356,7 @@ def query_metasnap(pkgsleft, archive, nativearch):
             n, a, v = line.split()
             handled_pkgs.remove((n, a, v))
         r = requests.post(
-            "http://metasnap.debian.net/cgi-bin/api",
+            "https://metasnap.debian.net/cgi-bin/api",
             files={
                 "archive": archive,
                 "arch": nativearch,

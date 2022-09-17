@@ -12,8 +12,8 @@ Files:
  c02fea331371614ac4ca4360e6fff789 1998 vim_7.3.429-2.dsc
  5e1b68e1d716e3e8a07775e7987b08c2 11009709 vim_7.3.429.orig.tar.gz
  6f58c13344d6cfbd3f62a2beb6c4147a 190039 vim_7.3.429-2.debian.tar.gz
-Vcs-Browser: http://hg.debian.org/hg/pkg-vim/vim
-Vcs-Hg: http://hg.debian.org/hg/pkg-vim/vim
+Vcs-Browser: https://salsa.debian.org/vim-team/vim
+Vcs-Git: https://salsa.debian.org/vim-team/vim.git
 Checksums-Sha1:
  a0dbb9cae1d926e6133c1293e8897570fa640eea 1998 vim_7.3.429-2.dsc
  984a42ad7f7e17c2e7543d1587e1f95500862587 11009709 vim_7.3.429.orig.tar.gz
