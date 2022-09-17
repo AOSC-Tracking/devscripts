@@ -166,9 +166,9 @@ following three formats:
 
 =over
 
-=item * B<opts="> I<...> B<"> B<http://>I<URL> I<matching-pattern> [I<version> [I<script>]]
+=item * B<opts="> I<...> B<"> B<https://>I<URL> I<matching-pattern> [I<version> [I<script>]]
 
-=item * B<http://>I<URL> I<matching-pattern> [I<version> [I<script>]]
+=item * B<https://>I<URL> I<matching-pattern> [I<version> [I<script>]]
 
 =item * B<opts="> I<...> B<">
 
@@ -181,12 +181,12 @@ Here,
 =item * B<opts="> I<...> B<"> specifies the behavior of B<uscan>.  See L<WATCH
 FILE OPTIONS>.
 
-=item * B<http://>I<URL> specifies the web page where upstream publishes
+=item * B<https://>I<URL> specifies the web page where upstream publishes
 the link to the latest source archive.
 
 =over
 
-=item * B<https://>I<URL> may also be used, as may
+=item * B<http://>I<URL> may also be used, as may
 
 =item * B<ftp://>I<URL>
 
@@ -206,7 +206,7 @@ hrefs in the web page.  See L<WATCH FILE EXAMPLES>.
 to form the upstream version.
 
 =item * If the hrefs do not contain directories, you can combine this with the
-previous entry. I.e., B<http://>I<URL>B</>I<matching-pattern> .
+previous entry. I.e., B<https://>I<URL>B</>I<matching-pattern> .
 
 =back
 
@@ -394,7 +394,7 @@ Set the archive download I<mode>.
 
 This mode is the default one which downloads the specified tarball from the
 archive URL on the web.  Automatically internal B<mode> value is updated to
-either B<http> or B<ftp> by URL.
+either B<https>, B<http> or B<ftp> by URL.
 
 =item B<git>
 
@@ -612,7 +612,7 @@ B<dversionmangle=s/@DEB_EXT@//>
 =item B<dirversionmangle=>I<rules>
 
 Normalize the directory path string matching the regex in a set of parentheses
-of B<http://>I<URL> as the sortable version index string.  This is used as the
+of B<https://>I<URL> as the sortable version index string.  This is used as the
 directory path sorting index only.
 
 Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
@@ -738,7 +738,7 @@ the remote site.  Thus, set this rule as:
 
 =back
 
-B<uscan> downloads a web page from B<http://>I<URL> specified in
+B<uscan> downloads a web page from B<https://>I<URL> specified in
 F<debian/watch>.
 
 =over
@@ -755,11 +755,11 @@ newest version.
 
 =back
 
-For example, this B<http://>I<URL> may be specified as:
+For example, this B<https://>I<URL> may be specified as:
 
 =over
 
-=item * B<http://www.example.org/@ANY_VERSION@/>
+=item * B<https://www.example.org/@ANY_VERSION@/>
 
 =back
 
@@ -953,11 +953,11 @@ accept such common sense abbreviations but don't push the limit.
 Here is an example for the basic single upstream tarball.
 
   version=4
-  http://example.com/~user/release/@PACKAGE@.html \
+  https://example.com/~user/release/@PACKAGE@.html \
       files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 Or without using the substitution strings (not recommended):
-  http://example.com/~user/release/foo.html \
+  https://example.com/~user/release/foo.html \
       files/foo-([\d\.]+)\.tar\.gz
 
   version=4
@@ -971,7 +971,7 @@ Here is an example for the basic single upstream tarball with the matching
 signature file in the same file path.
 
   version=4
-  opts="pgpsigurlmangle=s%$%.asc%" http://example.com/release/@PACKAGE@.html \
+  opts="pgpsigurlmangle=s%$%.asc%" https://example.com/release/@PACKAGE@.html \
       files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
@@ -984,7 +984,7 @@ signature file on decompressed tarball in the same file path.
 
   version=4
   opts="pgpsigurlmangle=s%@ARCHIVE_EXT@$%.asc%,decompress" \
-      http://example.com/release/@PACKAGE@.html \
+      https://example.com/release/@PACKAGE@.html \
       files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
@@ -998,9 +998,9 @@ Here is an example for the basic single upstream tarball with the matching
 signature file in the unrelated file path.
 
   version=4
-  opts="pgpmode=next" http://example.com/release/@PACKAGE@.html \
+  opts="pgpmode=next" https://example.com/release/@PACKAGE@.html \
       files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/release/@PACKAGE@.html \
+  opts="pgpmode=previous" https://example.com/release/@PACKAGE@.html \
       files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ previous
 
 B<(?:\d+)> part can be any random value.  The tarball file can have B<53>,
@@ -1016,9 +1016,9 @@ Here is an example for the maximum flexibility of upstream tarball and
 signature file extensions.
 
   version=4
-  opts="pgpmode=next" http://example.com/DL/ \
+  opts="pgpmode=next" https://example.com/DL/ \
       files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/DL/ \
+  opts="pgpmode=previous" https://example.com/DL/ \
       files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ \
       previous
 
@@ -1028,13 +1028,13 @@ Here is an example for the basic multiple upstream tarballs.
 
   version=4
   opts="pgpsigurlmangle=s%$%.sig%" \
-      http://example.com/release/foo.html \
+      https://example.com/release/foo.html \
       files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
   opts="pgpsigurlmangle=s%$%.sig%, component=bar" \
-      http://example.com/release/foo.html \
+      https://example.com/release/foo.html \
       files/foobar-@ANY_VERSION@@ARCHIVE_EXT@ same
   opts="pgpsigurlmangle=s%$%.sig%, component=baz" \
-      http://example.com/release/foo.html \
+      https://example.com/release/foo.html \
       files/foobaz-@ANY_VERSION@@ARCHIVE_EXT@ same
 
 For the main upstream source package B<foo-2.0.tar.gz> and the secondary
@@ -1069,7 +1069,7 @@ watch file:
 
   version=4
   opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/ \
+      https://www.cpan.org/modules/by-module/Text/ \
       Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
 
 can be rewritten in an alternative shorthand form only with a single string
@@ -1077,14 +1077,14 @@ covering URL and filename:
 
   version=4
   opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
+      https://www.cpan.org/modules/by-module/Text/Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
 
 In version=4, initial white spaces are dropped.  Thus, this alternative
 shorthand form can also be written as:
 
   version=4
   opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/\
+      https://www.cpan.org/modules/by-module/Text/\
       Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note the subtle difference of a space before the tailing B<\>
@@ -1096,7 +1096,7 @@ For a site which has funny version numbers, the parenthesized groups will be
 joined with B<.> (period) to make a sanitized version number.
 
   version=4
-  http://www.site.com/pub/foobar/foobar_v(\d+)_(\d+)@ARCHIVE_EXT@
+  https://www.example.com/pub/foobar/foobar_v(\d+)_(\d+)@ARCHIVE_EXT@
 
 =head2 HTTP site (DFSG)
 
@@ -1105,7 +1105,7 @@ source package was repackaged to clean up non-DFSG files:
 
   version=4
   opts="dversionmangle=s/\+dfsg\d*$//,repacksuffix=+dfsg" \
-  http://some.site.org/some/path/foobar-@ANY_VERSION@@ARCHIVE_EXT@
+  https://www.example.org/some/path/foobar-@ANY_VERSION@@ARCHIVE_EXT@
 
 See L<COPYRIGHT FILE EXAMPLES>.
 
@@ -1115,31 +1115,31 @@ The upstream tarball filename is found by taking the last component of the URL
 and removing everything after any '?' or '#'.
 
 If this does not fit to you, use B<filenamemangle>.  For example, F<< <A
-href="http://foo.bar.org/dl/?path=&dl=foo-0.1.1.tar.gz"> >> could be handled
+href="https://www.example.org/dl/?path=&dl=foo-0.1.1.tar.gz"> >> could be handled
 as:
 
   version=4
   opts=filenamemangle=s/.*=(.*)/$1/ \
-  http://foo.bar.org/dl/\?path=&dl=foo-@ANY_VERSION@@ARCHIVE_EXT@
+  https://www.example.org/dl/\?path=&dl=foo-@ANY_VERSION@@ARCHIVE_EXT@
 
-F<< <A href="http://foo.bar.org/dl/?path=&dl_version=0.1.1"> >>
+F<< <A href="https://www.example.org/dl/?path=&dl_version=0.1.1"> >>
 could be handled as:
 
   version=4
   opts=filenamemangle=s/.*=(.*)/foo-$1\.tar\.gz/ \
-  http://foo.bar.org/dl/\?path=&dl_version=@ANY_VERSION@
+  https://www.example.org/dl/\?path=&dl_version=@ANY_VERSION@
 
 If the href string has no version using <I>matching-pattern>, the version can
 be obtained from the full URL using B<filenamemangle>.
 
   version=4
   opts=filenamemangle=s&.*/dl/(.*)/foo\.tar\.gz&foo-$1\.tar\.gz& \
-  http://foo.bar.org/dl/@ANY_VERSION@/ foo.tar.gz
+  https://www.example.org/dl/@ANY_VERSION@/ foo.tar.gz
 
 =head2 HTTP site (downloadurlmangle)
 
 The option B<downloadurlmangle> can be used to mangle the URL of the file
-to download.  This can only be used with B<http://> URLs.  This may be
+to download.  This can only be used with B<https://> URLs.  This may be
 necessary if the link given on the web page needs to be transformed in
 some way into one which will work automatically, for example:
 
@@ -1156,10 +1156,10 @@ be added to the upstream version as:
 
   version=4
   opts=oversionmangle=s/(.*)/$1+dfsg/ \
-  http://example.com/~user/release/foo.html \
+  https://example.com/~user/release/foo.html \
   files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
   opts="component=bar" \
-  http://example.com/~user/release/foo.html \
+  https://example.com/~user/release/foo.html \
   files/bar-@ANY_VERSION@@ARCHIVE_EXT@ same
 
 See L<COPYRIGHT FILE EXAMPLES>.
@@ -1174,7 +1174,7 @@ standard page format with:
 
   version=4
   opts=pagemangle="s/<a\s+bogus=/<a href=/g" \
-  http://example.com/release/foo.html \
+  https://example.com/release/foo.html \
   files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note the use of B<g> here to replace all occurrences.
@@ -1184,7 +1184,7 @@ converted to the standard page format with:
 
   version=4
   opts="pagemangle=s%<Key>([^<]*)</Key>%<Key><a href="$1">$1</a></Key>%g" \
-  http://example.com/release/foo.html \
+  https://example.com/release/foo.html \
   (?:.*)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
 
 =head2 FTP site (basic):
@@ -1236,7 +1236,7 @@ watch file for this site without using the redirector.
   opts="uversionmangle=s/-pre/~pre/, \
     filenamemangle=s%(?:.*)audacity-minsrc-(.+)\.tar\.xz/download%\
                          audacity-$1.tar.xz%" \
-    http://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/ \
+    https://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/ \
     (?:.*)audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@/download
 
 Here, B<%> is used as the separator instead of the standard B</>.
@@ -1412,7 +1412,7 @@ tags of the git repository to track and package the new upstream release.
 
   version=4
   opts="mode=git, gitmode=full, pgpmode=none" \
-  http://git.ao2.it/tweeper.git \
+  https://git.ao2.it/tweeper.git \
   refs/tags/v@ANY_VERSION@
 
 Please note "B<git ls-remote>" is used to obtain references for tags.
@@ -1492,7 +1492,7 @@ B<Files-Excluded->I<component> stanzas are a part of the first paragraph and
 there is a blank line before the following paragraphs which contain B<Files>
 and other stanzas.):
 
-  Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+  Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
   Files-Excluded: exclude-this
    exclude-dir
    */exclude-dir
@@ -1508,7 +1508,7 @@ automatic repackaging of the multiple upstream tarballs into
 I<< <spkg>_<oversion>.orig.tar.gz >> and
 I<< <spkg>_<oversion>.orig-bar.tar.gz >>:
 
-  Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+  Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
   Files-Excluded: exclude-this
    exclude-dir
    */exclude-dir
@@ -2033,7 +2033,7 @@ For compatibility with other tools such as B<git-buildpackage>, it may not be
 wise to create custom scripts with random behavior.  In general, B<uupdate> is
 the best choice for the non-native package and custom scripts, if created,
 should behave as if B<uupdate>.  For possible use case, see
-L<http://bugs.debian.org/748474> as an example.
+L<https://bugs.debian.org/748474> as an example.
 
 =head2 URL diversion
 
@@ -2044,9 +2044,9 @@ diversion of URL requests to the following URLs to cope with this situation.
 
 =over
 
-=item * L<http://sf.net>
+=item * L<https://sf.net>
 
-=item * L<http://pypi.python.org>
+=item * L<https://pypi.python.org>
 
 =back
 

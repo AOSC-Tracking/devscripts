@@ -47,8 +47,8 @@ directory; this can be overridden by providing the I<DESTDIR> argument.
 
 The information about where the repository is available is expected to be found
 in B<Vcs-*> fields available in the source package record. For example, the B<vim>
-package exposes such information with a field like S<B<Vcs-Hg:
-http://hg.debian.org/hg/pkg-vim/vim>>, you can see it by grepping through
+package exposes such information with a field like S<B<Vcs-Git:
+https://salsa.debian.org/vim-team/vim.git>>, you can see it by grepping through
 B<apt-cache showsrc vim>.
 
 If more than one source package record containing B<Vcs-*> fields is available,
@@ -763,8 +763,8 @@ sub checkout_files($$$$) {
                 # doesn't ship one, or because we were called with a URL,
                 # try a common pattern for gitweb
                 if (!length($browse_url)) {
-                    if ($repo_url =~ m%^\w+://([^/]+)/(?:git/)?(.*)$%) {
-                        $browse_url = "http://$1/?p=$2";
+                    if ($repo_url =~ m%^(\w+)://([^/]+)/(?:git/)?(.*)$%) {
+                        $browse_url = "$1://$2/?p=$3";
                     }
                 }
                 if (have_lwp and $browse_url =~ /^http/) {
@@ -828,7 +828,7 @@ sub checkout_files($$$$) {
                         # already exists...
                         $tempdir .= "/repo";
                         # Can't shallow clone from an http:: URL
-                        $repo_url =~ s/^http/git/;
+                        $repo_url =~ s/^https?:/git:/;
                         @cmd = (
                             "git", "clone", "--depth", "1", $repo_url,
                             "$tempdir"

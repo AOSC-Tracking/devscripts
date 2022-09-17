@@ -40,7 +40,7 @@ my $cachedir
   = $ENV{XDG_CACHE_HOME} || File::Spec->catdir($ENV{HOME}, '.cache');
 $cachedir = File::Spec->catdir($cachedir, 'devscripts', 'rc-alert');
 
-my $url        = "http://bugs.debian.org/release-critical/other/all.html";
+my $url        = "https://bugs.debian.org/release-critical/other/all.html";
 my $cachefile  = File::Spec->catfile($cachedir, basename($url));
 my $forcecache = 0;
 my $usecache   = 0;
@@ -232,7 +232,7 @@ if ($popcon) {
         $pc_regex = '(\d+)\s\d+\s(\S+)';
     } else {
         open POPCON,
-          "$getcommand http://popcon.debian.org/by_$pc_by.gz | gunzip -c |"
+          "$getcommand https://popcon.debian.org/by_$pc_by.gz | gunzip -c |"
           or die "$progname: Not able to receive remote popcon data!";
         $pc_regex = '(\d+)\s+(\S+)\s+(\d+\s+){5}\(.*\)';
     }

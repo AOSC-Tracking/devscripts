@@ -109,7 +109,7 @@ def format_timestamp(timestamp):
 # We utilize the fact that the HTTP interface of snapshot.d.o responds with a
 # HTTP 301 redirect to the corresponding timestamp.
 # It would be better if there as an officially documented API function:
-# http://bugs.debian.org/969605
+# https://bugs.debian.org/969605
 def sanitize_timestamp(timestamp):
     path = "/archive/debian/"
     conn = http.client.HTTPConnection("snapshot.debian.org")
@@ -118,7 +118,7 @@ def sanitize_timestamp(timestamp):
     if res.status == 200:
         return timestamp
     assert res.status in (301, 302), res.status  # moved permanently or temporarily
-    prefix = f"http://snapshot.debian.org{path}"
+    prefix = f"https://snapshot.debian.org{path}"
     location = res.headers["Location"]
     assert location.startswith(prefix) or location.startswith(path), location
     # location is either a full URL or a relative path ending in
@@ -169,6 +169,7 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
             os.makedirs(os.path.join(self.directory, c1, c2, timestamp), exist_ok=True)
             os.symlink("../../../pool", linkname)
 
+<<<<<<< HEAD
         cachedir = pathlib.Path(self.directory)
         path = cachedir / sanitizedpath
 
@@ -184,6 +185,141 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
                         break
                     self.wfile.write(buf)
             self.wfile.flush()
+||||||| parent of b262a476 (Update URLs and regexes to https by default)
+    def _download_new(self, path):
+        # save file in local cache
+        maxtries = 3
+        head, _ = os.path.split(path)
+        os.makedirs(head, exist_ok=True)
+        totalsize = -1
+        downloaded = 0
+        for trynum in range(maxtries):
+            try:
+                headers = {}
+                if downloaded > 0:
+                    # if file was partly downloaded, only request the rest
+                    headers["Range"] = f"bytes={downloaded}-"
+                req = urllib.request.Request(
+                    "http://snapshot.debian.org/" + self.path, headers=headers
+                )
+                # we use os.fdopen(os.open(...)) because we don't want to
+                # truncate the file and seek to the right position but also
+                # create it if it doesn't exist yet
+                with urllib.request.urlopen(req) as f, os.fdopen(
+                    os.open(path, os.O_RDWR | os.O_CREAT), "rb+"
+                ) as out:
+                    out.seek(downloaded)
+                    if trynum == 0:
+                        self.send_response(HTTPStatus.OK)
+                        self.send_header("Content-type", f.headers["Content-type"])
+                        self.send_header("Content-Length", f.headers["Content-Length"])
+                        self.send_header("Last-Modified", f.headers["Last-Modified"])
+                        self.end_headers()
+                        totalsize = int(f.headers["Content-Length"])
+                    while downloaded < totalsize:
+                        chunksize = 200 * 1024
+                        if totalsize - downloaded < chunksize:
+                            chunksize = totalsize - downloaded
+                        buf = f.read(chunksize)  # 200 kB/s
+                        if len(buf) != chunksize:
+                            # something went wrong
+                            logging.warning(
+                                "%s: wanted %d but got %d bytes (try %d of %d)",
+                                path,
+                                chunksize,
+                                len(buf),
+                                trynum + 1,
+                                maxtries,
+                            )
+                            sleep(10)
+                            break
+                        sleep(1)  # snapshot.d.o needs heavy throttling
+                        out.write(buf)
+                        self.wfile.write(buf)
+                        downloaded += chunksize
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    self.send_error(404, "URLError")
+                    return
+                logging.warning("got urllib.error.HTTPError: %s %s", repr(e), self.path)
+            except urllib.error.URLError as e:
+                logging.warning("got urllib.error.URLError: %s", repr(e))
+            except BrokenPipeError as e:
+                logging.warning("cannot write back to client: %s", repr(e))
+            if downloaded == totalsize:
+                break
+        if totalsize != downloaded:
+            if os.path.exists(path):
+                os.unlink(path)
+            self.send_error(500, "URLError")
+=======
+    def _download_new(self, path):
+        # save file in local cache
+        maxtries = 3
+        head, _ = os.path.split(path)
+        os.makedirs(head, exist_ok=True)
+        totalsize = -1
+        downloaded = 0
+        for trynum in range(maxtries):
+            try:
+                headers = {}
+                if downloaded > 0:
+                    # if file was partly downloaded, only request the rest
+                    headers["Range"] = f"bytes={downloaded}-"
+                req = urllib.request.Request(
+                    "https://snapshot.debian.org/" + self.path, headers=headers
+                )
+                # we use os.fdopen(os.open(...)) because we don't want to
+                # truncate the file and seek to the right position but also
+                # create it if it doesn't exist yet
+                with urllib.request.urlopen(req) as f, os.fdopen(
+                    os.open(path, os.O_RDWR | os.O_CREAT), "rb+"
+                ) as out:
+                    out.seek(downloaded)
+                    if trynum == 0:
+                        self.send_response(HTTPStatus.OK)
+                        self.send_header("Content-type", f.headers["Content-type"])
+                        self.send_header("Content-Length", f.headers["Content-Length"])
+                        self.send_header("Last-Modified", f.headers["Last-Modified"])
+                        self.end_headers()
+                        totalsize = int(f.headers["Content-Length"])
+                    while downloaded < totalsize:
+                        chunksize = 200 * 1024
+                        if totalsize - downloaded < chunksize:
+                            chunksize = totalsize - downloaded
+                        buf = f.read(chunksize)  # 200 kB/s
+                        if len(buf) != chunksize:
+                            # something went wrong
+                            logging.warning(
+                                "%s: wanted %d but got %d bytes (try %d of %d)",
+                                path,
+                                chunksize,
+                                len(buf),
+                                trynum + 1,
+                                maxtries,
+                            )
+                            sleep(10)
+                            break
+                        sleep(1)  # snapshot.d.o needs heavy throttling
+                        out.write(buf)
+                        self.wfile.write(buf)
+                        downloaded += chunksize
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    self.send_error(404, "URLError")
+                    return
+                logging.warning("got urllib.error.HTTPError: %s %s", repr(e), self.path)
+            except urllib.error.URLError as e:
+                logging.warning("got urllib.error.URLError: %s", repr(e))
+            except BrokenPipeError as e:
+                logging.warning("cannot write back to client: %s", repr(e))
+            if downloaded == totalsize:
+                break
+        if totalsize != downloaded:
+            if os.path.exists(path):
+                os.unlink(path)
+            self.send_error(500, "URLError")
+>>>>>>> b262a476 (Update URLs and regexes to https by default)
             return
 
         # download fresh copy
@@ -265,7 +401,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
     versions = set()
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/source/Sources.xz",
         timeout=60,
     )
@@ -280,7 +416,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
 def binpkgversion_by_timestamp(binpkgname, timestamp, suite, architecture):
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/binary-{architecture}/Packages.xz",
         timeout=60,
     )
@@ -326,14 +462,14 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
                 newest_version = max(newest_versions)
 
             for result in requests.get(
-                f"http://snapshot.debian.org/mr/package/{pkg}/", timeout=60
+                f"https://snapshot.debian.org/mr/package/{pkg}/", timeout=60
             ).json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/package/{pkg}"
+                    f"https://snapshot.debian.org/mr/package/{pkg}"
                     f"/{result['version']}/allfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -363,14 +499,16 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
             if newest_version is None:
                 logging.error("binary package %s cannot be found in bad timestamp", pkg)
                 sys.exit(1)
-            r = requests.get(f"http://snapshot.debian.org/mr/binary/{pkg}/", timeout=60)
+            r = requests.get(
+                f"https://snapshot.debian.org/mr/binary/{pkg}/", timeout=60
+            )
             for result in r.json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/binary/{pkg}"
+                    f"https://snapshot.debian.org/mr/binary/{pkg}"
                     f"/{result['version']}/binfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -391,6 +529,24 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
     return timestamps
 
 
+<<<<<<< HEAD
+||||||| parent of b262a476 (Update URLs and regexes to https by default)
+def get_mirror(port, timestamp):
+    timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
+    if port is not None:
+        return f"http://127.0.0.1:{port}/archive/debian/{timestamp_str}"
+    return f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+
+
+=======
+def get_mirror(port, timestamp):
+    timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
+    if port is not None:
+        return f"http://127.0.0.1:{port}/archive/debian/{timestamp_str}"
+    return f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
+
+
+>>>>>>> b262a476 (Update URLs and regexes to https by default)
 def runtest_cmd(cmd, env):
     ret = 0
     output = b""

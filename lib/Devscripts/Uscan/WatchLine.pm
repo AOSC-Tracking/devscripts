@@ -297,28 +297,28 @@ following keys:
 # watch_version=2:
 #
 # For ftp sites:
-#   ftp://site.name/dir/path/pattern-(.+)\.tar\.gz [version [action]]
+#   ftp://example.org/dir/path/pattern-(.+)\.tar\.gz [version [action]]
 #
 # For http sites:
-#   http://site.name/dir/path/pattern-(.+)\.tar\.gz [version [action]]
+#   https://example.org/dir/path/pattern-(.+)\.tar\.gz [version [action]]
 #
 # watch_version=3 and 4: See details in POD.
 #
 # For ftp sites:
-#   ftp://site.name/dir/path pattern-(.+)\.tar\.gz [version [action]]
+#   ftp://example.org/dir/path pattern-(.+)\.tar\.gz [version [action]]
 #
 # For http sites:
-#   http://site.name/dir/path pattern-(.+)\.tar\.gz [version [action]]
+#   https://example.org/dir/path pattern-(.+)\.tar\.gz [version [action]]
 #
 # For git sites:
-#   http://site.name/dir/path/project.git refs/tags/v([\d\.]+) [version [action]]
+#   https://example.org/dir/path/project.git refs/tags/v([\d\.]+) [version [action]]
 # or
-#   http://site.name/dir/path/project.git HEAD [version [action]]
+#   https://example.org/dir/path/project.git HEAD [version [action]]
 #
 # For svn sites:
-#   http://site.name/dir/path/project/tags v([\d\.]+)\/ [version [action]]
+#   https://example.org/dir/path/project/tags v([\d\.]+)\/ [version [action]]
 # or
-#   http://site.name/dir/path/project/trunk HEAD [version [action]]
+#   https://example.org/dir/path/project/trunk HEAD [version [action]]
 #
 # watch_version=3 and 4: See POD for details.
 #
@@ -895,7 +895,7 @@ EOF
             }
 
             # We're going to make the pattern
-            # (?:(?:http://site.name)?/dir/path/)?base_pattern
+            # (?:(?:https?://example.org)?/dir/path/)?base_pattern
             # It's fine even for ftp sites
             $basedir = $base;
             $basedir =~ s%^\w+://[^/]+/%/%;

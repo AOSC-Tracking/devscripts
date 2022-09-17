@@ -299,7 +299,7 @@ and docbook-xsl in your Build-Depends control field.
     <para>
       Permission is granted to copy, distribute and/or modify this document
       under the terms of the Artistic License:
-      <ulink>http://www.opensource.org/licenses/artistic-license.php</ulink>.
+      <ulink>https://opensource.org/license/artistic-1-0/</ulink>.
       On Debian systems, the complete text of the Artistic License can be
       found
       in <filename>/usr/share/common-licenses/Artistic</filename>.

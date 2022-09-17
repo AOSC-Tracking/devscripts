@@ -728,7 +728,7 @@ if ($btsserver =~ m%^https?://(.*)/?$%) {
     $btsurl    = $btsserver . '/';
     $btsserver = $1;
 } else {
-    $btsurl = "http://$btsserver/";
+    $btsurl = "https://$btsserver/";
 }
 $btsurl =~ s%//$%/%;
 my $btscgiurl = $btsurl . 'cgi-bin/';
@@ -742,7 +742,7 @@ my $btsemail       = 'control@' . $btsserver;
 my $packagesserver = '';
 if ($btsserver =~ /^bugs(-[\w-]+)?\.debian\.org/i) {
     $packagesserver = 'packages.debian.org';
-    $btscgispamurl =~ s|$btsurl|http://bugs-master.debian.org/|;
+    $btscgispamurl =~ s|$btsurl|https://bugs-master.debian.org/|;
 }
 no warnings 'once';
 $Devscripts::Debbugs::btsurl = $btsurl;
@@ -2980,7 +2980,7 @@ sub mailto {
 }
 
 # The following routines are taken from a patched version of MIME::Words
-# posted at http://mail.nl.linux.org/linux-utf8/2002-01/msg00242.html
+# posted at https://web.archive.org/web/20020703090005/http://mail.nl.linux.org/linux-utf8/2002-01/msg00242.html
 # by Richard Čepas (Chepas) <rch@richard.eu.org>
 
 sub MIME_encode_B {

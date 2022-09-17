@@ -102,7 +102,7 @@ use strict;
 use warnings;
 
 my $soapurl = 'Debbugs/SOAP/1';
-our $btsurl = 'http://bugs.debian.org/';
+our $btsurl = 'https://bugs.debian.org/';
 my @errors;
 
 our $soap_timeout;
@@ -119,7 +119,7 @@ sub init_soap {
     if ($btsurl =~ m%^https?://(.*)/?$%) {
         $soapproxyurl = $btsurl . '/';
     } else {
-        $soapproxyurl = 'http://' . $btsurl . '/';
+        $soapproxyurl = 'https://' . $btsurl . '/';
     }
     $soapproxyurl =~ s%//$%/%;
     $soapproxyurl .= 'cgi-bin/soap.cgi';

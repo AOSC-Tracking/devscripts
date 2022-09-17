@@ -134,7 +134,7 @@ around for main, contrib, non-free and non-free-firmware.
 In practice this means one needs to add one deb-src line for each component,
 e.g.
 
-deb-src http://<mirror>/debian <dist> main contrib non-free non-free-firmware
+deb-src https://<mirror>/debian <dist> main contrib non-free non-free-firmware
 
 and run apt-get update afterwards or use the update option of this tool.
 
