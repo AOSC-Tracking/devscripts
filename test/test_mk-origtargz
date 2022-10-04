@@ -553,7 +553,6 @@ END
     expected_files=$(LC_ALL=C sort <<END
 $expected_files_after_removal
 foo-0.1/vendor/
-foo-0.1/vendor/a-subdir/
 foo-0.1/vendor/includeme/
 foo-0.1/vendor/includeme/important.go
 END
