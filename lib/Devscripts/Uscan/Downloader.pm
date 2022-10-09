@@ -58,11 +58,14 @@ has gitrepo_state => (
 has git_export_all => (
     is      => 'rw',
     default => sub { 0 });
-has user_agent => (
+has retry_count      => (is => 'ro', default => 0);
+has retry_sleep_time => (is => 'ro', default => 300);
+has user_agent       => (
     is      => 'rw',
     lazy    => 1,
     default => sub {
         my ($self) = @_;
+        my $reqCount = 0;
         my $user_agent
           = Devscripts::Uscan::CatchRedirections->new(env_proxy => 1);
         $user_agent->timeout($self->timeout);
@@ -77,6 +80,22 @@ has user_agent => (
             },
             m_hostname => 'sourceforge.net',
         );
+        $user_agent->add_handler(
+            'response_redirect' => sub {
+                my ($response, $ua, $handler) = @_;
+                $reqCount++;
+                if ($response->code == 429 and $response->request) {
+                    my $sleep_time = $response->header('Retry-After');
+                    $sleep_time = $self->retry_sleep_time
+                      unless $sleep_time =~ /^\d+$/;
+                    uscan_verbose
+                      "Server returned code 429, sleeping for $sleep_time s";
+                    sleep($sleep_time);
+                    $user_agent->remove_handler('response_redirect')
+                      if $reqCount >= $self->retry_count;
+                    return $response->request;
+                }
+            }) if $self->retry_count;
         $self->{user_agent} = $user_agent;
     });
 

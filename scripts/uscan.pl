@@ -1744,6 +1744,18 @@ secret token from scripts
 
 =back
 
+=item B<--retry-count>
+
+Some upstream servers may respond with a 429 error. Use B<--retry-count> to
+test more than one time. B<uscan> will wait for the delay given by upstream
+server if exists, else it will wait for the number of seconds given by
+B<--retry-sleep-time> parameter.
+
+=item B<--retry-sleep-time>
+
+When B<--retry-count> isn't 0, fix the delay between 2 attempts if upstream
+server doesn't give its delay.
+
 =item B<--no-exclusion>
 
 Don't automatically exclude files mentioned in F<debian/copyright> field B<Files-Excluded>.
@@ -1911,6 +1923,18 @@ This is equivalent to the B<--no-exclusion> option.
 
 If set, the specified http header will be used if URL match. This is equivalent
 to B<--http-header> option.
+
+=item B<USCAN_RETRY_COUNT>
+
+If set, B<uscan> will retry B<USCAN_RETRY_COUNT> time if upstream server
+responds with a 429 code. See B<--retry-count> option.
+
+=item B<USCAN_RETRY_SLEEP_TIME>
+
+If set, B<uscan> will wait B<USCAN_RETRY_SLEEP_TIME> seconds between 2 attempts
+when B<USCAN_RETRY_COUNT> or B<--retry-count> is set to a non 0 value.
+This value is overriden by upstream server response if uscan can read
+upstream HTTP header "Retry-After". See B<--retry-sleep-time> option.
 
 =back
 
