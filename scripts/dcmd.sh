@@ -35,6 +35,8 @@
 
 PROGNAME=${0##*/}
 
+. @DATA_DIR@/devscripts.sh
+
 version() {
     echo \
 "This is $PROGNAME, from the Debian devscripts package, version ###VERSION###
@@ -95,14 +97,14 @@ while [ $# -gt 0 ]; do
 	--no-*)
 	    TYPE=${1#--no-}
 	    case "$FILTERED" in
-		1)  echo "$PROGNAME: Can't combine --foo and --no-foo options" >&2;
+		1)  error "Can't combine --foo and --no-foo options"
 		    exit 1;;
 		0)  FILTERED=-1;;
 	    esac;;
 	--**)
 	    TYPE=${1#--}
 	    case "$FILTERED" in
-		-1) echo "$PROGNAME: Can't combine --foo and --no-foo options" >&2;
+		-1) error "Can't combine --foo and --no-foo options"
 		    exit 1;;
 		0)  FILTERED=1; DSC=0; BCHANGES=0; SCHANGES=0; CHANGES=0
 		    ARCHDEB=0; INDEPDEB=0; DEB=0; ARCHUDEB=0; INDEPUDEB=0
@@ -132,7 +134,7 @@ while [ $# -gt 0 ]; do
 	indepudeb) [ "$FILTERED" = "1" ] && INDEPUDEB=1 || INDEPUDEB=0;;
 	tar|orig) [ "$FILTERED" = "1" ] && TARBALL=1 || TARBALL=0;;
 	diff|debtar) [ "$FILTERED" = "1" ] && DIFF=1 || DIFF=0;;
-	*) echo "$PROGNAME: Unknown option '$1'" >&2; exit 1;;
+	*) error "Unknown option '$1'"; exit 1;;
     esac
     shift
 done
@@ -239,55 +241,55 @@ $THISARG\";"
 	if [ "$FAIL_MISSING" = "1" ] && [ "$FILTERED" = "1" ]; then
 	    if [ "$CHANGES" = "1" ]; then
 		if [ "$SEEN_SCHANGES" = "0" ] && [ "$SEEN_BCHANGES" = "0" ]; then
-		    MISSING=1; echo "$arg: .changes fiie not found" >&2
+		    MISSING=1; error "$arg: .changes fiie not found"
 		fi
 	    else
 		if [ "$SCHANGES" = "1" ] && [ "$SEEN_SCHANGES" = "0" ]; then
-		    MISSING=1; echo "$arg: source .changes file not found" >&2
+		    MISSING=1; error "$arg: source .changes file not found"
 		fi
 		if [ "$BCHANGES" = "1" ] && [ "$SEEN_BCHANGES" = "0" ]; then
-		    MISSING=1; echo "$arg: binary .changes file not found" >&2
+		    MISSING=1; error "$arg: binary .changes file not found"
 		fi
 	    fi
 
 	    if [ "$DEB" = "1" ]; then
 		if  [ "$SEEN_INDEPDEB" = "0" ] && [ "$SEEN_ARCHDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: binary packages not found" >&2
+		    MISSING=1; error "$arg: binary packages not found"
 		fi
 	    else
 		if [ "$INDEPDEB" = "1" ] && [ "$SEEN_INDEPDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: arch-indep packages not found" >&2
+		    MISSING=1; error "$arg: arch-indep packages not found"
 		fi
 		if [ "$ARCHDEB" = "1" ] && [ "$SEEN_ARCHDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: arch-dep packages not found" >&2
+		    MISSING=1; error "$arg: arch-dep packages not found"
 		fi
 	    fi
 
 	    if [ "$UDEB" = "1" ]; then
 		if [ "$SEEN_INDEPUDEB" = "0" ] && [ "$SEEN_ARCHUDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: udeb packages not found" >&2
+		    MISSING=1; error "$arg: udeb packages not found"
 		fi
 	    else
 		if [ "$INDEPUDEB" = "1" ] && [ "$SEEN_INDEPUDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: arch-indep udeb packages not found" >&2
+		    MISSING=1; error "$arg: arch-indep udeb packages not found"
 		fi
 		if [ "$ARCHUDEB" = "1" ] && [ "$SEEN_ARCHUDEB" = "0" ]; then
-		    MISSING=1; echo "$arg: arch-dep udeb packages not found" >&2
+		    MISSING=1; error "$arg: arch-dep udeb packages not found"
 		fi
 
 	    fi
 
 	    if [ "$BUILDINFO" = "1" ] && [ "$SEEN_BUILDINFO" = "0" ]; then
-		MISSING=1; echo "$arg: .buildinfo file not found" >&2
+		MISSING=1; error "$arg: .buildinfo file not found"
 	    fi
 	    if [ "$DSC" = "1" ] && [ "$SEEN_DSC" = "0" ]; then
-		MISSING=1; echo "$arg: .dsc file not found" >&2
+		MISSING=1; error "$arg: .dsc file not found"
 	    fi
 	    if [ "$TARBALL" = "1" ] && [ "$SEEN_TARBALL" = "0" ]; then
-		MISSING=1; echo "$arg: upstream tar not found" >&2
+		MISSING=1; error "$arg: upstream tar not found"
 	    fi
 	    if [ "$DIFF" = "1" ] && [ "$SEEN_DIFF" = "0" ]; then
-		MISSING=1; echo "$arg: Debian debian.tar/diff not found" >&2
+		MISSING=1; error "$arg: Debian debian.tar/diff not found"
 	    fi
 
 	    [ "$MISSING" = "0" ] || exit 1

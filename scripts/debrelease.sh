@@ -23,6 +23,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
@@ -71,7 +73,7 @@ GNU General Public License, version 2 or later."
 mustsetvar() {
     if [ "x$2" = x ]
     then
-	echo >&2 "$PROGNAME: unable to determine $3"
+	error "unable to determine $3"
 	exit 1
     else
 	# echo "$PROGNAME: $3 is $2"
@@ -179,7 +181,7 @@ do
 	level="$(echo \"$1\" | sed -e 's/^--check-dirname-level=//')"
         case "$level" in
 	0|1|2) CHECK_DIRNAME_LEVEL=$level ;;
-	*) echo "$PROGNAME: unrecognised --check-dirname-level value (allowed are 0,1,2)" >&2
+	*) error "unrecognised --check-dirname-level value (allowed are 0,1,2)"
 	   exit 1 ;;
         esac
 	;;
@@ -187,14 +189,14 @@ do
 	shift
         case "$1" in
 	0|1|2) CHECK_DIRNAME_LEVEL=$1 ;;
-	*) echo "$PROGNAME: unrecognised --check-dirname-level value (allowed are 0,1,2)" >&2
+	*) error "unrecognised --check-dirname-level value (allowed are 0,1,2)"
 	   exit 1 ;;
         esac
 	;;
     --check-dirname-regex=*)
 	regex="$(echo \"$1\" | sed -e 's/^--check-dirname-level=//')"
 	if [ -z "$regex" ]; then
-	    echo "$PROGNAME: missing --check-dirname-regex parameter" >&2
+	    error "missing --check-dirname-regex parameter"
 	    echo "try $PROGNAME --help for usage information" >&2
 	    exit 1
 	else
@@ -204,7 +206,7 @@ do
     --check-dirname-regex)
 	shift;
 	if [ -z "$1" ]; then
-	    echo "$PROGNAME: missing --check-dirname-regex parameter" >&2
+	    error "missing --check-dirname-regex parameter"
 	    echo "try $PROGNAME --help for usage information" >&2
 	    exit 1
 	else
@@ -212,7 +214,7 @@ do
 	fi
 	;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --dopts) shift; break ;;  # This is an option for cvs-debrelease,
                               # so we accept it here too, even though we don't
@@ -230,8 +232,8 @@ until [ -f debian/changelog ]; do
     CHDIR=yes
     cd ..
     if [ $(pwd) = "/" ]; then
-	echo "$PROGNAME: cannot find debian/changelog anywhere!" >&2
-	echo "Are you in the source code tree?" >&2
+	error "cannot find debian/changelog anywhere!
+Are you in the source code tree?"
 	exit 1
     fi
 done
@@ -250,10 +252,10 @@ fi
 # check sanity of debsdir
 if ! [ -d "$debsdir" ]; then
     if [ -n "$debsdir_warning" ]; then
-	echo "$PROGNAME: $debsdir_warning" >&2
+	error "$debsdir_warning"
 	exit 1
     else
-	echo "$PROGNAME: could not find directory $debsdir!" >&2
+	error "could not find directory '$debsdir'!"
 	exit 1
     fi
 fi
@@ -269,15 +271,13 @@ if [ $CHECK_DIRNAME_LEVEL -eq 2 -o \
 	-e 'if ($re =~ m%/%) { eval "exit (\$pwd =~ /^$re\$/ ? 0:1);"; }' \
 	-e 'else { eval "exit (basename(\$pwd) =~ /^$re\$/ ? 0:1);"; }'
     then
-	echo >&2 <<EOF
-$PROGNAME: found debian/changelog for package $PACKAGE in the directory
-  $pwd
+	error "found debian/changelog for package $PACKAGE in the directory
+  '$pwd'
 but this directory name does not match the package name according to the
 regex  $check_dirname_regex.
 
 To run $PROGNAME on this package, see the --check-dirname-level and
---check-dirname-regex options; run $PROGNAME --help for more info.
-EOF
+--check-dirname-regex options; run $PROGNAME --help for more info."
 	exit 1
     fi
 fi
@@ -303,8 +303,8 @@ mchanges=$(ls "$debsdir/${package}_${sversion}_*+*.changes" "$debsdir/${package}
 
 if [ -n "$multiarch" ]; then
     if [ -z "$mchanges" -o ! -r "$mchanges" ]; then
-	echo "$PROGNAME: could not find/read any multiarch .changes file with name" >&2
-	echo "$debsdir/${package}_${sversion}_*.changes" >&2
+	error "could not find/read any multiarch .changes file with name
+'$debsdir/${package}_${sversion}_*.changes'"
 	exit 1
     fi
     changes=$mchanges
@@ -312,23 +312,22 @@ elif [ "$arch" = source ]; then
     if [ -r "$schanges" ]; then
 	changes=$schanges
     else
-	echo "$PROGNAME: could not find/read changes file $schanges!" >&2
+	error "could not find/read changes file '$schanges'"
 	exit 1
     fi
 else
     if [ ! -r "$changes" ]; then
 	if [ -r "$mchanges" ]; then
 	    changes=$mchanges
-	    echo "$PROGNAME: could only find a multiarch changes file:" >&2
-	    echo "  $mchanges" >&2
-	    echo -n "Should I upload this file? (y/n) " >&2
-	    read ans
+	    error "could only find a multiarch changes file:
+  '$mchanges'"
+	    read -p "Should I upload this file? (y/n) " ans
 	    case ans in
-		y*) ;;
+		[Yy]) ;;
 		*) exit 1 ;;
 	    esac
 	else
-	    echo "$PROGNAME: could not read changes file $changes!" >&2
+	    error "could not read changes file '$changes'"
 	    exit 1
 	fi
     fi
@@ -336,6 +335,6 @@ fi
 
 exec $DEBRELEASE_UPLOADER "$@" "$changes"
 
-echo "$PROGNAME: failed to exec $DEBRELEASE_UPLOADER!" >&2
-echo "Aborting...." >&2
+error "failed to exec '$DEBRELEASE_UPLOADER'!
+Aborting..."
 exit 1

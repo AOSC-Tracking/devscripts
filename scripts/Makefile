@@ -73,7 +73,8 @@ ifeq ($(DEB_VENDOR),Ubuntu)
 endif
 
 %.tmp: %.sh $(VERSION_FILE)
-	sed -e "s/###VERSION###/$(VERSION)/" $<  > $@
+	sed -e "s/###VERSION###/$(VERSION)/" \
+	    -e "s,@DATA_DIR@,$(DATA_DIR)," $<  > $@
 %.tmp: %.pl $(VERSION_FILE)
 	sed -e "s/###VERSION###/$(VERSION)/" $<  > $@
 %: %.tmp

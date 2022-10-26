@@ -50,8 +50,8 @@ install: all install_scripts install_doc
 	install -d "$(DESTDIR)$(PERLMOD_DIR)" \
 	    "$(DESTDIR)$(DATA_DIR)" "$(DESTDIR)$(TEMPLATES_DIR)" \
 	    "$(DESTDIR)$(DOCDIR)"
-	for f in lib/*; do cp -a "$$f" "$(DESTDIR)$(PERLMOD_DIR)"; done
-	install -m0644 conf.default "$(DESTDIR)$(DATA_DIR)"
+	for f in lib/Devscripts; do cp -a "$$f" "$(DESTDIR)$(PERLMOD_DIR)"; done
+	install -m0644 conf.default lib/devscripts.sh "$(DESTDIR)$(DATA_DIR)"
 	install -m0644 templates/README.mk-build-deps "$(DESTDIR)$(TEMPLATES_DIR)"
 	install -m0644 README "$(DESTDIR)$(DOCDIR)"
 	ln -sf edit-patch.1 "$(DESTDIR)$(MAN1DIR)/add-patch.1"

@@ -21,6 +21,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 
 synopsis() {
@@ -102,7 +104,7 @@ fi
 # Sanity check #1: Do the requested files exist?
 for f in "$@"; do
     if ! test -r $f; then
-	echo "ERROR: Cannot read $f!" >&2
+	echo "ERROR: Cannot read '$f'" >&2
 	exit 1
     fi
 done

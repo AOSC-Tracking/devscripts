@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 # Subscribe to the PTS for a specified package for a limited length of time
 
 PROGNAME=${0##*/}
@@ -115,12 +117,12 @@ while [ "$1" ]; do
     --forever)
 	PTS_UNTIL="forever" ;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --help) usage; exit 0 ;;
     --version) version; exit 0 ;;
     --) shift; break ;;
-    *) echo "$PROGNAME: bug in option parser, sorry!" >&2 ; exit 1 ;;
+    *) error "bug in option parser, sorry!"; exit 1 ;;
     esac
     shift
 done
@@ -134,8 +136,8 @@ fi
 
 # Check for a "mail" command
 if ! command -v mail > /dev/null; then
-    echo "$PROGNAME: Could not find the \"mail\" command; you must have the" >&2
-    echo "bsd-mailx or mailutils package installed to run this script." >&2
+    error "Could not find the 'mail' command; you must have the
+bsd-mailx or mailutils package installed to run this script."
     exit 1
 fi
 
@@ -143,9 +145,9 @@ pkg=$1
 
 if [ -z "$DEBEMAIL" ]; then
     if [ -z "$EMAIL" ]; then
-	echo "$PROGNAME warning: \$DEBEMAIL is not set; attempting to $ACTION anyway" >&2
+	error "warning: \$DEBEMAIL is not set; attempting to $ACTION anyway"
     else
-	echo "$PROGNAME warning: \$DEBEMAIL is not set; using \$EMAIL instead" >&2
+	error "warning: \$DEBEMAIL is not set; using \$EMAIL instead"
 	DEBEMAIL=$EMAIL
     fi
 fi
@@ -157,13 +159,14 @@ else
     # Check for an "at" command
     if [ "$PTS_UNTIL" != forever -a "$PTS_UNTIL" != 0 ]; then
 	if ! command -v at  > /dev/null; then
-	    echo "$PROGNAME: Could not find the \"at\" command; you must have the" >&2
-	    echo "\"at\" package installed to run this script." >&2
+	    error "Could not find the 'at' command; you must have the
+'at' package installed to run this script."
 	    exit 1
 	fi
 
 	cd /
-	TEMPFILE=$(mktemp --tmpdir pts-subscribe.tmp.XXXXXXXXXX) || { echo "$PROGNAME: Couldn't create tempfile!" >&2; exit 1; }
+	TEMPFILE=$(mktemp --tmpdir pts-subscribe.tmp.XXXXXXXXXX) \
+	|| { error "Couldn't create tempfile!"; exit 1; }
 	trap 'rm -f "$TEMPFILE"' EXIT
 	echo "echo 'unsubscribe $pkg $DEBEMAIL' | mail pts@qa.debian.org" | \
 	    at $PTS_UNTIL 2>$TEMPFILE

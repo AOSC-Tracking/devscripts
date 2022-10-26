@@ -14,6 +14,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
@@ -204,7 +206,7 @@ while [ "$1" ]; do
     --sendmail)
 	shift
 	case "$1" in
-	    "") echo "$PROGNAME: SENDMAIL command cannot be empty, using default" >&2
+	    "") error "SENDMAIL command cannot be empty, using default"
 		;;
 	    *) BTS_SENDMAIL_COMMAND="$1" ;;
         esac
@@ -214,17 +216,17 @@ while [ "$1" ]; do
 	FROM="$1"
 	;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --template)
 	shift
 	case "$1" in
-	    "") echo "$PROGNAME: TEMPLATEFILE cannot be empty, using default" >&2
+	    "") error "TEMPLATEFILE cannot be empty, using default"
 	    ;;
 	    *)	if [ -f "$1" ]; then
 		    NMUDIFF_TEMPLATE="$1"
 		else
-		    echo "$PROGNAME: TEMPLATEFILE must exist, using default" >&2
+		    error "TEMPLATEFILE must exist, using default"
 		fi
 	    ;;
 	esac
@@ -232,7 +234,7 @@ while [ "$1" ]; do
     --help|-h) usage; exit 0 ;;
     --version) version; exit 0 ;;
     --)	shift; break ;;
-    *) echo "$PROGNAME: bug in option parser, sorry!" >&2 ; exit 1 ;;
+    *) error "bug in option parser, sorry!"; exit 1 ;;
     esac
     shift
 done
@@ -250,7 +252,7 @@ if [ "$NMUDIFF_MUTT" = yes ]; then
     elif command -v neomutt > /dev/null; then
         MUTT_PRG=neomutt
     else
-        echo "$PROGNAME: can't find mutt, falling back to sendmail instead" >&2
+        error "can't find mutt, falling back to sendmail instead"
         NMUDIFF_MUTT=no
     fi
 fi
@@ -263,8 +265,8 @@ if [ "$NMUDIFF_MUTT" = no ]; then
     : ${FROM:="$DEBEMAIL"}
     : ${FROM:="$EMAIL"}
     if [ -z "$FROM" ]; then
-	echo "$PROGNAME: must set email address either with DEBEMAIL environment variable" >&2
-	echo "or EMAIL environment variable or using --from command line option." >&2
+	error "must set email address either with DEBEMAIL environment variable
+or EMAIL environment variable or using --from command line option."
 	exit 1
     fi
     if [ -n "$FROMNAME" ]; then
@@ -277,19 +279,19 @@ if [ "$NMUDIFF_MUTT" = no ]; then
 fi
 
 if ! [ -f debian/changelog ]; then
-    echo "nmudiff: must be run from top of NMU build tree!" >&2
+    error "must be run from top of NMU build tree!"
     exit 1
 fi
 
 SOURCE=$(dpkg-parsechangelog -SSource)
 if [ -z "$SOURCE" ]; then
-    echo "nmudiff: could not determine source package name from changelog!" >&2
+    error "could not determine source package name from changelog!"
     exit 1
 fi
 
 VERSION=$(dpkg-parsechangelog -SVersion)
 if [ -z "$VERSION" ]; then
-    echo "nmudiff: could not determine source package version from changelog!" >&2
+    error "could not determine source package version from changelog!"
     exit 1
 fi
 
@@ -311,7 +313,7 @@ fi
 
 OLDVERSION=$(dpkg-parsechangelog -o1 -c1 -SVersion)
 if [ -z "$OLDVERSION" ]; then
-    echo "nmudiff: could not determine previous package version from changelog!" >&2
+    error "could not determine previous package version from changelog!"
     exit 1
 fi
 
@@ -319,11 +321,11 @@ VERSION_NO_EPOCH=$(echo "$VERSION" | sed "s/^[0-9]\+://")
 OLDVERSION_NO_EPOCH=$(echo "$OLDVERSION" | sed "s/^[0-9]\+://")
 
 if [ ! -r ../${SOURCE}_${OLDVERSION_NO_EPOCH}.dsc ]; then
-    echo "nmudiff: could not read ../${SOURCE}_${OLDVERSION_NO_EPOCH}.dsc" >&2
+    error "could not read '../${SOURCE}_${OLDVERSION_NO_EPOCH}.dsc'"
     exit 1
 fi
 if [ ! -r ../${SOURCE}_${VERSION_NO_EPOCH}.dsc ]; then
-    echo "nmudiff: could not read ../${SOURCE}_${VERSION_NO_EPOCH}.dsc" >&2
+    error "could not read '../${SOURCE}_${VERSION_NO_EPOCH}.dsc'"
     exit 1
 fi
 
@@ -332,7 +334,7 @@ debdiff ../${SOURCE}_${OLDVERSION_NO_EPOCH}.dsc \
   ../${SOURCE}_${VERSION_NO_EPOCH}.dsc \
   > ../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff || ret=$?
 if [ $ret -ne 0 ] && [ $ret -ne 1 ]; then
-    echo "nmudiff: debdiff failed, aborting." >&2
+    error "debdiff failed, aborting."
     rm -f ../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff
     exit 1
 fi
@@ -420,7 +422,7 @@ EOF
     cat ../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff >> "$TMPNAM"
     sensible-editor "$TMPNAM"
     if [ $? -ne 0 ]; then
-	echo "nmudiff: sensible-editor exited with error, aborting." >&2
+	error "sensible-editor exited with error, aborting."
 	rm -f ../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff "$TMPNAM"
 	exit 1
     fi
@@ -430,8 +432,8 @@ EOF
 	read response
 	case "$response" in
 	    y*) break;;
-	    n*) echo "OK, then, aborting." >&2
-		rm -f ../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff "$TMPNAM"
+	    n*) error "OK, then, aborting."
+		rm -f "../${SOURCE}-${VERSION_NO_EPOCH}-nmu.diff" "$TMPNAM"
 		exit 1
 		;;
 	esac

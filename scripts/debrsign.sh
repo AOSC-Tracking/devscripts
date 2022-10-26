@@ -32,6 +32,8 @@
 # Abort if anything goes wrong
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 
 usage() {
@@ -66,7 +68,7 @@ GNU General Public License, version 2 or later."
 mustsetvar() {
     if [ "x$2" = x ]
     then
-        echo >&2 "$PROGNAME: unable to determine $3"
+        error "unable to determine $3"
         exit 1
     else
         # echo "$PROGNAME: $3 is $2"
@@ -136,7 +138,7 @@ case $# in
                     perl -pe 's/\.changes$/.buildinfo/; s/(.*)_(.*)_(.*)\.buildinfo/\1_\2_\3.buildinfo/')
                 ;;
             *)
-                echo "$PROGNAME: Only a .changes or .dsc file is allowed as second argument!" >&2
+                error "Only a .changes or .dsc file is allowed as second argument!"
                 exit 1
                 ;;
         esac
@@ -145,13 +147,13 @@ case $# in
     1)  remotehost="$1"
         case "$1" in
             *.changes)
-                echo "$PROGNAME: You must pass the address of the signing host as as the first argument" >&2
+                error "You must pass the address of the signing host as as the first argument"
                 exit 1
                 ;;
             *)
                 # We have to parse debian/changelog to find the current version
                 if [ ! -r debian/changelog ]; then
-                    echo "$PROGNAME: Must be run from top of source dir or a .changes file given as arg" >&2
+                    error "Must be run from top of source dir or a .changes file given as arg"
                     exit 1
                 fi
                 ;;
@@ -186,16 +188,16 @@ case $# in
             changes=$(ls "../${package}_${sversion}_*+*.changes" "../${package}_${sversion}_multi.changes" 2>/dev/null | head -1)
             if [ -z "$multiarch" ]; then
                 if [ -n "$changes" ]; then
-                    echo "$PROGNAME: could not find normal .changes file but found multiarch file:" >&2
-                    echo "  $changes" >&2
-                    echo "Using this changes file instead." >&2
+                    error "could not find normal .changes file but found multiarch file:
+  '$changes'
+Using this changes file instead."
                 else
-                    echo "$PROGNAME: Can't find or can't read changes file $changes!" >&2
+                    error "Can't find or can't read changes file '$changes'!"
                     exit 1
                 fi
             elif [ -n "$multiarch" -a -z "$changes" ]; then
-                echo "$PROGNAME: could not find any multiarch .changes file with name" >&2
-                echo "../${package}_${sversion}_*.changes" >&2
+                error "could not find any multiarch .changes file with name
+'../${package}_${sversion}_*.changes'"
                 exit 1
             fi
         fi
@@ -207,7 +209,7 @@ esac
 
 if [ "x$remotehost" == "x" ]
 then
-        echo "No [user@]remotehost specified!" >&2
+        error "No [user@]remotehost specified!"
         exit 1
 fi
 
@@ -220,7 +222,7 @@ if [ -n "$changes" ]
 then
     if [ ! -f "$changes" -o ! -r "$changes" ]
     then
-        echo "Can't find or can't read changes file $changes!" >&2
+        error "Can't find or can't read changes file '$changes'!"
         exit 1
     fi
 
@@ -229,7 +231,7 @@ then
     then
         if [ ! -f "$dsc" -o ! -r "$dsc" ]
         then
-            echo "Can't find or can't read dsc file $dsc!" >&2
+            error "Can't find or can't read dsc file '$dsc'!"
             exit 1
         fi
     else
@@ -240,7 +242,7 @@ then
     then
         if [ ! -f "$buildinfo" -o ! -r "$buildinfo" ]
         then
-            echo "Can't find or can't read buildinfo file $buildinfo!" >&2
+            error "Can't find or can't read buildinfo file '$buildinfo'!"
             exit 1
         fi
     else
@@ -259,7 +261,7 @@ then
 else
     if [ ! -f "$dsc" -o ! -r "$dsc" ]
     then
-        echo "Can't find or can't read dsc file $dsc!" >&2
+        error "Can't find or can't read dsc file '$dsc'!"
         exit 1
     fi
 

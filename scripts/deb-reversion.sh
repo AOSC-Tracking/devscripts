@@ -12,6 +12,8 @@
 #
 set -eu
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 PROGVERSION=0.9.1
 VERSTR='LOCAL.'
@@ -117,7 +119,7 @@ if [ $CALCULATE -eq 0 ] || [ -z "${OLD_VERSION:-}" ]; then
 fi
 
 if [ -n "${NEW_VERSION:-}" ] && [ $CALCULATE -eq 1 ]; then
-  echo "$PROGNAME error: the options -v and -c cannot be used together" >&2
+  error "the options -v and -c cannot be used together"
   usage
   exit 4
 fi

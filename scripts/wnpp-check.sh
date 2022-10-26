@@ -10,6 +10,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 CURLORWGET=""
 GETCOMMAND=""
 EXACT=0
@@ -67,7 +69,7 @@ elif command -v curl >/dev/null; then
     CURLORWGET="curl"
     GETCOMMAND="curl -qfsL -o"
 else
-    echo "$PROGNAME: need either the wget or curl package installed to run this" >&2
+    error "need either the wget or curl package installed to run this"
     exit 1
 fi
 
@@ -82,11 +84,11 @@ trap 'rm -f "$WNPP" "$WNPPTMP" "$WNPP_PACKAGES"' EXIT
 # which don't skip over it to the label 'd'
 
 $GETCOMMAND $WNPPTMP https://www.debian.org/devel/wnpp/being_packaged || \
-    { echo "$PROGNAME: $CURLORWGET https://www.debian.org/devel/wnpp/being_packaged failed." >&2; exit 1; }
+    { error "$CURLORWGET https://www.debian.org/devel/wnpp/being_packaged failed."; exit 1; }
 sed -ne 's/.*<li><a href="https\?:\/\/bugs.debian.org\/\([0-9]*\)">\([^:<]*\)[: ]*\([^<]*\)<\/a>.*/ITP \1 \2 -- \3/; T d; p; : d' $WNPPTMP > $WNPP
 
 $GETCOMMAND $WNPPTMP https://www.debian.org/devel/wnpp/requested || \
-    { echo "$PROGNAME: $CURLORWGET https://www.debian.org/devel/wnpp/requested failed." >&2; exit 1; }
+    { error "$CURLORWGET https://www.debian.org/devel/wnpp/requested failed."; exit 1; }
 sed -ne 's/.*<li><a href="https\?:\/\/bugs.debian.org\/\([0-9]*\)">\([^:<]*\)[: ]*\([^<]*\)<\/a>.*/RFP \1 \2 -- \3/; T d; p; : d' $WNPPTMP >> $WNPP
 
 awk -F' ' '{print "("$1" - #"$2") https://bugs.debian.org/"$2" "$3}' $WNPP | sort -k 5 > $WNPP_PACKAGES
