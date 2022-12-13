@@ -91,6 +91,7 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
       Changes for native version 5 files:
       - Rename some watchsource options (list in debian-watch(5))
       - Change some default values (list in debian-watch(5))
+    * Add --download-compat-version option
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 

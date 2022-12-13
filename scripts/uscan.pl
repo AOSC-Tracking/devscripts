@@ -754,6 +754,23 @@ release version.  The B<Dversion-Mangle> and B<Uversion-Mangle> rules are consid
 Download the currently packaged version.
 (a best effort feature)
 
+=item B<--download-compat-version>
+
+Download the newest upstream compatible with current version. This option
+permits one to check for a new version without major breaking change
+I<< (based on B<Semantic Version>) >>. It means that new version must have the
+same major version than current version. Examples:
+
+=over
+
+=item * if current version is 7.1.0, every version starting with 7 and newer
+than 7.1.0 will be considered
+
+=item * if current version is 0.2.4, every version starting with 0.2 and newer
+than 0.2.4 will be considered
+
+=back
+
 =item B<--check-dirname-level> I<N>
 
 See the below section L<Directory name checking> for an explanation of this option.

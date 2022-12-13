@@ -43,6 +43,7 @@ has compression              => (is => 'rw');
 has copyright_file           => (is => 'rw');
 has destdir                  => (is => 'rw');
 has download                 => (is => 'rw');
+has download_compat_version  => (is => 'rw');
 has download_current_version => (is => 'rw');
 has download_debversion      => (is => 'rw');
 has download_version         => (is => 'rw');
@@ -104,6 +105,7 @@ use constant keys => [
     ['bare', undef, 'bool', 0],
     ['compression=s'],
     ['copyright-file=s'],
+    ['download-compat-version',  undef, 'bool'],
     ['download-current-version', undef, 'bool'],
     ['download-version=s'],
     ['download-debversion|dversion=s'],

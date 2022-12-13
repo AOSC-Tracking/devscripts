@@ -106,6 +106,9 @@ sub ftp_search {
         uscan_verbose $msg;
     }
     my ($newversion, $newfile);
+    @files
+      = $self->compatFilter($self->parse_result->{mangled_lastversion}, @files)
+      if $self->config->{download_compat_version};
     if (defined $self->shared->{download_version}) {
 
         # extract ones which has $match in the above loop defined

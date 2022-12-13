@@ -115,6 +115,9 @@ sub http_search {
         uscan_verbose $msg;
     }
     my ($newversion, $newfile);
+    @hrefs
+      = $self->compatFilter($self->parse_result->{mangled_lastversion}, @hrefs)
+      if $self->config->{download_compat_version};
     if (defined $self->shared->{download_version}
         and not $self->versionmode eq 'ignore') {
 

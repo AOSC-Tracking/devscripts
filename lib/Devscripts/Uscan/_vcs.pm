@@ -54,6 +54,10 @@ sub get_refs {
     }
     if (@refs) {
         @refs = Devscripts::Versort::upstream_versort(@refs);
+        @refs
+          = $self->compatFilter($self->parse_result->{mangled_lastversion},
+            @refs)
+          if $self->config->{download_compat_version};
         my $msg = "Found the following matching refs:\n";
         foreach my $ref (@refs) {
             $msg .= "     $$ref[1] ($$ref[0])\n";
