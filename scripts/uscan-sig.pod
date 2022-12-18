@@ -1,0 +1,199 @@
+=pod
+
+=head1 NAME
+
+uscan-sig - 
+
+=head1 DESCRIPTION
+
+This document describe how to configure F<debian/watch> to verify upstream GPG
+signatures.
+
+=head1 WATCHFILE OPTIONS
+
+=over
+
+=item * B<PGP-Mode>
+
+Set the PGP/GPG signature verification mode. Available values:
+
+=over
+
+=item * B<auto>
+
+B<uscan> checks possible URLs for the signature file and autogenerates a
+B<PgpsigURL-Mangle> rule to use it.
+
+=item * B<default>
+
+Use "B<PgpsigURL-Mangle:>I< rules>" to generate the candidate upstream signature
+file URL string from the upstream tarball URL. (default)
+
+If the specified B<PgpsigURL-Mangle> is missing, B<uscan> checks possible URLs
+for the signature file and suggests adding a B<PgpsigURL-Mangle> rule.
+
+=item * B<mangle>
+
+Use "B<PgpsigURL-Mangle:>I< rules>" to generate the candidate upstream signature
+file URL string from the upstream tarball URL.
+
+=item * B<next>
+
+Verify this downloaded tarball file with the signature file specified in the
+next watch line.  The next watch line must be "B<Pgp-Mode: previous>".  Otherwise,
+no verification occurs.
+
+=item * B<previous>
+
+Verify the downloaded tarball file specified in the previous watch line with
+this signature file.  The previous watch line must be "B<PGP-Mode: next>".
+
+=item * B<self>
+
+Verify the downloaded file I<foo.ext> with its self signature and extract its
+content tarball file as I<foo>.
+
+=item * B<gittag>
+
+Verify tag signature if B<mode=git>.
+
+=item * B<none>
+
+No signature available. (No warning.)
+
+=back
+
+=item * B<PgpsigURL-Mangle>
+
+Generate the candidate upstream signature file URL string from the upstream
+tarball URL.
+
+=item * B<Decompress>
+
+When set to "yes", decompress compressed archive before the pgp/gpg signature
+verification.
+
+=back
+
+=head1 WATCH FILE EXAMPLES
+
+=head2 HTTP site (pgpsigurlmangle)
+
+Here is an example for the basic single upstream tarball with the matching
+signature file in the same file path.
+
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%$%.asc%
+
+For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
+file B<foo-2.0.tar.gz.asc>, this watch file downloads these files, verifies the
+authenticity using the keyring F<debian/upstream/signing-key.asc> and creates the
+Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
+
+Here is another example for the basic single upstream tarball with the matching
+signature file on decompressed tarball in the same file path.
+
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgpsigurl-Mangle: s%@ARCHIVE_EXT@$%.asc%
+  Decompress: yes
+
+For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
+file B<foo-2.0.tar.asc>, this watch file downloads these files, verifies the
+authenticity using the keyring F<debian/upstream/signing-key.asc> and creates the
+Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
+
+=head2 HTTP site (pgpmode=next/previous)
+
+Here is an example for the basic single upstream tarball with the matching
+signature file in the unrelated file path.
+
+  Version: 5
+  
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Pgp-Mode: next
+
+  Source: http://example.com/release/@PACKAGE@.html
+  Version-Regex: .*?files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@
+  Pgp-Mode: previous
+  Version-Schema: previous
+
+B<(?:\d+)> part can be any random value.  The tarball file can have B<53>,
+while the signature file can have B<33>.
+
+B<([\d\.]+)> part for the signature file has a strict requirement to match that
+for the upstream tarball specified in the previous line by having B<previous>
+as I<version> in the watch line.
+
+=head1 KEYRING FILE EXAMPLES
+
+Let's assume that the upstream "B<< uscan test key (no secret)
+<none@debian.org> >>" signs its package with a secret OpenPGP key and publishes
+the corresponding public OpenPGP key.  This public OpenPGP key can be
+identified in 3 ways using the hexadecimal form.
+
+=over
+
+=item * The fingerprint as the 20 byte data calculated from the public OpenPGP
+key. E.  g., 'B<CF21 8F0E 7EAB F584 B7E2 0402 C77E 2D68 7254 3FAF>'
+
+=item * The long keyid as the last 8 byte data of the fingerprint. E. g.,
+'B<C77E2D6872543FAF>'
+
+=item * The short keyid is the last 4 byte data of the fingerprint. E. g.,
+'B<72543FAF>'
+
+=back
+
+Considering the existence of the collision attack on the short keyid, the use
+of the long keyid is recommended for receiving keys from the public key
+servers.  You must verify the downloaded OpenPGP key using its full fingerprint
+value which you know is the trusted one.
+
+The armored keyring file F<debian/upstream/signing-key.asc> can be created by
+using the B<gpg> (or B<gpg2>) command as follows.
+
+  $ gpg --recv-keys "C77E2D6872543FAF"
+  ...
+  $ gpg --finger "C77E2D6872543FAF"
+  pub   4096R/72543FAF 2015-09-02
+        Key fingerprint = CF21 8F0E 7EAB F584 B7E2  0402 C77E 2D68 7254 3FAF
+  uid                  uscan test key (no secret) <none@debian.org>
+  sub   4096R/52C6ED39 2015-09-02
+  $ cd path/to/<upkg>-<uversion>
+  $ mkdir -p debian/upstream
+  $ gpg --export --export-options export-minimal --armor \
+        'CF21 8F0E 7EAB F584 B7E2  0402 C77E 2D68 7254 3FAF' \
+        >debian/upstream/signing-key.asc
+
+The binary keyring files, F<debian/upstream/signing-key.pgp> and
+F<debian/upstream-signing-key.pgp>, are still supported but deprecated.
+
+If a group of developers sign the package, you need to list fingerprints of all
+of them in the argument for B<gpg --export ...> to make the keyring to contain
+all OpenPGP keys of them.
+
+Sometimes you may wonder who made a signature file.  You can get the public
+keyid used to create the detached signature file F<foo-2.0.tar.gz.asc> by
+running B<gpg> as:
+
+  $ gpg -vv foo-2.0.tar.gz.asc
+  gpg: armor: BEGIN PGP SIGNATURE
+  gpg: armor header: Version: GnuPG v1
+  :signature packet: algo 1, keyid C77E2D6872543FAF
+  	version 4, created 1445177469, md5len 0, sigclass 0x00
+  	digest algo 2, begin of digest 7a c7
+  	hashed subpkt 2 len 4 (sig created 2015-10-18)
+  	subpkt 16 len 8 (issuer key ID C77E2D6872543FAF)
+  	data: [4091 bits]
+  gpg: assuming signed data in `foo-2.0.tar.gz'
+  gpg: Signature made Sun 18 Oct 2015 11:11:09 PM JST using RSA key ID 72543FAF
+  ...
+
+=cut

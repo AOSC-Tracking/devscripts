@@ -74,6 +74,8 @@ scripts/devscripts.uupdate
 scripts/devscripts/__init__.py
 scripts/dget
 scripts/dget.1
+scripts/debian-watch-4.5
+scripts/debian-watch.5
 scripts/diff2patches
 scripts/dpkg-depcheck
 scripts/dpkg-genbuilddeps
@@ -122,7 +124,8 @@ scripts/tagpending.1
 scripts/transition-check
 scripts/transition-check.1
 scripts/uscan
-scripts/uscan.1
+scripts/uscan*.1
+scripts/uscan*.5
 scripts/uupdate
 scripts/what-patch
 scripts/who-permits-upload

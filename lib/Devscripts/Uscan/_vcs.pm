@@ -42,9 +42,8 @@ sub get_refs {
                     map { $_ if defined($_) } $ref =~ m&^$_pattern$&);
                 if (
                     mangle(
-                        $self->watchfile,  \$self->line,
-                        'uversionmangle:', \@{ $self->uversionmangle },
-                        \$version
+                        $self->watchfile,            'uversionmangle:',
+                        \@{ $self->uversionmangle }, \$version
                     )
                 ) {
                     return undef;
@@ -55,6 +54,10 @@ sub get_refs {
     }
     if (@refs) {
         @refs = Devscripts::Versort::upstream_versort(@refs);
+        @refs
+          = $self->compatFilter($self->parse_result->{mangled_lastversion},
+            @refs)
+          if $self->config->{download_compat_version};
         my $msg = "Found the following matching refs:\n";
         foreach my $ref (@refs) {
             $msg .= "     $$ref[1] ($$ref[0])\n";

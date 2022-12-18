@@ -100,7 +100,7 @@ Please note the following.
 B<.gz> suffix.  Other methods such as B<xz>, B<bzip2>, and B<lzma> with
 corresponding B<xz>, B<bz2> and B<lzma> suffixes may also be used.
 
-=item * The new B<version=4> enables handling of multiple upstream tarball
+=item * Since B<version=4> enables handling of multiple upstream tarball
 (MUT) packages but this is a rare case for Debian packaging.  For a single
 upstream tarball package, there is only one watch line and no I<<
 ../<spkg>_<oversion>.orig-<component>.tar.gz >> .
@@ -132,578 +132,8 @@ This also changes the default to B<--no-download> and B<--skip-signature>.
 
 =head1 FORMAT OF THE WATCH FILE
 
-The current version 4 format of F<debian/watch> can be summarized as follows:
-
-=over
-
-=item * Leading spaces and tabs are dropped.
-
-=item * Empty lines are dropped.
-
-=item * A line started by B<#> (hash) is a comment line and dropped.
-
-=item * A single B<\> (back slash) at the end of a line is dropped and the
-next line is concatenated after removing leading spaces and tabs. The
-concatenated line is parsed as a single line. (The existence or non-existence
-of the space before the tailing single B<\> is significant.)
-
-=item * The first non-comment line is:
-
-=over
-
-=item B<version=4>
-
-=back
-
-This is a required line and the recommended version number.
-
-If you use "B<version=3>" instead here, some features may not work as
-documented here.  See L<HISTORY AND UPGRADING>.
-
-=item * The following non-comment lines (watch lines) specify the rules for the
-selection of the candidate upstream tarball URLs and are in one of the
-following three formats:
-
-=over
-
-=item * B<opts="> I<...> B<"> B<http://>I<URL> I<matching-pattern> [I<version> [I<script>]]
-
-=item * B<http://>I<URL> I<matching-pattern> [I<version> [I<script>]]
-
-=item * B<opts="> I<...> B<">
-
-=back
-
-Here,
-
-=over
-
-=item * B<opts="> I<...> B<"> specifies the behavior of B<uscan>.  See L<WATCH
-FILE OPTIONS>.
-
-=item * B<http://>I<URL> specifies the web page where upstream publishes
-the link to the latest source archive.
-
-=over
-
-=item * B<https://>I<URL> may also be used, as may
-
-=item * B<ftp://>I<URL>
-
-=item * Some parts of I<URL> may be in the regex match pattern surrounded
-between B<(> and B<)> such as B</foo/bar-([\.\d]+)/>.  (If multiple
-directories match, the highest version is picked.) Otherwise, the I<URL>
-is taken as verbatim.
-
-=back
-
-=item * I<matching-pattern> specifies the full string matching pattern for
-hrefs in the web page.  See L<WATCH FILE EXAMPLES>.
-
-=over
-
-=item * All matching parts in B<(> and B<)> are concatenated with B<.> (period)
-to form the upstream version.
-
-=item * If the hrefs do not contain directories, you can combine this with the
-previous entry. I.e., B<http://>I<URL>B</>I<matching-pattern> .
-
-=back
-
-=item * I<version> restricts the upstream tarball which may be downloaded.
-The newest available version is chosen in each case.
-
-=over
-
-=item * B<debian> I<(default)> requires the downloading upstream tarball to be
-newer than the version obtained from F<debian/changelog>.
-
-=item * I<version-number> such as B<12.5> requires the upstream
-tarball to be newer than the I<version-number>.
-
-=item * B<same> requires the downloaded version of the secondary tarballs to be
-exactly the same as the one for the first upstream tarball downloaded. (Useful
-only for MUT)
-
-=item * B<previous> restricts the version of the signature
-file. (Used with pgpmode=previous)
-
-=item * B<ignore> does not restrict the version of the secondary
-tarballs. (Maybe useful for MUT)
-
-=item * B<group> requires the downloading upstream tarball to be newer than
-the version obtained from F<debian/changelog>. Package version is the
-concatenation of all "group" upstream version.
-
-=item * B<checksum> requires the downloading upstream tarball to be newer than
-the version obtained from F<debian/changelog>. Package version is the
-concatenation of the version of the main tarball, followed by a checksum of all
-the tarballs using the "checksum" version system.
-At least the main upstream source has to be declared as "group".
-
-=back
-
-=item * I<script> is executed at the end of B<uscan> execution with appropriate
-arguments provided by B<uscan> I<(default: no action)>.
-
-=over
-
-=item * The typical Debian package is a non-native package made from one
-upstream tarball.  Only a single line of the watch line in one of the first two
-formats is usually used with its I<version> set to B<debian> and I<script>
-set to B<uupdate>.
-
-=item * A native package should not specify I<script>.
-
-=item * A multiple upstream tarball (MUT) package should specify B<uupdate>
-as I<script> in the last watch line and should skip specifying I<script> in the
-rest of the watch lines.
-
-=back
-
-=item * The last format of the watch line is useful to set the persistent
-parameters: B<user-agent>, B<compression>.  If this format is used, this must
-be followed by the I<URL> defining watch line(s).
-
-=item * [ and ] in the above format are there to mark the optional parts and
-should not be typed.
-
-=back
-
-=back
-
-There are a few special strings which are substituted by B<uscan> to make it easy
-to write the watch file.
-
-=over
-
-=item B<@PACKAGE@>
-
-This is substituted with the source package name found in the first line of the
-F<debian/changelog> file.
-
-=item B<@ANY_VERSION@>
-
-This is substituted by the legal upstream version regex (capturing).
-
-  [-_]?v?(\d[\-+\.:\~\da-zA-Z]*)
-
-=item B<@ARCHIVE_EXT@>
-
-This is substituted by the typical archive file extension regex (non-capturing).
-
-  (?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))
-
-=item B<@SIGNATURE_EXT@>
-
-This is substituted by the typical signature file extension regex (non-capturing).
-
-  (?i)(?:\.(?:tar\.xz|tar\.bz2|tar\.gz|tar\.zstd?|zip|tgz|tbz|txz))'(?:\.(?:asc|pgp|gpg|sig|sign))'
-
-=item B<@DEB_EXT@>
-
-This is substituted by the typical Debian extension regexp (capturing).
-
-  [\+~](debian|dfsg|ds|deb)(\.)?(\d+)?$
-
-=back
-
-Some file extensions are not included in the above intentionally to avoid false
-positives.  You can still set such file extension patterns manually.
-
-=head1 WATCH FILE OPTIONS
-
-B<uscan> reads the watch options specified in B<opts="> I<...> B<"> to
-customize its behavior. Multiple options I<option1>, I<option2>, I<option3>,
-... can be set as B<opts=">I<option1>B<,> I<option2>B<,> I<option3>B<,> I< ...
->B<"> .  The double quotes are necessary if options contain any spaces.
-
-Unless otherwise noted as persistent, most options are valid only within their
-containing watch line.
-
-The available watch options are:
-
-=over
-
-=item B<component=>I<component>
-
-Set the name of the secondary source tarball as I<<
-<spkg>_<oversion>.orig-<component>.tar.gz >> for a MUT package.
-
-=item B<ctype=>I<component-type>
-
-Set the type of component I<(only "nodejs" and "perl" are available for now)>.
-This will help uscan to find current version if component version is ignored.
-
-When using B<ctype=nodejs>, uscan tries to find a version in C<package.json>,
-when using B<ctype=perl>, uscan tries to find a version in C<META.json>.
-If a version is found, it is used as current version for this component,
-regardless version found in Debian version string. This permits a better
-change detection when using I<ignore> or I<checksum> as Debian version.
-
-=item B<compression=>I<method>
-
-Set the compression I<method> when the tarball is repacked (persistent).
-
-Available I<method> values are what mk-origtargz supports, so B<xz>, B<gzip>
-(alias B<gz>), B<bzip2> (alias B<bz2>), B<lzma>, B<default>. The default method
-is currently B<xz>.
-When uscan is launched in a debian source repository which format is "1.0" or
-undefined, the method switches to B<gzip>.
-
-Please note the repacking of the upstream tarballs by B<mk-origtargz> happens
-only if one of the following conditions is satisfied:
-
-=over
-
-=item * B<USCAN_REPACK> is set in the devscript configuration.  See L<DEVSCRIPT
-CONFIGURATION VARIABLES>.
-
-=item * B<--repack> is set on the commandline.  See <COMMANDLINE OPTIONS>.
-
-=item * B<repack> is set in the watch line as B<opts="repack,>I<...>B<">.
-
-=item * The upstream archive is of B<zip> type including B<jar>, B<xpi>, ...
-
-=item * The upstream archive is of B<zstd> (Zstandard) type.
-
-=item * B<Files-Excluded> or B<Files-Excluded->I<component> stanzas are set in
-F<debian/copyright> to make B<mk-origtargz> invoked from B<uscan> remove
-files from the upstream tarball and repack it.  See L<COPYRIGHT FILE
-EXAMPLES> and mk-origtargz(1).
-
-=back
-
-=item B<repack>
-
-Force repacking of the upstream tarball using the compression I<method>.
-
-=item B<repacksuffix=>I<suffix>
-
-Add I<suffix> to the Debian package upstream version only when the
-source tarball is repackaged.  This rule should be used only for a single
-upstream tarball package.
-
-=item B<mode=>I<mode>
-
-Set the archive download I<mode>.
-
-=over
-
-=item B<LWP>
-
-This mode is the default one which downloads the specified tarball from the
-archive URL on the web.  Automatically internal B<mode> value is updated to
-either B<http> or B<ftp> by URL.
-
-=item B<git>
-
-This mode accesses the upstream git archive directly with the B<git> command
-and packs the source tree with the specified tag via I<matching-pattern> into
-I<spkg-version>B<.tar.xz>.
-
-If the upstream publishes the released tarball via its web interface, please
-use it instead of using this mode. This mode is the last resort method.
-
-For git mode, I<matching-pattern> specifies the full string matching pattern for
-tags instead of hrefs. If I<matching-pattern> is set to
-B<refs/tags/>I<tag-matching-pattern>, B<uscan> downloads source from the
-B<refs/tags/>I<matched-tag> of the git repository.  The upstream version is
-extracted from concatenating the matched parts in B<(> ... B<)> with B<.> .  See
-L<WATCH FILE EXAMPLES>.
-
-If I<matching-pattern> is set to B<HEAD>, B<uscan> downloads source from the
-B<HEAD> of the git repository and the pertinent I<version> is automatically
-generated with the date and hash of the B<HEAD> of the git repository.
-
-If I<matching-pattern> is set to B<refs/heads/>I<branch>, B<uscan> downloads source
-from the named I<branch> of the git repository.
-
-The local repository is temporarily created as a bare git repository directory
-under the destination directory where the downloaded archive is generated.  This
-is normally erased after the B<uscan> execution.  This local repository is kept
-if B<--debug> option is used.
-
-If the current directory is a git repository and the searched repository is
-listed among the registered "remotes", then uscan will use it instead of cloning
-separately.  The only local change is that uscan will run a "fetch" command to
-refresh the repository.
-
-=item B<svn>
-
-This mode accesses the upstream Subversion archive directly with the B<svn>
-command and packs the source tree.
-
-For svn mode, I<matching-pattern> specifies the full string matching pattern for
-directories under Subversion repository directory, specified via URL.  The
-upstream version is extracted from concatenating the matched parts in B<(> ...
-B<)> with B<.> .
-
-If I<matching-pattern> is set to B<HEAD>, B<uscan> downloads the latest source
-tree of the URL.  The upstream version is then constructed by appending the last
-revision of the URL to B<0.0~svn>.
-
-As commit signing is not possible with Subversion, the default B<pgpmode> is set
-to B<none> when B<mode=svn>. Settings of B<pgpmode> other than B<default> and
-B<none> are reported as errors.
-
-=back
-
-=item B<pretty=>I<rule>
-
-Set the upstream version string to an arbitrary format as an optional B<opts>
-argument when the I<matching-pattern> is B<HEAD> or B<heads/>I<branch> for
-B<git> mode.  For the exact syntax, see the B<git-log> manpage under B<tformat>.
-The default is B<pretty=0.0~git%cd.%h>.  No B<uversionmangle> rules is
-applicable for this case.
-
-When B<pretty=describe> is used, the upstream version string is the output of
-the "B<git describe --tags | sed s/-/./g>" command instead. For example, if the
-commit is the B<5>-th after the last tag B<v2.17.12> and its short hash is
-B<ged992511>, then the string is B<v2.17.12.5.ged992511> .  For this case, it is
-good idea to add B<uversionmangle=s/^/0.0~/> or B<uversionmangle=s/^v//> to make
-the upstream version string compatible with Debian.  B<uversionmangle=s/^v//>
-may work as well.  Please note that in order for B<pretty=describe> to function
-well, upstream need to avoid tagging with random alphabetic tags.
-
-The B<pretty=describe> forces to set B<gitmode=full> to make a full local clone
-of the repository automatically.
-
-=item B<date=>I<rule>
-
-Set the date string used by the B<pretty> option to an arbitrary format as an
-optional B<opts> argument when the I<matching-pattern> is B<HEAD> or
-B<heads/>I<branch> for B<git> mode.  For the exact syntax, see the
-B<strftime> manpage.  The default is B<date=%Y%m%d>.
-
-=item B<gitexport=>I<mode>
-
-Set the git archive export operation I<mode>. The default is
-B<gitexport=default>.  Set this to B<gitexport=all> to include all files in the
-.orig.tar archive, ignoring any I<export-ignore> git attributes defined by the
-upstream.
-
-This option is valid only in git mode.
-
-=item B<gitmode=>I<mode>
-
-Set the git clone operation I<mode>. The default is B<gitmode=shallow>.  For
-some dumb git server, you may need to manually set B<gitmode=full> to force full
-clone operation.
-
-If the current directory is a git repository and the searched repository is
-listed among the registered "remotes", then uscan will use it instead of cloning
-separately.
-
-=item B<pgpmode=>I<mode>
-
-Set the PGP/GPG signature verification I<mode>.
-
-=over
-
-=item B<auto>
-
-B<uscan> checks possible URLs for the signature file and autogenerates a
-B<pgpsigurlmangle> rule to use it.
-
-=item B<default>
-
-Use B<pgpsigurlmangle=>I<rules> to generate the candidate upstream signature
-file URL string from the upstream tarball URL. (default)
-
-If the specified B<pgpsigurlmangle> is missing, B<uscan> checks possible URLs
-for the signature file and suggests adding a B<pgpsigurlmangle> rule.
-
-=item B<mangle>
-
-Use B<pgpsigurlmangle=>I<rules> to generate the candidate upstream signature
-file URL string from the upstream tarball URL.
-
-=item B<next>
-
-Verify this downloaded tarball file with the signature file specified in the
-next watch line.  The next watch line must be B<pgpmode=previous>.  Otherwise,
-no verification occurs.
-
-=item B<previous>
-
-Verify the downloaded tarball file specified in the previous watch line with
-this signature file.  The previous watch line must be B<pgpmode=next>.
-
-=item B<self>
-
-Verify the downloaded file I<foo.ext> with its self signature and extract its
-content tarball file as I<foo>.
-
-=item B<gittag>
-
-Verify tag signature if B<mode=git>.
-
-=item B<none>
-
-No signature available. (No warning.)
-
-=back
-
-=item B<searchmode=>I<mode>
-
-Set the parsing search mode.
-
-=over
-
-=item B<html> I<(default)>: search pattern in "href" parameter of E<lt>aE<gt>
-HTML tags
-
-=item B<plain>: search pattern in the full page
-
-This is useful if page content is not HTML but JSON. Example with
-npmjs.com:
-
-  version=4
-  opts="searchmode=plain" \
-   https://registry.npmjs.org/aes-js \
-   https://registry.npmjs.org/aes-js/-/aes-js-(\d[\d\.]*)@ARCHIVE_EXT@
-
-=back
-
-=item B<decompress>
-
-Decompress compressed archive before the pgp/gpg signature verification.
-
-=item B<bare>
-
-Disable all site specific special case code such as URL redirector uses and
-page content alterations. (persistent)
-
-=item B<user-agent=>I<user-agent-string>
-
-Set the user-agent string used to contact the HTTP(S) server as
-I<user-agent-string>. (persistent)
-
-B<user-agent> option should be specified by itself in the watch line without
-I<URL>, to allow using semicolons and commas in it.
-
-=item B<pasv>, B<passive>
-
-Use PASV mode for the FTP connection.
-
-If PASV mode is required due to the client side network environment, set
-B<uscan> to use PASV mode via L<COMMANDLINE OPTIONS> or L<DEVSCRIPT
-CONFIGURATION VARIABLES> instead.
-
-=item B<active>, B<nopasv>
-
-Don't use PASV mode for the FTP connection.
-
-=item B<unzipopt=>I<options>
-
-Add the extra options to use with the B<unzip> command, such as B<-a>, B<-aa>,
-and B<-b>, when executed by B<mk-origtargz>.
-
-=item B<dversionmangle=>I<rules>
-
-Normalize the last upstream version string found in F<debian/changelog> to
-compare it to the available upstream tarball version.  Removal of the Debian
-specific suffix such as B<s/@DEB_EXT@//> is usually done here.
-
-You can also use B<dversionmangle=auto>, this is exactly the same than
-B<dversionmangle=s/@DEB_EXT@//>
-
-=item B<dirversionmangle=>I<rules>
-
-Normalize the directory path string matching the regex in a set of parentheses
-of B<http://>I<URL> as the sortable version index string.  This is used as the
-directory path sorting index only.
-
-Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
-
-=item B<pagemangle=>I<rules>
-
-Normalize the downloaded web page string.  (Don't use this unless this is
-absolutely needed.  Generally, B<g> flag is required for these I<rules>.)
-
-This is handy if you wish to access Amazon AWS or Subversion repositories in
-which <a href="..."> is not used.
-
-=item B<uversionmangle=>I<rules>
-
-Normalize the candidate upstream version strings extracted from hrefs in the
-source of the web page.  This is used as the version sorting index when
-selecting the latest upstream version.
-
-Substitution such as B<s/PRE/~pre/; s/RC/~rc/> may help.
-
-=item B<versionmangle=>I<rules>
-
-Syntactic shorthand for B<uversionmangle=>I<rules>B<, dversionmangle=>I<rules>
-
-=item B<hrefdecode=percent-encoding>
-
-Convert the selected upstream tarball href string from the percent-encoded
-hexadecimal string to the decoded normal URL string for obfuscated web sites.
-Only B<percent-encoding> is available and it is decoded with
-B<s/%([A-Fa-f\d]{2})/chr hex $1/eg>.
-
-=item B<downloadurlmangle=>I<rules>
-
-Convert the selected upstream tarball href string into the accessible URL for
-obfuscated web sites.  This is run after B<hrefdecode>.
-
-=item B<filenamemangle=>I<rules>
-
-Generate the upstream tarball filename from the selected href string if
-I<matching-pattern> can extract the latest upstream version I<< <uversion> >>
-from the selected href string.  Otherwise, generate the upstream tarball
-filename from its full URL string and set the missing I<< <uversion> >> from
-the generated upstream tarball filename.
-
-Without this option, the default upstream tarball filename is generated by
-taking the last component of the URL and removing everything after any '?' or
-'#'.
-
-=item B<pgpsigurlmangle=>I<rules>
-
-Generate the candidate upstream signature file URL string from the upstream
-tarball URL.
-
-=item B<oversionmangle=>I<rules>
-
-Generate the version string I<< <oversion> >> of the source tarball I<<
-<spkg>_<oversion>.orig.tar.gz >> from I<< <uversion> >>.  This should be used
-to add a suffix such as B<+dfsg1> to a MUT package.
-
-=back
-
-Here, the mangling rules apply the I<rules> to the pertinent string.  Multiple
-rules can be specified in a mangling rule string by making a concatenated
-string of each mangling I<rule> separated by B<;> (semicolon).
-
-Each mangling I<rule> cannot contain B<;> (semicolon), B<,> (comma), or B<">
-(double quote).
-
-Each mangling I<rule> behaves as if a Perl command "I<$string> B<=~> I<rule>"
-is executed.  There are some notable details.
-
-=over
-
-=item * I<rule> may only use the B<s>, B<tr>, and B<y> operations.
-
-=over
-
-=item B<s/>I<regex>B</>I<replacement>B</>I<options>
-
-Regex pattern match and replace the target string.  Only the B<g>, B<i> and
-B<x> flags are available.  Use the B<$1> syntax for back references (No
-B<\1> syntax).  Code execution is not allowed (i.e. no B<(?{})> or B<(??{})>
-constructs).
-
-=item B<y/>I<source>B</>I<dest>B</> or B<tr/>I<source>B</>I<dest>B</>
-
-Transliterate the characters in the target string.
-
-=back
-
-=back
+The current debian/watch format is describe in L<debian-watch(5)> manpage. Old
+formats I<(version 1 to 4)> are described in L<debian-watch-4(5)> manpage.
 
 =head1 EXAMPLE OF EXECUTION
 
@@ -724,7 +154,7 @@ is B<3:2.03+dfsg1-4>.
 The last upstream version is normalized to B<2.03+dfsg1> by removing the epoch
 and the Debian revision.
 
-If the B<dversionmangle> rule exists, the last upstream version is further
+If the B<Dversion-Mangle> rule exists, the last upstream version is further
 normalized by applying this rule to it.  For example, if the last upstream
 version is B<2.03+dfsg1> indicating the source tarball is repackaged, the
 suffix B<+dfsg1> is removed by the string substitution B<s/\+dfsg\d*$//> to
@@ -734,7 +164,7 @@ the remote site.  Thus, set this rule as:
 
 =over
 
-=item * B<opts="dversionmangle=s/\+dfsg\d*$//">
+=item * B<Dversionmangle: s/\+dfsg\d*$//>
 
 =back
 
@@ -810,11 +240,11 @@ Then, the candidate upstream versions are:
 The downloaded tarball filename is basically set to the same as the filename in
 the remote URL of the selected href.
 
-If the B<uversionmangle> rule exists, the candidate upstream versions are
+If the B<Uversion-Mangle> rule exists, the candidate upstream versions are
 normalized by applying this rule to them. (This rule may be useful if the
 upstream version scheme doesn't sort correctly to identify the newest version.)
 
-The upstream tarball href corresponding to the newest (uversionmangled)
+The upstream tarball href corresponding to the newest (uversion-mangled)
 candidate upstream version newer than the (dversionmangled) last upstream
 version is selected.
 
@@ -866,7 +296,7 @@ and B<sign>. (You can avoid this warning by setting B<pgpmode=none>.)
 
 If the signature file is downloaded, the downloaded upstream tarball is checked
 for its authenticity against the downloaded signature file using the armored keyring
-F<debian/upstream/signing-key.asc>  (see L<KEYRING FILE EXAMPLES>).  If its
+F<debian/upstream/signing-key.asc>  (see L<uscan-sig(1)>).  If its
 signature is not valid, or not made by one of the listed keys, B<uscan> will
 report an error.
 
@@ -894,7 +324,7 @@ package name found in F<debian/changelog>. The generated symlink may be:
 
 =back
 
-Usually, there is no need to set up B<opts="dversionmangle=> I<...> B<"> for
+Usually, there is no need to set up B<"Dversion-Mangle:> I<...> B<"> for
 this case.
 
 =item case B: packaging of the upstream tarball after removing non-DFSG files
@@ -910,7 +340,9 @@ The removal of files is required if files are not DFSG-compliant.  For such
 case, B<+dfsg1> is used as I<suffix>.
 
 So the combined options are set as
-B<opts="dversionmangle=s/\+dfsg\d*$// ,repacksuffix=+dfsg1">, instead.
+
+  Dversion-Mangle: s/\+dfsg\d*$//
+  Repack-Suffix: +dfsg1
 
 For example, the repacked upstream tarball may be:
 
@@ -923,7 +355,7 @@ For example, the repacked upstream tarball may be:
 =back
 
 B<uscan> normally invokes "B<uupdate> B<--find --upstream-version> I<oversion>
-" for the version=4 watch file.
+" for the watch file versions 4 and later.
 
 Please note that B<--find> option is used here since B<mk-origtargz> has been
 invoked to make B<*.orig.tar.gz> file already.  B<uscan> picks I<< bar >> from
@@ -931,236 +363,6 @@ F<debian/changelog>.
 
 It creates the new upstream source tree under the I<< ../bar-<oversion> >>
 directory and Debianize it leveraging the last package contents.
-
-=head1 WATCH FILE EXAMPLES
-
-When writing the watch file, you should rely on the latest upstream source
-announcement web page.  You should not try to second guess the upstream archive
-structure if possible.  Here are the typical F<debian/watch> files.
-
-Please note that executing B<uscan> with B<-v> or B<-vv> reveals what exactly
-happens internally.
-
-The existence and non-existence of a space the before tailing B<\> (back slash)
-are significant.
-
-Some undocumented shorter configuration strings are used in the below EXAMPLES
-to help you with typing.  These are intentional ones.  B<uscan> is written to
-accept such common sense abbreviations but don't push the limit.
-
-=head2 HTTP site (basic)
-
-Here is an example for the basic single upstream tarball.
-
-  version=4
-  http://example.com/~user/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
-
-Or without using the substitution strings (not recommended):
-  http://example.com/~user/release/foo.html \
-      files/foo-([\d\.]+)\.tar\.gz
-
-  version=4
-
-For the upstream source package B<foo-2.0.tar.gz>, this watch file downloads
-and creates the Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
-
-=head2 HTTP site (pgpsigurlmangle)
-
-Here is an example for the basic single upstream tarball with the matching
-signature file in the same file path.
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.asc%" http://example.com/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
-
-For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
-file B<foo-2.0.tar.gz.asc>, this watch file downloads these files, verifies the
-authenticity using the keyring F<debian/upstream/signing-key.asc> and creates the
-Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
-
-Here is another example for the basic single upstream tarball with the matching
-signature file on decompressed tarball in the same file path.
-
-  version=4
-  opts="pgpsigurlmangle=s%@ARCHIVE_EXT@$%.asc%,decompress" \
-      http://example.com/release/@PACKAGE@.html \
-      files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
-
-For the upstream source package B<foo-2.0.tar.gz> and the upstream signature
-file B<foo-2.0.tar.asc>, this watch file downloads these files, verifies the
-authenticity using the keyring F<debian/upstream/signing-key.asc> and creates the
-Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>.
-
-=head2 HTTP site (pgpmode=next/previous)
-
-Here is an example for the basic single upstream tarball with the matching
-signature file in the unrelated file path.
-
-  version=4
-  opts="pgpmode=next" http://example.com/release/@PACKAGE@.html \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/release/@PACKAGE@.html \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ previous
-
-B<(?:\d+)> part can be any random value.  The tarball file can have B<53>,
-while the signature file can have B<33>.
-
-B<([\d\.]+)> part for the signature file has a strict requirement to match that
-for the upstream tarball specified in the previous line by having B<previous>
-as I<version> in the watch line.
-
-=head2 HTTP site (flexible)
-
-Here is an example for the maximum flexibility of upstream tarball and
-signature file extensions.
-
-  version=4
-  opts="pgpmode=next" http://example.com/DL/ \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpmode=previous" http://example.com/DL/ \
-      files/(?:\d+)/@PACKAGE@@ANY_VERSION@@SIGNATURE_EXT@ \
-      previous
-
-=head2 HTTP site (basic MUT)
-
-Here is an example for the basic multiple upstream tarballs.
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://example.com/release/foo.html \
-      files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="pgpsigurlmangle=s%$%.sig%, component=bar" \
-      http://example.com/release/foo.html \
-      files/foobar-@ANY_VERSION@@ARCHIVE_EXT@ same
-  opts="pgpsigurlmangle=s%$%.sig%, component=baz" \
-      http://example.com/release/foo.html \
-      files/foobaz-@ANY_VERSION@@ARCHIVE_EXT@ same
-
-For the main upstream source package B<foo-2.0.tar.gz> and the secondary
-upstream source packages B<foobar-2.0.tar.gz> and B<foobaz-2.0.tar.gz> which
-install under F<bar/> and F<baz/>, this watch file downloads and creates the
-Debian B<orig.tar> file B<foo_2.0.orig.tar.gz>, B<foo_2.0.orig-bar.tar.gz> and
-B<foo_2.0.orig-baz.tar.gz>.  Also, these upstream tarballs are verified by
-their signature files.
-
-=head2 HTTP site (recursive directory scanning)
-
-Here is an example with the recursive directory scanning for the upstream tarball
-and its signature files released in a directory named
-after their version.
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%, dirversionmangle=s/-PRE/~pre/;s/-RC/~rc/" \
-      http://tmrc.mit.edu/mirror/twisted/Twisted/@ANY_VERSION@/ \
-      Twisted-@ANY_VERSION@@ARCHIVE_EXT@
-
-Here, the web site should be accessible at the following URL:
-
-  http://tmrc.mit.edu/mirror/twisted/Twisted/
-
-Here, B<dirversionmangle> option is used to normalize the sorting order of the
-directory names.
-
-=head2 HTTP site (alternative shorthand)
-
-For the bare HTTP site where you can directly see archive filenames, the normal
-watch file:
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/ \
-      Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-can be rewritten in an alternative shorthand form only with a single string
-covering URL and filename:
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-In version=4, initial white spaces are dropped.  Thus, this alternative
-shorthand form can also be written as:
-
-  version=4
-  opts="pgpsigurlmangle=s%$%.sig%" \
-      http://www.cpan.org/modules/by-module/Text/\
-      Text-CSV_XS-@ANY_VERSION@@ARCHIVE_EXT@
-
-Please note the subtle difference of a space before the tailing B<\>
-between the first and the last examples.
-
-=head2 HTTP site (funny version)
-
-For a site which has funny version numbers, the parenthesized groups will be
-joined with B<.> (period) to make a sanitized version number.
-
-  version=4
-  http://www.site.com/pub/foobar/foobar_v(\d+)_(\d+)@ARCHIVE_EXT@
-
-=head2 HTTP site (DFSG)
-
-The upstream part of the Debian version number can be mangled to indicate the
-source package was repackaged to clean up non-DFSG files:
-
-  version=4
-  opts="dversionmangle=s/\+dfsg\d*$//,repacksuffix=+dfsg1" \
-  http://some.site.org/some/path/foobar-@ANY_VERSION@@ARCHIVE_EXT@
-
-See L<COPYRIGHT FILE EXAMPLES>.
-
-=head2 HTTP site (filenamemangle)
-
-The upstream tarball filename is found by taking the last component of the URL
-and removing everything after any '?' or '#'.
-
-If this does not fit to you, use B<filenamemangle>.  For example, F<< <A
-href="http://foo.bar.org/dl/?path=&dl=foo-0.1.1.tar.gz"> >> could be handled
-as:
-
-  version=4
-  opts=filenamemangle=s/.*=(.*)/$1/ \
-  http://foo.bar.org/dl/\?path=&dl=foo-@ANY_VERSION@@ARCHIVE_EXT@
-
-F<< <A href="http://foo.bar.org/dl/?path=&dl_version=0.1.1"> >>
-could be handled as:
-
-  version=4
-  opts=filenamemangle=s/.*=(.*)/foo-$1\.tar\.gz/ \
-  http://foo.bar.org/dl/\?path=&dl_version=@ANY_VERSION@
-
-If the href string has no version using <I>matching-pattern>, the version can
-be obtained from the full URL using B<filenamemangle>.
-
-  version=4
-  opts=filenamemangle=s&.*/dl/(.*)/foo\.tar\.gz&foo-$1\.tar\.gz& \
-  http://foo.bar.org/dl/@ANY_VERSION@/ foo.tar.gz
-
-=head2 HTTP site (downloadurlmangle)
-
-The option B<downloadurlmangle> can be used to mangle the URL of the file
-to download.  This can only be used with B<http://> URLs.  This may be
-necessary if the link given on the web page needs to be transformed in
-some way into one which will work automatically, for example:
-
-  version=4
-  opts=downloadurlmangle=s/prdownload/download/ \
-  http://developer.berlios.de/project/showfiles.php?group_id=2051 \
-  http://prdownload.berlios.de/softdevice/vdr-softdevice-@ANY_VERSION@@ARCHIVE_EXT@
-
-=head2 HTTP site (oversionmangle, MUT)
-
-The option B<oversionmangle> can be used to mangle the version of the source
-tarball (B<.orig.tar.gz> and B<.orig-bar.tar.gz>).  For example, B<+dfsg1> can
-be added to the upstream version as:
-
-  version=4
-  opts=oversionmangle=s/(.*)/$1+dfsg1/ \
-  http://example.com/~user/release/foo.html \
-  files/foo-@ANY_VERSION@@ARCHIVE_EXT@ debian
-  opts="component=bar" \
-  http://example.com/~user/release/foo.html \
-  files/bar-@ANY_VERSION@@ARCHIVE_EXT@ same
 
 See L<COPYRIGHT FILE EXAMPLES>.
 
@@ -1172,31 +374,36 @@ applying other rules.  The non-standard web page without proper B<< <a href="
 uses B<< <a bogus=" >> I<< ... >> B<< "> >>, this can be converted to the
 standard page format with:
 
-  version=4
-  opts=pagemangle="s/<a\s+bogus=/<a href=/g" \
-  http://example.com/release/foo.html \
-  files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/foo.html
+  Version-Regex: .*?files/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Page-Mangle: s/<a\s+bogus=/<a href=/g
 
 Please note the use of B<g> here to replace all occurrences.
 
 If F<foo.html> uses B<< <Key> >> I<< ... >> B<< </Key> >>, this can be
 converted to the standard page format with:
 
-  version=4
-  opts="pagemangle=s%<Key>([^<]*)</Key>%<Key><a href="$1">$1</a></Key>%g" \
-  http://example.com/release/foo.html \
-  (?:.*)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: http://example.com/release/foo.html
+  Version-Regex: (?:.*)/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+  Page-Mangle: s%<Key>([^<]*)</Key>%<Key><a href="$1">$1</a></Key>%g
 
 =head2 FTP site (basic):
 
-  version=4
-  ftp://ftp.tex.ac.uk/tex-archive/web/c_cpp/cweb/cweb-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.tex.ac.uk/tex-archive/web/c_cpp/cweb/
+  Version-Regex: .*?cweb-@ANY_VERSION@@ARCHIVE_EXT@
 
 =head2 FTP site (regex special characters):
 
-  version=4
-  ftp://ftp.worldforge.org/pub/worldforge/libs/\
-  Atlas-C++/transitional/Atlas-C\+\+-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.worldforge.org/pub/worldforge/libs/Atlas-C++/transitional/
+  Version-Regex: .*?Atlas-C\+\+-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note that this URL is connected to be I< ... >B<libs/Atlas-C++/>I< ... >
 . For B<++>, the first one in the directory path is verbatim while the one in
@@ -1210,10 +417,11 @@ concatenated before mangling is performed, and that mangling will
 only be performed on the basename version number, not any path
 version numbers.)
 
-  version=4
-  opts="uversionmangle=s/^/0.0./" \
-  ftp://ftp.ibiblio.org/pub/Linux/ALPHA/wine/\
-  development/Wine-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: ftp://ftp.ibiblio.org/pub/Linux/ALPHA/wine/development/
+  Version-Regex: .*?Wine-@ANY_VERSION@@ARCHIVE_EXT@
+  Uversion-Mangle: s/^/0.0./"
 
 =head2 sf.net
 
@@ -1221,23 +429,27 @@ For SourceForge based projects, qa.debian.org runs a redirector which allows a
 simpler form of URL. The format below will automatically be rewritten to use
 the redirector with the watch file:
 
-  version=4
-  https://sf.net/<project>/ <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://sf.net/<project>/
+  Version-Regex: <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
 
 For B<audacity>, set the watch file as:
 
-  version=4
-  https://sf.net/audacity/ audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://sf.net/audacity/
+  Version-Regex: audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note, you can still use normal functionalities of B<uscan> to set up a
 watch file for this site without using the redirector.
 
-  version=4
-  opts="uversionmangle=s/-pre/~pre/, \
-    filenamemangle=s%(?:.*)audacity-minsrc-(.+)\.tar\.xz/download%\
-                         audacity-$1.tar.xz%" \
-    http://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/ \
-    (?:.*)audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@/download
+  Version: 5
+  
+  Source: http://sourceforge.net/projects/audacity/files/audacity/@ANY_VERSION@/
+  Version-Regex: (?:.*)audacity-minsrc-@ANY_VERSION@@ARCHIVE_EXT@/download
+  Uversion-Mangle: s/-pre/~pre/
+  Filename-Mangle: s%(?:.*)audacity-minsrc-(.+)\.tar\.xz/download%audacity-$1.tar.xz%"
 
 Here, B<%> is used as the separator instead of the standard B</>.
 
@@ -1248,10 +460,11 @@ URL uses only the version as the filename.  You can rename the downloaded
 upstream tarball from into the standard F<< <project>-<version>.tar.gz >> using
 B<filenamemangle>:
 
-  version=4
-  opts="filenamemangle=s%(?:.*?)?v?(\d[\d.]*@ARCHIVE_EXT@)%@PACKAGE@-$1%" \
-      https://github.com/<user>/<project>/tags \
-      (?:.*?/)?v?@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://github.com/<user>/<project>/tags
+  Version-Regex: (?:.*?/)?v?@ANY_VERSION@@ARCHIVE_EXT@
+  Filename-Mangle: auto
 
 =head2 PyPI
 
@@ -1259,24 +472,26 @@ For PyPI based projects, pypi.debian.net runs a redirector which allows a
 simpler form of URL. The format below will automatically be rewritten to use
 the redirector with the watch file:
 
-  version=4
-  https://pypi.python.org/packages/source/<initial>/<project>/ \
-      <tar-name>-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://pypi.python.org/packages/source/<initial>/<project>/
+  Version-Regex: <tar-name>-@@ANY_VERSION@@ARCHIVE_EXT@
 
 For B<cfn-sphere>, set the watch file as:
 
-  version=4
-  https://pypi.python.org/packages/source/c/cfn-sphere/ \
-      cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://pypi.python.org/packages/source/c/cfn-sphere/
+  Version-Regex: cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@
 
 Please note, you can still use normal functionalities of B<uscan> to set up a
 watch file for this site without using the redirector.
 
-  version=4
-  opts="pgpmode=none" \
-      https://pypi.python.org/pypi/cfn-sphere/ \
-      https://pypi.python.org/packages/.*/.*/.*/\
-      cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@#.*
+  Version: 5
+  
+  Source: https://pypi.python.org/pypi/cfn-sphere/
+  Version-Regex: https://pypi.python.org/packages/.*/cfn-sphere-@ANY_VERSION@@ARCHIVE_EXT@#.*
+  Pgp-Mode=none
 
 =head2 code.google.com
 
@@ -1287,49 +502,65 @@ to elsewhere (github?).  Please look for the newer upstream site if available.
 
 npmjs.org modules are published in JSON files. Here is a way to read them:
 
-  version=4
-  opts="searchmode=plain" \
-   https://registry.npmjs.org/aes-js \
-   https://registry.npmjs.org/aes-js/-/aes-js-@ANY_VERSION@@ARCHIVE_EXT@
+  Version: 5
+  
+  Source: https://registry.npmjs.org/aes-js
+  Version-Regex: .*?aes-js-@ANY_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
 
 =head2 grouped package
 
 Some node modules are split into multiple little upstream package. Here is
 a way to group them:
 
-  version=4
-  opts="searchmode=plain,pgpmode=none" \
-    https://registry.npmjs.org/mongodb \
-    https://registry.npmjs.org/mongodb/-/mongodb-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=bson" \
-    https://registry.npmjs.org/bson \
-    https://registry.npmjs.org/bson/-/bson-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=mongodb-core" \
-    https://registry.npmjs.org/mongodb-core \
-    https://registry.npmjs.org/mongodb-core/-/mongodb-core-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=requireoptional" \
-    https://registry.npmjs.org/require_optional \
-    https://registry.npmjs.org/require_optional/-/require_optional-@ANY_VERSION@@ARCHIVE_EXT@ group
+  Version: 5
+  Version-Schema: group
+  
+  Source: https://github.com/mongodb/node-mongodb-native/tags
+  Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
+  Filenamemangle: auto
+  
+  Component: mongodb-core
+  Source: https://registry.npmjs.org/mongodb-core
+  Version-Regex: .*?/mongodb-core-@STABLE_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
+  
+  Component: requireoptional
+  Source: https://registry.npmjs.org/require_optional
+  Version-Regex: .*?/require_optional-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
+  
+  Component: bson
+  Source: https://registry.npmjs.org/bson
+  Version-Regex: .*?/bson-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
 
 Package version is then the concatenation of upstream versions separated by
 "+~".
 
 To avoid having a too long version, the "checksum" method can be used.
-In this case, the main source has to be declared as "group":
 
-  version=4
-  opts="searchmode=plain,pgpmode=none" \
-    https://registry.npmjs.org/mongodb \
-    https://registry.npmjs.org/mongodb/-/mongodb-@ANY_VERSION@@ARCHIVE_EXT@ group
-  opts="searchmode=plain,pgpmode=none,component=bson" \
-    https://registry.npmjs.org/bson \
-    https://registry.npmjs.org/bson/-/bson-@ANY_VERSION@@ARCHIVE_EXT@ checksum
-  opts="searchmode=plain,pgpmode=none,component=mongodb-core" \
-    https://registry.npmjs.org/mongodb-core \
-    https://registry.npmjs.org/mongodb-core/-/mongodb-core-@ANY_VERSION@@ARCHIVE_EXT@ checksum
-  opts="searchmode=plain,pgpmode=none,component=requireoptional" \
-    https://registry.npmjs.org/require_optional \
-    https://registry.npmjs.org/require_optional/-/require_optional-@ANY_VERSION@@ARCHIVE_EXT@ checksum
+  Version: 5
+  Version-Schema: checksum
+  
+  Source: https://github.com/mongodb/node-mongodb-native/tags
+  Version-Regex: .*?@STABLE_VERSION@@ARCHIVE_EXT@
+  Filenamemangle: auto
+  
+  Component: mongodb-core
+  Source: https://registry.npmjs.org/mongodb-core
+  Version-Regex: .*?/mongodb-core-@STABLE_VERSION@@ARCHIVE_EXT@
+  Search-Mode: plain
+  
+  Component: requireoptional
+  Source: https://registry.npmjs.org/require_optional
+  Version-Regex: .*?/require_optional-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
+  
+  Component: bson
+  Source: https://registry.npmjs.org/bson
+  Version-Regex: .*?/bson-@STABLE_VERSION@@ARCHIVE_EXT@
+  Searchmode: plain
 
 The "checksum" is made up of the separate sum of each number composing the
 component versions.  Following is an example with 3 components whose versions
@@ -1352,74 +583,7 @@ easily follow the changes:
   2.0.6+~1.2.4+~2.0.1+~10.0
 
 B<Note>: This feature currently accepts only versions composed of digits and
-full stops (`.`).
-
-=head2 direct access to the git repository (tags)
-
-If the upstream only publishes its code via the git repository and its code has
-no web interface to obtain the release tarball, you can use B<uscan> with the
-tags of the git repository to track and package the new upstream release.
-
-  version=4
-  opts="mode=git, gitmode=full, pgpmode=none" \
-  http://git.ao2.it/tweeper.git \
-  refs/tags/v@ANY_VERSION@
-
-Please note "B<git ls-remote>" is used to obtain references for tags.
-
-If a tag B<v20.5> is the newest tag, the above example downloads
-I<spkg>B<-20.5.tar.xz> after making a full clone of the git repository which is
-needed for dumb git server.
-
-If tags are signed, set B<pgpmode=gittag> to verify them.
-
-=head2 direct access to the git repository (HEAD)
-
-If the upstream only publishes its code via the git repository and its code has
-no web interface nor the tags to obtain the released tarball, you can use
-B<uscan> with the HEAD of the git repository to track and package the new
-upstream release with an automatically generated version string.
-
-  version=4
-  opts="mode=git, pgpmode=none" \
-  https://github.com/Debian/dh-make-golang \
-  HEAD
-
-Please note that a local shallow copy of the git repository is made with "B<git
-clone --bare --depth=1> ..." normally in the target directory.  B<uscan>
-generates the new upstream version with "B<git log --date=format:%Y%m%d
---pretty=0.0~git%cd.%h>" on this local copy of repository as its default
-behavior.
-
-The generation of the upstream version string may the adjusted to your taste by
-adding B<pretty> and B<date> options to the B<opts> arguments.
-
-=head2 direct access to the Subversion repository (tags)
-
-If the upstream only publishes its code via the Subversion repository and its
-code has no web interface to obtain the release tarball, you can use B<uscan>
-with the tags of the Subversion repository to track and package the new upstream
-release.
-
-  version=4
-  opts="mode=svn, pgpmode=none" \
-  svn://svn.code.sf.net/p/jmol/code/tags/ \
-  @ANY_VERSION@\/
-
-=head2 direct access to the Subversion repository (HEAD)
-
-If the upstream only publishes its code via the Subversion repository and its
-code has no web interface to obtain the release tarball, you can use B<uscan>
-to get the most recent source of a subtree in the repository with an
-automatically generated version string.
-
-  version=4
-  opts="mode=svn, pgpmode=none" \
-  svn://svn.code.sf.net/p/jmol/code/trunk/ \
-  HEAD
-
-By default, B<uscan> generates the new upstream version by appending the
-revision number to "0.0~svn". This can later be changed using B<uversionmangle>.
+full stops (`.`), that's what C<@STABLE_VERSION@> does.
 
 =head1 COPYRIGHT FILE EXAMPLES
 
@@ -1463,71 +627,6 @@ I<< <spkg>_<oversion>.orig-bar.tar.gz >>:
    ...
 
 See mk-origtargz(1).
-
-=head1 KEYRING FILE EXAMPLES
-
-Let's assume that the upstream "B<< uscan test key (no secret)
-<none@debian.org> >>" signs its package with a secret OpenPGP key and publishes
-the corresponding public OpenPGP key.  This public OpenPGP key can be
-identified in 3 ways using the hexadecimal form.
-
-=over
-
-=item * The fingerprint as the 20 byte data calculated from the public OpenPGP
-key. E.  g., 'B<CF21 8F0E 7EAB F584 B7E2 0402 C77E 2D68 7254 3FAF>'
-
-=item * The long keyid as the last 8 byte data of the fingerprint. E. g.,
-'B<C77E2D6872543FAF>'
-
-=item * The short keyid is the last 4 byte data of the fingerprint. E. g.,
-'B<72543FAF>'
-
-=back
-
-Considering the existence of the collision attack on the short keyid, the use
-of the long keyid is recommended for receiving keys from the public key
-servers.  You must verify the downloaded OpenPGP key using its full fingerprint
-value which you know is the trusted one.
-
-The armored keyring file F<debian/upstream/signing-key.asc> can be created by
-using the B<gpg> (or B<gpg2>) command as follows.
-
-  $ gpg --recv-keys "C77E2D6872543FAF"
-  ...
-  $ gpg --finger "C77E2D6872543FAF"
-  pub   4096R/72543FAF 2015-09-02
-        Key fingerprint = CF21 8F0E 7EAB F584 B7E2  0402 C77E 2D68 7254 3FAF
-  uid                  uscan test key (no secret) <none@debian.org>
-  sub   4096R/52C6ED39 2015-09-02
-  $ cd path/to/<upkg>-<uversion>
-  $ mkdir -p debian/upstream
-  $ gpg --export --export-options export-minimal --armor \
-        'CF21 8F0E 7EAB F584 B7E2  0402 C77E 2D68 7254 3FAF' \
-        >debian/upstream/signing-key.asc
-
-The binary keyring files, F<debian/upstream/signing-key.pgp> and
-F<debian/upstream-signing-key.pgp>, are still supported but deprecated.
-
-If a group of developers sign the package, you need to list fingerprints of all
-of them in the argument for B<gpg --export ...> to make the keyring to contain
-all OpenPGP keys of them.
-
-Sometimes you may wonder who made a signature file.  You can get the public
-keyid used to create the detached signature file F<foo-2.0.tar.gz.asc> by
-running B<gpg> as:
-
-  $ gpg -vv foo-2.0.tar.gz.asc
-  gpg: armor: BEGIN PGP SIGNATURE
-  gpg: armor header: Version: GnuPG v1
-  :signature packet: algo 1, keyid C77E2D6872543FAF
-  	version 4, created 1445177469, md5len 0, sigclass 0x00
-  	digest algo 2, begin of digest 7a c7
-  	hashed subpkt 2 len 4 (sig created 2015-10-18)
-  	subpkt 16 len 8 (issuer key ID C77E2D6872543FAF)
-  	data: [4091 bits]
-  gpg: assuming signed data in `foo-2.0.tar.gz'
-  gpg: Signature made Sun 18 Oct 2015 11:11:09 PM JST using RSA key ID 72543FAF
-  ...
 
 =head1 COMMANDLINE OPTIONS
 
@@ -1586,6 +685,12 @@ send all other uscan output to STDERR.
 
 Use only traditional uscan output format. (default)
 
+=item B<--update-watchfile>
+
+When this option is set, uscan converts watch files I<(debian/watch)> from
+format version 4 to version 5. When done, uscan exits without doing anything
+else.
+
 =item B<--download>, B<-d>
 
 Download the new upstream release. (default)
@@ -1641,13 +746,30 @@ considered, rather than using the release with the highest version.
 =item B<--download-debversion> I<version>
 
 Specify the Debian package version to download the corresponding upstream
-release version.  The B<dversionmangle> and B<uversionmangle> rules are considered.
+release version.  The B<Dversion-Mangle> and B<Uversion-Mangle> rules are considered.
 (a best effort feature)
 
 =item B<--download-current-version>
 
 Download the currently packaged version.
 (a best effort feature)
+
+=item B<--download-compat-version>
+
+Download the newest upstream compatible with current version. This option
+permits one to check for a new version without major breaking change
+I<< (based on B<Semantic Version>) >>. It means that new version must have the
+same major version than current version. Examples:
+
+=over
+
+=item * if current version is 7.1.0, every version starting with 7 and newer
+than 7.1.0 will be considered
+
+=item * if current version is 0.2.4, every version starting with 0.2 and newer
+than 0.2.4 will be considered
+
+=back
 
 =item B<--check-dirname-level> I<N>
 
@@ -1820,99 +942,10 @@ This is useful when running B<uscan> not within a source package directory.
 
 =back
 
-=head1 DEVSCRIPT CONFIGURATION VARIABLES
+=head1 DEVSCRIPTS CONFIGURATION VARIABLES
 
-For the basic usage, B<uscan> does not require to set these configuration
-variables.
-
-The two configuration files F</etc/devscripts.conf> and F<~/.devscripts> are
-sourced by a shell in that order to set configuration variables. These
-may be overridden by command line options. Environment variable settings are
-ignored for this purpose. If the first command line option given is
-B<--noconf>, then these files will not be read. The currently recognized
-variables are:
-
-=over
-
-=item B<USCAN_DOWNLOAD>
-
-Download or report only:
-
-=over
-
-=item B<no>: equivalent to B<--no-download>, newer upstream files will
-not be downloaded.
-
-=item B<yes>: equivalent to B<--download>, newer upstream files will
-be downloaded. This is the default behavior.
-
-See also B<--force-download> and B<--overwrite-download>.
-
-=back
-
-=item B<USCAN_SAFE>
-
-If this is set to B<yes>, then B<uscan> avoids running unsafe scripts by
-skipping both the repacking of the downloaded package and the updating of the
-new source tree; this is equivalent to the B<--safe> options; this also sets
-the default to B<--no-download> and B<--skip-signature>.
-
-=item B<USCAN_PASV>
-
-If this is set to yes or no, this will force FTP connections to use PASV mode
-or not to, respectively. If this is set to default, then B<Net::FTP(3)> makes
-the choice (primarily based on the B<FTP_PASSIVE> environment variable).
-
-=item B<USCAN_TIMEOUT>
-
-If set to a number I<N>, then set the timeout to I<N> seconds. This is
-equivalent to the B<--timeout> option.
-
-=item B<USCAN_SYMLINK>
-
-If this is set to no, then a I<pkg>_I<version>B<.orig.tar.{gz|bz2|lzma|xz}>
-symlink will not be made (equivalent to the B<--no-symlink> option). If it is
-set to B<yes> or B<symlink>, then the symlinks will be made. If it is set to
-B<rename>, then the files are renamed (equivalent to the B<--rename> option).
-
-=item B<USCAN_DEHS_OUTPUT>
-
-If this is set to B<yes>, then DEHS-style output will be used. This is
-equivalent to the B<--dehs> option.
-
-=item B<USCAN_VERBOSE>
-
-If this is set to B<yes>, then verbose output will be given.  This is
-equivalent to the B<--verbose> option.
-
-=item B<USCAN_USER_AGENT>
-
-If set, the specified user agent string will be used in place of the default.
-This is equivalent to the B<--user-agent> option.
-
-=item B<USCAN_DESTDIR>
-
-If set, the downloaded files will be placed in this  directory.  This is
-equivalent to the B<--destdir> option.
-
-=item B<USCAN_REPACK>
-
-If this is set to yes, then after having downloaded a bzip tar, lzma tar, xz
-tar, zip or zstd archive, uscan will repack it to the specified compression
-(see B<--compression>). This is equivalent to the B<--repack> option.
-
-=item B<USCAN_EXCLUSION>
-
-If this is set to no, files mentioned in the field B<Files-Excluded> of
-F<debian/copyright> will be ignored and no exclusion of files will be tried.
-This is equivalent to the B<--no-exclusion> option.
-
-=item B<USCAN_HTTP_HEADER>
-
-If set, the specified http header will be used if URL match. This is equivalent
-to B<--http-header> option.
-
-=back
+For the basic usage, B<uscan> does not require to set any configuration
+variables. These variables are documented in L<uscan-configuration-variables(5)>
 
 =head1 EXIT STATUS
 
@@ -1945,7 +978,7 @@ If you are not sure what exactly is happening behind the scene, please enable
 the B<--verbose> option.  If this is not enough, enable the B<--debug> option
 too see all the internal activities.
 
-See L<COMMANDLINE OPTIONS> and L<DEVSCRIPT CONFIGURATION VARIABLES> for other
+See L<COMMANDLINE OPTIONS> and L<DEVSCRIPTS CONFIGURATION VARIABLES> for other
 variations.
 
 =head2 Custom script
@@ -2039,7 +1072,7 @@ this manpage and to start from scratch.
 
 =item Version 2
 
-B<devscripts> version 2.6.90: The first incarnation of the current style of
+B<devscripts> version 2.6.90: The first incarnation of the version-4 style of
 F<watch> files. This version is also deprecated and will be rejected after
 the Debian 11 release.
 
@@ -2089,11 +1122,21 @@ B<--upstream-version> I<version>".
 Restriction for B<--dehs> is lifted by redirecting other output to STDERR when
 it is activated.
 
+=item Version 5
+
+B<devscripts> version 2.22.0: The first incarnation of the current style of
+F<watch> files.
+
+The syntax of the watch file changed to adopt other F<debian/*> format:
+key-value pairs based on rfc822 I<(with "C<# comment>")>.
+
 =back
 
 =head1 SEE ALSO
 
-dpkg(1), mk-origtargz(1), perlre(1), uupdate(1), devscripts.conf(5)
+uscan-git(1), uscan-sig(1), uscan-svn(1), debian-watch(5), debian-watch-4(5),
+dpkg(1), mk-origtargz(1), perlre(1), uupdate(1), devscripts.conf(5),
+uscan-configuration-variables(5)
 
 =head1 AUTHOR
 
@@ -2101,43 +1144,15 @@ The original version of uscan was written by Christoph Lameter
 <clameter@debian.org>. Significant improvements, changes and bugfixes were
 made by Julian Gilbey <jdg@debian.org>. HTTP support was added by Piotr
 Roszatycki <dexter@debian.org>. The program was rewritten in Perl by Julian
-Gilbey. Xavier Guimard converted it in object-oriented Perl using L<Moo>.
+Gilbey. Xavier Guimard converted it in object-oriented Perl using L<Moo(3pm)>.
 
 =cut
-
-#######################################################################
-# }}} code 0: POD for manpage
-#######################################################################
-#######################################################################
-# {{{ code 1: initializer, command parser, and loop over watchfiles
-#######################################################################
-
-# This code block is the start up of uscan.
-# Actual processing is performed by process_watchfile in the next block
-#
-# This has 3 different modes to process watchfiles
-#
-#  * If $opt_watchfile and $opt_package are defined, test specified watchfile
-#    without changelog (sanity check for $opt_uversion may be good idea)
-#  * If $opt_watchfile is defined but $opt_package isn't defined, test specified
-#    watchfile assuming you are in source tree and debian/changelogis used to
-#    set variables
-#  * If $opt_watchfile isn't defined, scan subdirectories of directories
-#    specified as ARGS (if none specified, "." is scanned).
-#    * Normal packaging has no ARGS and uses "."
-#    * Archive status scanning tool uses many ARGS pointing to the expanded
-#      source tree to be checked.
-# Comments below focus on Normal packaging case and sometimes ignores first 2
-# watch file testing setup.
 
 use 5.010;    # defined-or (//)
 use strict;
 use warnings;
-use Cwd qw/cwd/;
-use Devscripts::Uscan::Config;
-use Devscripts::Uscan::FindFiles;
+use Devscripts::Uscan;
 use Devscripts::Uscan::Output;
-use Devscripts::Uscan::WatchFile;
 
 our $uscan_version = "###VERSION###";
 
@@ -2145,59 +1160,12 @@ BEGIN {
     pop @INC if $INC[-1] eq '.';
 }
 
-my $config = Devscripts::Uscan::Config->new->parse;
-
 uscan_verbose "$progname (version $uscan_version) See $progname(1) for help";
-if ($dehs) {
-    uscan_verbose "The --dehs option enabled.\n"
-      . "        STDOUT = XML output for use by other programs\n"
-      . "        STDERR = plain text output for human\n"
-      . "        Use the redirection of STDOUT to a file to get the clean XML data";
-}
-
-# Did we find any new upstream versions on our wanderings?
-my $res = 0;
-
-my @wf = find_watch_files($config);
-foreach (@wf) {
-    my $tmp = process_watchfile(@$_);
-    $res ||= $tmp;
-
-    # Are there any warnings to give if we're using dehs?
-    dehs_output if ($dehs);
-}
-
-uscan_verbose "Scan finished";
-
 # Are there any warnings to give if we're using dehs?
+
+my ($res, $found) = uscan();
+
 $dehs_end_output = 1;
 dehs_output if ($dehs);
 
 exit($res ? $res : $found ? 0 : 1);
-
-#######################################################################
-# {{{ code 2: process watchfile by looping over watchline
-#######################################################################
-
-sub process_watchfile {
-    my ($pkg_dir, $package, $version, $watchfile) = @_;
-    my $opwd = cwd();
-    chdir $pkg_dir;
-
-    my $wf = Devscripts::Uscan::WatchFile->new({
-        config      => $config,
-        package     => $package,
-        pkg_dir     => $pkg_dir,
-        pkg_version => $version,
-        watchfile   => $watchfile,
-    });
-    return $wf->status if ($wf->status);
-
-    my $res = $wf->process_lines;
-    chdir $opwd;
-    return $res;
-}
-#######################################################################
-# }}} code 2: process watchfile by looping over watchline
-#######################################################################
-

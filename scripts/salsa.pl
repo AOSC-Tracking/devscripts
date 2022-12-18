@@ -680,7 +680,7 @@ B<--irker>.
 B<Important>: channel must not include the first "#". If salsa finds a channel
 starting with "#", it will consider that the channel starts with 2 "#"!
 
-C<.devscript> value: B<SALSA_IRC_CHANNEL>.
+C<.devscripts> value: B<SALSA_IRC_CHANNEL>.
 
 Multiple values must be space separated.
 

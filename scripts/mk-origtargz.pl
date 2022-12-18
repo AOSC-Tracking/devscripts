@@ -190,7 +190,7 @@ repository which format is "1.0" or undefined, the method switches to B<gzip>.
 
 Put the resulting file in the given directory.
 
-=item B<--unzipopt> I<options>
+=item B<--unzipopts> I<options>
 
 Add the extra options to use with the B<unzip> command such as B<-a>, B<-aa>,
 and B<-b>.

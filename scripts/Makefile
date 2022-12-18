@@ -52,8 +52,16 @@ GEN_MAN1S += \
 	salsa.1 \
 	reproducible-check.1 \
 	uscan.1 \
+	uscan-git.1 \
+	uscan-sig.1 \
+	uscan-svn.1 \
 
-all: $(SCRIPTS) $(GEN_MAN1S) $(CWRAPPERS) $(COMPLETION)
+GEN_MAN5S += \
+	debian-watch.5 \
+	debian-watch-4.5 \
+	uscan-configuration-variables.5 \
+
+all: $(SCRIPTS) $(GEN_MAN1S) $(GEN_MAN5S) $(CWRAPPERS) $(COMPLETION)
 
 scripts: $(SCRIPTS)
 
@@ -86,6 +94,9 @@ endif
 %.1: %.pod
 	podchecker $<
 	pod2man --utf8 --center=" " --release="Debian Utilities" $< > $@
+%.5: %.pod
+	podchecker $<
+	pod2man --utf8 --center=" " --release="Debian Utilities" --section=5 $< > $@
 %.1: %.dbk
 	xsltproc --nonet -o $@ \
 	  /usr/share/sgml/docbook/stylesheet/xsl/nwalsh/manpages/docbook.xsl $<
@@ -145,7 +156,7 @@ clean:
 	find -name __pycache__ -delete
 	rm -rf devscripts.egg-info $(BC_BUILD_DIR) .pylint.d
 	rm -f $(SCRIPTS) $(patsubst %,%.tmp,$(SCRIPTS)) \
-		$(GEN_MAN1S) $(SCRIPT_LIBS) $(CWRAPPERS)
+		$(GEN_MAN1S) $(GEN_MAN5S) $(SCRIPT_LIBS) $(CWRAPPERS)
 
 
 test: test_pl test_sh test_py

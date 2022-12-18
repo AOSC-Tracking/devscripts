@@ -52,10 +52,6 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
   [ Américo Monteiro ]
   * Update Portuguese translations.  Closes: #1019170
 
-  [ Yadd ]
-  * uscan:
-    + Fix DEHS output.  Closes: #1019259; MR: !279
-
   [ Paul Wise ]
   * grep-excuses:
     + Add support for the pseudo-excuses for experimental.  MR: !280
@@ -80,6 +76,22 @@ devscripts (2.22.3) UNRELEASED; urgency=medium
   * bts:
     + Fix "Cc" feature (--cc-addr) that was printing the number of addresses
     instead of the actual addresses.  Closes: #1006951
+
+  [ Yadd ]
+  * uscan:
+    + Fix DEHS output.  Closes: #1019259; MR: !279
+    + Add "auto" value for filenamemangle which is replaced by
+      filenamemangle=s/.*?[-_]*(@ANY_VERSION@@ARCHIVE_EXT@/@PACKAGE@-$1/.
+      @PACKAGE@ value is modified for components.  MR: !251
+    + Add "auto" value for uversionmangle which is replaced by
+      uversionmangle=s/(\d)[_\.\-\+]?((?:RC|rc|pre|dev|beta|alpha)\d*)$/$1~$2/.
+      MR: !251
+    + Add @STABLE_VERSION@ and @SEMANTIC_VERSION@ macros.  MR: !251
+    + Implement new watchfile format (version 5).  MR: !251
+      Changes for native version 5 files:
+      - Rename some watchsource options (list in debian-watch(5))
+      - Change some default values (list in debian-watch(5))
+    * Add --download-compat-version option
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:38:19 +0200
 
@@ -116,20 +128,6 @@ devscripts (2.22.2) unstable; urgency=medium
   [ Yadd ]
   * mk-origtargz:
     + Display compression/tar errors
-
-  [ Niels Thykier ]
-  * wrap-and-sort:
-    + Introduce an experimental mode using the RTS parser available with
-      python-debian >= 0.1.43.  This will let wrap-and-sort retain comments.
-      This feature is opt-in with a new flag.  MR: !237
-    + Futher improvements to the RTS mode, now also supporting short indent
-      (-s) among others.  MR: !263
-
-  [ Jelmer Vernooĳ ]
-  * deb-janitor:
-    + Add a new 'review' subcommand.  MR: !261
-  * README: Drop reference to 'bazaar' (1.x) package that has long been
-    removed from Debian.  MR: !264
 
  -- Mattia Rizzolo <mattia@debian.org>  Sat, 18 Jun 2022 12:20:42 +0200
 

@@ -79,8 +79,8 @@ sub http_search {
     $request->header('Accept'          => '*/*');
     my $response = $self->downloader->user_agent->request($request);
     if (!$response->is_success) {
-        uscan_warn
-"In watchfile $self->{watchfile}, reading webpage\n  $self->{parse_result}->{base} failed: "
+        uscan_warn "In watchfile $self->{watchfile}, reading webpage\n  "
+          . "$self->{parse_result}->{base} failed: "
           . $response->status_line;
         return undef;
     }
@@ -115,6 +115,9 @@ sub http_search {
         uscan_verbose $msg;
     }
     my ($newversion, $newfile);
+    @hrefs
+      = $self->compatFilter($self->parse_result->{mangled_lastversion}, @hrefs)
+      if $self->config->{download_compat_version};
     if (defined $self->shared->{download_version}
         and not $self->versionmode eq 'ignore') {
 
@@ -123,8 +126,8 @@ sub http_search {
         if (@vhrefs) {
             (undef, $newversion, $newfile, undef) = @{ $vhrefs[0] };
         } else {
-            uscan_warn
-"In $self->{watchfile} no matching hrefs for version $self->{shared}->{download_version}"
+            uscan_warn "In $self->{watchfile} no matching hrefs for version "
+              . $self->{shared}->{download_version}
               . " in watch line\n  $self->{line}";
             return undef;
         }
@@ -133,7 +136,8 @@ sub http_search {
             (undef, $newversion, $newfile, undef) = @{ $hrefs[0] };
         } else {
             uscan_warn
-"In $self->{watchfile} no matching files for watch line\n  $self->{line}";
+              "In $self->{watchfile} no matching files for watch source\n  "
+              . $self->{watchSource}->{source};
             return undef;
         }
     }
@@ -211,9 +215,8 @@ sub http_upstream_url {
     if (@{ $self->downloadurlmangle }) {
         if (
             mangle(
-                $self->watchfile,     \$self->line,
-                'downloadurlmangle:', \@{ $self->downloadurlmangle },
-                \$upstream_url
+                $self->watchfile,               'downloadurlmangle:',
+                \@{ $self->downloadurlmangle }, \$upstream_url
             )
         ) {
             $self->status(1);
@@ -225,7 +228,7 @@ sub http_upstream_url {
 
 sub http_newdir {
     my ($https, $line, $site, $dir, $pattern, $dirversionmangle,
-        $watchfile, $lineptr, $download_version)
+        $watchfile, $download_version)
       = @_;
 
     my $downloader = $line->downloader;
@@ -377,9 +380,8 @@ sub html_search {
     # pagenmangle: should not abuse this slow operation
     if (
         mangle(
-            $self->watchfile, \$self->line,
-            'pagemangle:\n',  [@{ $self->pagemangle }],
-            \$content
+            $self->watchfile,         'pagemangle:\n',
+            [@{ $self->pagemangle }], \$content
         )
     ) {
         return undef;
@@ -489,9 +491,8 @@ sub parse_href {
 
         if (
             mangle(
-                $self->watchfile, \$self->line,
-                "$mangle:",       \@{ $self->$mangle },
-                \$mangled_version
+                $self->watchfile,     "$mangle:",
+                \@{ $self->$mangle }, \$mangled_version
             )
         ) {
             return ();
