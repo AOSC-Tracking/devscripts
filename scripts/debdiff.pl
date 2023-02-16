@@ -98,6 +98,8 @@ Valid options are:
                           format, apply the patch series and remove .pc
                           before comparison
    --no-apply-patches     Do not do so (default)
+   --no-check             Do not check signatures and checksums before
+                          unpacking (passed to dpkg-source)
 
 Default settings modified by devscripts configuration files:
 $modified_conf_msg
@@ -131,6 +133,7 @@ my $wdiff_source_control = 0;
 my $auto_ver_sort        = 0;
 my $unpack_tarballs      = 1;
 my $apply_patches        = 0;
+my $no_check             = 0;
 
 my $quiet = 0;
 
@@ -351,6 +354,9 @@ while (@ARGV) {
         shift;
     } elsif ($ARGV[0] =~ /^--no-?conf$/) {
         fatal "--no-conf is only acceptable as the first command-line option!";
+    } elsif ($ARGV[0] eq '--no-check') {
+        $no_check = 1;
+        shift;
     }
 
     # Not a recognised option
@@ -714,6 +720,9 @@ if ($type eq 'deb') {
         my @opts = ('-x');
         if ($dscformats[$i] eq '3.0 (quilt)' && !$apply_patches) {
             push @opts, '--skip-patches';
+        }
+        if ($no_check) {
+            push @opts, '--no-check';
         }
         my $diri = ${"dir$i"};
         eval {
