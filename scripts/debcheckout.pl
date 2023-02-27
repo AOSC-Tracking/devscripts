@@ -1197,6 +1197,8 @@ EOF
           if (defined($ENV{'DEBFULLNAME'}));
         system("cd $wcdir && git config user.email \"$ENV{'DEBEMAIL'}\"")
           if (defined($ENV{'DEBEMAIL'}));
+        system("cd $wcdir && git config user.signingKey \"$ENV{'DEB_SIGN_KEYID'}\"")
+          if (defined($ENV{'DEB_SIGN_KEYID'}));
         if (length $git_track) {
             my @heads;
             if ($git_track eq '*') {
