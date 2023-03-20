@@ -474,6 +474,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--no-run-autodep8", action="store_false", help="Don't run autodep8"
     )
+    parser.add_argument(
+        "--list-tests",
+        action="store_true",
+        help="List tests and exit (won't run the tests)",
+    )
     parser.set_defaults(run_autodep8=True)
     parser.add_argument(
         "--ignore-restrictions",
@@ -606,6 +611,12 @@ def run_tests(test_groups: list[TestGroup], options: argparse.Namespace) -> None
     sys.exit(n_fail > 0)
 
 
+def list_tests(test_groups):
+    for group in test_groups:
+        for test in group:
+            print(test.name)
+
+
 def main() -> None:
     options = parse_args()
     binary_packages = set()
@@ -638,6 +649,9 @@ def main() -> None:
                 binary_packages.add(para["Package"])
 
     test_groups = get_test_groups(binary_packages, build_depends, options.run_autodep8)
+    if options.list_tests:
+        list_tests(test_groups)
+        return
     run_tests(test_groups, options)
 
 
