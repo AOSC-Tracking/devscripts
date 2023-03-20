@@ -203,13 +203,10 @@ class TestCommand:
     def __init__(self, group, command):
         self.group = group
         self.command = command
+        self.name = command
 
     def __str__(self):
-        return self.command
-
-    @property
-    def name(self):
-        return str(self)
+        return self.name
 
     def get_command(self):
         return ["sh", "-c", self.command]
@@ -322,7 +319,7 @@ class TestGroup:
     def __init__(self):
         self.tests = []
         self.restrictions = frozenset()
-        self.features = frozenset()
+        self.features = {}
         self.depends = "@"
         self.tests_directory = "debian/tests"
         self._depends_checked = False
@@ -442,7 +439,8 @@ class TestGroup:
 
     def add_features(self, features):
         features = re.split(r"\s*,?\s+", features)
-        self.features = frozenset(features)
+        self.features = dict(f.split("=") for f in features)
+        self.tests[-1].name = self.features.get("test-name")
 
     def add_depends(self, depends):
         self.depends = depends
