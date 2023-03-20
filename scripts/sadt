@@ -431,11 +431,10 @@ class TestGroup:
             test.cleanup()
 
     def add_tests(self, tests):
-        tests = [Test(self, t) for t in re.split(r"\s*,?\s+", tests)]
-        self.tests = frozenset(tests)
+        self.tests = [Test(self, t) for t in re.split(r"\s*,?\s+", tests)]
 
     def add_test_command(self, test_command):
-        self.tests = frozenset([TestCommand(self, test_command)])
+        self.tests = [TestCommand(self, test_command)]
 
     def add_restrictions(self, restrictions):
         restrictions = re.split(r"\s*,?\s+", restrictions)
