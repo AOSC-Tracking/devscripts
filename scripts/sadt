@@ -315,6 +315,19 @@ class TestOptions:  # pylint: disable=too-few-public-methods
         self.skippable = False
 
 
+class TestNames:
+    counter = 0
+
+    @classmethod
+    def next(cls):
+        cls.counter += 1
+        return f"command{cls.counter}"
+
+    @classmethod
+    def prev(cls):
+        cls.counter -= 1
+
+
 class TestGroup:
     def __init__(self):
         self.tests = []
@@ -431,7 +444,9 @@ class TestGroup:
         self.tests = [Test(self, t) for t in re.split(r"\s*,?\s+", tests)]
 
     def add_test_command(self, test_command):
-        self.tests = [TestCommand(self, test_command)]
+        test = TestCommand(self, test_command)
+        test.name = TestNames.next()
+        self.tests = [test]
 
     def add_restrictions(self, restrictions):
         restrictions = re.split(r"\s*,?\s+", restrictions)
@@ -440,7 +455,10 @@ class TestGroup:
     def add_features(self, features):
         features = re.split(r"\s*,?\s+", features)
         self.features = dict(f.split("=") for f in features)
-        self.tests[-1].name = self.features.get("test-name")
+        test_name = self.features.get("test-name")
+        if test_name:
+            self.tests[-1].name = test_name
+            TestNames.prev()
 
     def add_depends(self, depends):
         self.depends = depends

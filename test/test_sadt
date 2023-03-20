@@ -97,4 +97,13 @@ test_run_specific_tests() {
     assertFalse "does not run test2" "grep '^test2:' $log"
 }
 
+test_list_tests() {
+    assertPasses run_sadt test-names --list-tests
+    assertEquals 4 "$(cat $log | wc -l)"
+    assertEquals "one" "$(sed -e '1!d' $log)"
+    assertEquals "two" "$(sed -e '2!d' $log)"
+    assertEquals "three" "$(sed -e '3!d' $log)"
+    assertEquals "command1" "$(sed -e '4!d' $log)"
+}
+
 . shunit2

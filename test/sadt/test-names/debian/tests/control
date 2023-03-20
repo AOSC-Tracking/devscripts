@@ -1,0 +1,9 @@
+Tests: one two
+Depends: bash
+
+Test-Command: true --version
+Depends: bash
+Features: test-name=three
+
+Test-Command: false --version || true
+Depends: bash
