@@ -53,7 +53,9 @@ GEN_MAN1S += \
 	reproducible-check.1 \
 	uscan.1 \
 
-all: $(SCRIPTS) $(GEN_MAN1S) $(CWRAPPERS) $(COMPLETION)
+PYTHON_VERSION_FILE = devscripts/__init__.py
+
+all: $(SCRIPTS) $(GEN_MAN1S) $(CWRAPPERS) $(COMPLETION) $(PYTHON_VERSION_FILE)
 
 scripts: $(SCRIPTS)
 
@@ -99,7 +101,10 @@ test_pl: $(PL_CHECKS)
 %.pl_check: %
 	perl -I ../lib -c $<; \
 
-test_py: $(VERSION_FILE)
+$(PYTHON_VERSION_FILE):
+	touch $@
+
+test_py: $(VERSION_FILE) $(PYTHON_VERSION_FILE)
 	$(foreach python,$(shell py3versions -r ../debian/control),$(python) setup.py test$(\n))
 
 debbisect.1: debbisect
