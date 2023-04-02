@@ -203,13 +203,10 @@ class TestCommand:
     def __init__(self, group, command):
         self.group = group
         self.command = command
+        self.name = command
 
     def __str__(self):
-        return self.command
-
-    @property
-    def name(self):
-        return str(self)
+        return self.name
 
     def get_command(self):
         return ["sh", "-c", self.command]
@@ -318,11 +315,24 @@ class TestOptions:  # pylint: disable=too-few-public-methods
         self.skippable = False
 
 
+class TestNames:
+    counter = 0
+
+    @classmethod
+    def next(cls):
+        cls.counter += 1
+        return f"command{cls.counter}"
+
+    @classmethod
+    def prev(cls):
+        cls.counter -= 1
+
+
 class TestGroup:
     def __init__(self):
         self.tests = []
         self.restrictions = frozenset()
-        self.features = frozenset()
+        self.features = {}
         self.depends = "@"
         self.tests_directory = "debian/tests"
         self._depends_checked = False
@@ -431,11 +441,12 @@ class TestGroup:
             test.cleanup()
 
     def add_tests(self, tests):
-        tests = [Test(self, t) for t in re.split(r"\s*,?\s+", tests)]
-        self.tests = frozenset(tests)
+        self.tests = [Test(self, t) for t in re.split(r"\s*,?\s+", tests)]
 
     def add_test_command(self, test_command):
-        self.tests = frozenset([TestCommand(self, test_command)])
+        test = TestCommand(self, test_command)
+        test.name = TestNames.next()
+        self.tests = [test]
 
     def add_restrictions(self, restrictions):
         restrictions = re.split(r"\s*,?\s+", restrictions)
@@ -443,7 +454,11 @@ class TestGroup:
 
     def add_features(self, features):
         features = re.split(r"\s*,?\s+", features)
-        self.features = frozenset(features)
+        self.features = dict(f.split("=") for f in features)
+        test_name = self.features.get("test-name")
+        if test_name:
+            self.tests[-1].name = test_name
+            TestNames.prev()
 
     def add_depends(self, depends):
         self.depends = depends
@@ -473,6 +488,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--no-run-autodep8", action="store_false", help="Don't run autodep8"
+    )
+    parser.add_argument(
+        "--list-tests",
+        action="store_true",
+        help="List tests and exit (won't run the tests)",
     )
     parser.set_defaults(run_autodep8=True)
     parser.add_argument(
@@ -606,6 +626,12 @@ def run_tests(test_groups: list[TestGroup], options: argparse.Namespace) -> None
     sys.exit(n_fail > 0)
 
 
+def list_tests(test_groups):
+    for group in test_groups:
+        for test in group:
+            print(test.name)
+
+
 def main() -> None:
     options = parse_args()
     binary_packages = set()
@@ -638,6 +664,9 @@ def main() -> None:
                 binary_packages.add(para["Package"])
 
     test_groups = get_test_groups(binary_packages, build_depends, options.run_autodep8)
+    if options.list_tests:
+        list_tests(test_groups)
+        return
     run_tests(test_groups, options)
 
 
