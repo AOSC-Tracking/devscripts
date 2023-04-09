@@ -35,6 +35,14 @@ trying to migrate.
 .RB ( \-\-no-autopkgtests
 can be used to override GREP_EXCUSES_AUTOPKGTESTS.)
 .TP
+.BR \-\-autopkgtests-ignore " \fIPACKAGE\fR",...
+Ignore autopkgtest failures where the failing tests are
+in source package
+.IR PACKAGE .
+This can be useful if that package is maintained by someone else
+and the test failure is their problem,
+but they're not dealing with it.
+.TP
 .B \-\-no\-autoremovals
 Investigate and show only testing propagation excuses, not autoremovals.
 .TP

@@ -43,6 +43,7 @@ END
 open DEBUG, ">/dev/null" or die $!;
 my $do_autoremovals = 1;
 my $do_autopkgtests;
+my %autopkgtests_ignore;
 
 my $term_size_broken;
 
@@ -97,6 +98,8 @@ Options:
   --wipnity, -w       Check <https://qa.debian.org/excuses.php>.  A package
                       name must be given when using this option.
   --autopkgtests      Investigate and show autopkgtest (ci.debian.net) failures
+  --autopkgtests-ignore PACKAGE[,...]
+                      Ignore autopkgtest failures due to source package PACKAGE
   --no-autoremovals   Do not investigate and report autoremovals
   --experimental, -e  Print pseudo-excuses for experimental
   --help              Show this help
@@ -207,6 +210,14 @@ while (@ARGV and $ARGV[0] =~ /^-/) {
     if ($ARGV[0] eq '--no-autopkgtests') { $do_autopkgtests = 0; shift; next; }
     if ($ARGV[0] eq '--help')            { usage();        exit 0; }
     if ($ARGV[0] eq '--version')         { print $version; exit 0; }
+    if ($ARGV[0] eq '--autopkgtests-ignore') {
+      shift;
+      my $ignores = shift @ARGV;
+      defined $ignores or die
+"$progname: missing value for --autopkgtests-ignore\n";
+      $autopkgtests_ignore{$_}++ foreach split /,/, $ignores;
+      next;
+    }
     if ($ARGV[0] =~ /^--no-?conf$/) {
         die
 "$progname: $ARGV[0] is only acceptable as the first command-line option!\n";
@@ -396,6 +407,7 @@ if ($do_autopkgtests) {
     $wantpkgs{ $_->[0] }++ foreach @$pkgs;
 
     for my $source (@{ $excuses->{sources} }) {
+        next if $autopkgtests_ignore{$source->{'item-name'}};
         my $autopkgtests = $source->{'policy_info'}{'autopkgtest'};
         foreach my $k (sort keys %$autopkgtests) {
             $k =~ m{/} or next;
