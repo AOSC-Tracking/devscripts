@@ -3,7 +3,7 @@ use Test::More;
 use strict;
 
 SKIP: {
-    eval "use JSON";
+    eval "use JSON::MaybeXS";
     skip "JSON isn't available" if ($@);
     use_ok('Devscripts::JSONCache');
 

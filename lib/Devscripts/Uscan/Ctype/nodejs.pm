@@ -3,7 +3,7 @@ package Devscripts::Uscan::Ctype::nodejs;
 use strict;
 
 use Moo;
-use JSON;
+use JSON::MaybeXS;
 use Devscripts::Uscan::Output;
 
 has dir => (is => 'ro');

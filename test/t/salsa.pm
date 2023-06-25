@@ -46,7 +46,9 @@
 
             my ($status, $content)
               = $sub->([$method, $url, $options], @captures);
-            $content = JSON::to_json($content) if ref $content;
+            local $@ = '';
+            eval    { $content = JSON::MaybeXS->new->encode($content) if ref $content; };
+            if ($@) { $content = JSON::to_json($content) if ref $content; }
 
             return {
                 status  => $status,
@@ -143,7 +145,10 @@ sub api {
         },
         # Projects
         POST => qr{^projects$} => sub {
-            my $content = JSON::from_json($_[0]->[2]->{content});
+            my $content;
+            local $@ = '';
+            eval    { $content = JSON::MaybeXS->new->decode($_[0]->[2]->{content}); };
+            if ($@) { $content = JSON::from_json($_[0]->[2]->{content}); }
             mkdir "$gitdir/me/$content->{path}";
             $ENV{"GIT_CONFIG_NOGLOBAL"} = 1;
             print
@@ -200,7 +205,10 @@ sub api {
         PUT => qr{^projects/(\d+)} => sub {
             my ($req, $id) = @_;
             return 404 unless ($_ = $projects[$id - 1]);
-            my $content = JSON::from_json($req->[2]->{content});
+            my $content;
+            local $@ = '';
+            eval    { $content = JSON::MaybeXS->new->decode($req->[2]->{content}); };
+            if ($@) { $content = JSON::from_json($req->[2]->{content}); }
             foreach my $k (keys %$content) {
                 $_->{$k} = $content->{$k};
             }
@@ -209,7 +217,10 @@ sub api {
         POST => qr{^projects/(\d+)/hooks} => sub {
             my ($req, $id) = @_;
             return 404 unless ($_ = $projects[$id - 1]);
-            my $content = JSON::from_json($req->[2]->{content});
+            my $content;
+            local $@ = '';
+            eval    { $content = JSON::MaybeXS->new->decode($req->[2]->{content}); };
+            if ($@) { $content = JSON::from_json($req->[2]->{content}); }
             push @{ $_->{hooks} }, $content;
             return 200, {};
         },

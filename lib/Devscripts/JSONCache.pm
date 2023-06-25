@@ -1,7 +1,7 @@
 package Devscripts::JSONCache;
 
 use strict;
-use JSON;
+use JSON::MaybeXS;
 use Moo;
 
 has file => (is => 'rw', required => 1);
@@ -15,7 +15,7 @@ sub save_sec {
     my $tmp = umask;
     umask 0177;
     open(my $fh, '>', $self->file) or ($self->saved(1) and die $!);
-    print $fh JSON::to_json($obj);
+    print $fh JSON()->new->encode($obj);
     close $fh;
     umask $tmp;
 }
@@ -26,7 +26,7 @@ sub data {
     my $res;
     if (-r $self->file) {
         open(F, $self->file) or ($self->saved(1) and die $!);
-        $res = JSON::from_json(join('', <F>) || "{}");
+        $res = JSON()->new->decode(join('', <F>) || "{}");
         close F;
     } else {
         $self->save_sec({});
