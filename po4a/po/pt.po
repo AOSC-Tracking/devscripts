@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: devscripts 2.22.2\n"
-"POT-Creation-Date: 2023-04-05 11:18+0200\n"
+"POT-Creation-Date: 2023-07-05 21:37+0200\n"
 "PO-Revision-Date: 2022-09-04 23:47+0100\n"
 "Last-Translator: Américo Monteiro <a_monteiro@gmx.com>\n"
 "Language-Team: Portuguese <>\n"
@@ -7105,10 +7105,10 @@ msgstr "B<--bpo>"
 #. type: Plain text
 #: ../scripts/debchange.1:265
 msgid ""
-"Increment the Debian release number for an upload to bullseye-backports, and "
+"Increment the Debian release number for an upload to bookworm-backports, and "
 "add a backport upload changelog comment."
 msgstr ""
-"Incrementa o número de lançamento Debian para um envio para bullseye-"
+"Incrementa o número de lançamento Debian para um envio para bookworm-"
 "backports, e adiciona um comentário de envio backport ao registo de "
 "alterações."
 

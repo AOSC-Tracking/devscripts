@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2023-04-05 11:18+0200\n"
+"POT-Creation-Date: 2023-07-05 21:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5813,7 +5813,7 @@ msgstr ""
 #. type: Plain text
 #: ../scripts/debchange.1:265
 msgid ""
-"Increment the Debian release number for an upload to bullseye-backports, and "
+"Increment the Debian release number for an upload to bookworm-backports, and "
 "add a backport upload changelog comment."
 msgstr ""
 
