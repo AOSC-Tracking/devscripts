@@ -1,3 +1,10 @@
+devscripts (2.23.5~bpo11+1) bullseye-backports-sloppy; urgency=medium
+
+  * Team upload.
+  * Rebuild for bullseye-backports-sloppy.
+
+ -- Roger Shimizu <rosh@debian.org>  Sat, 05 Aug 2023 21:46:33 -0700
+
 devscripts (2.23.5) unstable; urgency=medium
 
   [ Benjamin Drung ]
