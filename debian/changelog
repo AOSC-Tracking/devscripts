@@ -14,6 +14,8 @@ devscripts (2.23.6) unstable; urgency=medium
   [ Yadd ]
   * fix salsa test (Closes: #1038486)
   * add dependency to libjson-perl
+  * salsa:
+    + add --retry-failed-pipelines option
 
   [ gregor herrmann ]
   * test/t/salsa.pm: use JSON (Closes: #1038486)
