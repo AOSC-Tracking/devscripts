@@ -1,3 +1,16 @@
+devscripts (2.23.6) unstable; urgency=medium
+
+  * Team upload
+
+  [ Yadd ]
+  * fix salsa test (Closes: #1038486)
+  * add dependency to libjson-perl
+
+  [ gregor herrmann ]
+  * test/t/salsa.pm: use JSON (Closes: #1038486)
+
+ -- Yadd <yadd@debian.org>  Wed, 23 Aug 2023 07:51:13 +0400
+
 devscripts (2.23.5~bpo11+1) bullseye-backports-sloppy; urgency=medium
 
   * Team upload.
