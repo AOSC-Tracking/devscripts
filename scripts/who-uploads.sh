@@ -23,6 +23,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
@@ -167,21 +169,21 @@ while [ "$1" ]; do
 	if [ -f "$1" ]; then
 	    GPG_KEYRINGS=("${GPG_KEYRINGS[@]}" "--keyring" "$1")
 	else
-	    echo "Could not find keyring $1, skipping" >&2
+	    error "Could not find keyring $1, skipping"
 	fi
 	;;
     --no-default-keyrings)
 	WHOUPLOADS_KEYRINGS=
 	;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --date) WANT_DATE=yes ;;
     --no-date|--nodate) WANT_DATE=no ;;
     --help|-h) usage; exit 0 ;;
     --version) version; exit 0 ;;
     --)	shift; break ;;
-    *) echo "$PROGNAME: bug in option parser, sorry!" >&2 ; exit 1 ;;
+    *) error "bug in option parser, sorry!"; exit 1 ;;
     esac
     shift
 done
@@ -193,7 +195,7 @@ for keyring in $WHOUPLOADS_KEYRINGS; do
     if [ -f "$keyring" ]; then
 	GPG_DEFAULT_KEYRINGS=("${GPG_DEFAULT_KEYRINGS[@]}" "--keyring" "$keyring")
     elif [ -n "$keyring" ]; then
-	echo "Could not find keyring $keyring, skipping it" >&2
+	error "Could not find keyring $keyring, skipping it"
     fi
 done
 

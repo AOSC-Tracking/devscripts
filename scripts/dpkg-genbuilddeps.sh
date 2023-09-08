@@ -3,6 +3,8 @@ set -e
 
 PROGNAME=${0##*/}
 
+. @DATA_DIR@/devscripts.sh
+
 if [ $# -gt 0 ]; then
     case $1 in
 	-h|--help)
@@ -25,15 +27,15 @@ EOF
 fi
 
 if ! [ -x debian/rules ]; then
-    echo "$PROGNAME must be run in the source package directory" >&2
+    error "must be run in the source package directory"
     exit 1
 fi
 
 if ! dpkg -L build-essential > /dev/null 2>&1
 then
-    echo "You must have the build-essential package installed to use $PROGNAME" >&2
-    echo "You can try running the dpkg-depcheck program directly as:" >&2
-    echo "dpkg-depcheck --all dpkg-buildpackage -us -uc -b -rfakeroot $*" >&2
+    echo "You must have the build-essential package installed to use $PROGNAME
+You can try running the dpkg-depcheck program directly as:
+dpkg-depcheck --all dpkg-buildpackage -us -uc -b -rfakeroot $*" >&2
     exit 1
 fi
 

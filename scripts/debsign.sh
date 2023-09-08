@@ -23,6 +23,8 @@
 # Abort if anything goes wrong
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 PRECIOUS_FILES=0
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
@@ -40,8 +42,8 @@ trap cleanup_tmpdir EXIT
 mksigningdir() {
     if [ -z "$signingdir" ]; then
 	signingdir="$(mktemp -dt debsign.XXXXXXXX)" || {
-	    echo "$PROGNAME: Can't create temporary directory" >&2
-	    echo "Aborting..." >&2
+	    error "Can't create temporary directory
+Aborting..."
 	    exit 1
 	}
     fi
@@ -50,8 +52,8 @@ mksigningdir() {
 mkremotefilesdir() {
     if [ -z "$remotefilesdir" ]; then
 	remotefilesdir="$(mktemp -dt debsign.XXXXXXXX)" || {
-	    echo "$PROGNAME: Can't create temporary directory" >&2
-	    echo "Aborting..." >&2
+	    error "Can't create temporary directory
+Aborting..."
 	    exit 1
 	}
     fi
@@ -105,7 +107,7 @@ temp_filename() {
 
     if ! [ -w "$(dirname "$1")" ]; then
 	filename=$(mktemp -t "$(basename "$1").$2.XXXXXXXXXX") || {
-	    echo "$PROGNAME: Unable to create temporary file; aborting" >&2
+	    error "Unable to create temporary file; aborting"
 	    exit 1
 	}
     else
@@ -131,7 +133,7 @@ movefile() {
 cleanup_tmpdir() {
     if [ -n "$remotefilesdir" ] && [ -d "$remotefilesdir" ]; then
 	if [ "$PRECIOUS_FILES" -gt 0 ]; then
-	    echo "$PROGNAME: aborting with $PRECIOUS_FILES signed files in $remotefilesdir" >&2
+	    error "aborting with $PRECIOUS_FILES signed files in $remotefilesdir"
 	    # Only produce the warning once...
 	    PRECIOUS_FILES=0
 	else
@@ -148,7 +150,7 @@ cleanup_tmpdir() {
 mustsetvar() {
     if [ "x$2" = x ]
     then
-	echo >&2 "$PROGNAME: unable to determine $3"
+	error "unable to determine $3"
 	exit 1
     else
 	# echo "$PROGNAME: $3 is $2"
@@ -182,7 +184,7 @@ signfile() {
 		--armor --textmode --output "$ASCII_SIGNED_FILE"\
 		"$UNSIGNED_FILE" || \
 	    { SAVESTAT=$?
-	      echo "$PROGNAME: $signcommand error occurred!  Aborting...." >&2
+	      error "$signcommand error occurred!  Aborting..."
 	      stty $savestty 2>/dev/null || true
 	      exit $SAVESTAT
 	    }
@@ -192,7 +194,7 @@ signfile() {
 		--armor --textmode --output "$ASCII_SIGNED_FILE" \
 		"$UNSIGNED_FILE" || \
 	    { SAVESTAT=$?
-	      echo "$PROGNAME: $signcommand error occurred!  Aborting...." >&2
+	      error "$signcommand error occurred!  Aborting..."
 	      stty $savestty 2>/dev/null || true
 	      exit $SAVESTAT
 	    }
@@ -363,7 +365,7 @@ do
 	    debsdir_warning="could not find directory $opt_debsdir!"
 	    ;;
 	--no-conf|--noconf)
-		echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+		error "$1 is only acceptable as the first command-line option!"
 		exit 1 ;;
 	-h|--help)
 		usage; exit 0 ;;
@@ -377,17 +379,17 @@ done
 debsdir=${opt_debsdir:-$debsdir}
 
 if [ -z "$signcommand" ]; then
-    echo "Could not find a signing program!" >&2
+    error "Could not find a signing program!"
     exit 1
 fi
 
 if echo "${signkey}" | grep -E -qs '^(0x)?[a-zA-Z0-9]{8}$'; then
-    echo "Refusing to sign with short key ID '$signkey'!" >&2
+    error "Refusing to sign with short key ID '$signkey'!"
     exit 1
 fi
 
 if echo "${signkey}" | grep -E -qs '^(0x)?[a-zA-Z0-9]{16}$'; then
-    echo "long key IDs are discouraged; please use key fingerprints instead" >&2
+    error "long key IDs are discouraged; please use key fingerprints instead"
 fi
 
 ensure_local_copy() {
@@ -405,7 +407,7 @@ ensure_local_copy() {
 
     if [ ! -f "$file" -o ! -r "$file" ]
     then
-	echo "$PROGNAME: Can't find or can't read $type file $file!" >&2
+	error "Can't find or can't read $type file $file!"
 	exit 1
     fi
 }
@@ -417,7 +419,7 @@ fixup_control() {
     local child="$4"
     local parent="$5"
     test -r "$child" || {
-	echo "$PROGNAME: Can't read .$childtype file $child!" >&2
+	error "Can't read .$childtype file $child!"
 	return 1
     }
 
@@ -495,7 +497,7 @@ withtempfile() {
 	movefile "$temp_file" "$mainfile"
     else
 	rm "$temp_file"
-	echo "$PROGNAME: Error processing .$filetype file (see above)" >&2
+	error "Error processing .$filetype file (see above)"
 	exit 1
     fi
 }
@@ -519,7 +521,7 @@ maybesign_dsc() {
     local dsc="$3"
 
     if check_already_signed "$dsc" dsc; then
-	echo "Leaving current signature unchanged." >&2
+	error "Leaving current signature unchanged."
 	return
     fi
 
@@ -539,7 +541,7 @@ maybesign_buildinfo() {
     local dsc="$4"
 
     if check_already_signed "$buildinfo" "buildinfo"; then
-       echo "Leaving current signature unchanged." >&2
+       error "Leaving current signature unchanged."
        return
     fi
 
@@ -565,7 +567,7 @@ maybesign_changes() {
     local dsc="$5"
 
     if check_already_signed "$changes" "changes"; then
-	echo "Leaving current signature unchanged." >&2
+	error "Leaving current signature unchanged."
 	return
     fi
 
@@ -643,7 +645,7 @@ dosigning() {
     then
 	ensure_local_copy "$remotehost" "$remotecommands" "$commands" commands
 	check_already_signed "$commands" commands && {
-	    echo "Leaving current signature unchanged." >&2
+	    error "Leaving current signature unchanged."
 	    return
 	}
 
@@ -675,9 +677,8 @@ dosigning() {
                  next if /^\s*$/;
                  if (/./) { die ".commands file: extra stuff after Commands field!\n"; }
               }' $commands || {
-	echo "$PROGNAME: .commands file appears to be invalid. see:
-ftp://ftp.upload.debian.org/pub/UploadQueue/README
-for valid format" >&2;
+	error ".commands file appears to be invalid. For valid format, see:
+ftp://ftp.upload.debian.org/pub/UploadQueue/README"
 	exit 1; }
 
 	if [ -n "$maint" ]
@@ -782,15 +783,15 @@ case $# in
     0)	# We have to parse debian/changelog to find the current version
 	# check sanity of debsdir
 	if ! [ -d "$debsdir" ]; then
-	    echo "$PROGNAME: $debsdir_warning" >&2
+	    error "$debsdir_warning"
 	    exit 1
 	fi
 	if [ -n "$remotehost" ]; then
-	    echo "$PROGNAME: Need to specify a remote file location when giving -r!" >&2
+	    error "Need to specify a remote file location when giving -r!"
 	    exit 1
 	fi
 	if [ ! -r debian/changelog ]; then
-	    echo "$PROGNAME: Must be run from top of source dir or a .changes file given as arg" >&2
+	    error "Must be run from top of source dir or a .changes file given as arg"
 	    exit 1
 	fi
 
@@ -820,16 +821,16 @@ case $# in
 	    # TODO: dpkg-cross does not yet do buildinfo, so don't worry about it here
 	    if [ -z "$multiarch" ]; then
 		if [ -n "$changes" ]; then
-		    echo "$PROGNAME: could not find normal .changes file but found multiarch file:" >&2
-		    echo "  $changes" >&2
-		    echo "Using this changes file instead." >&2
+		    error "could not find normal .changes file but found multiarch file:
+  '$changes'
+Using this changes file instead."
 		else
-		    echo "$PROGNAME: Can't find or can't read changes file $changes!" >&2
+		    error "Can't find or can't read changes file '$changes'!"
 		    exit 1
 		fi
 	    elif [ -n "$multiarch" -a -z "$changes" ]; then
-		echo "$PROGNAME: could not find any multiarch .changes file with name" >&2
-		echo "$debsdir/${package}_${sversion}_*.changes" >&2
+		error "could not find any multiarch .changes file with name
+'$debsdir/${package}_${sversion}_*.changes'"
 		exit 1
 	    fi
 	fi
@@ -857,7 +858,7 @@ case $# in
 		    commands=$1
 		    ;;
 		*)
-		    echo "$PROGNAME: Only a .changes, .buildinfo, .dsc or .commands file is allowed as argument!" >&2
+		    error "Only a .changes, .buildinfo, .dsc or .commands file is allowed as argument!"
 		    exit 1 ;;
 	    esac
 	    get_dirname "$1" remotedir

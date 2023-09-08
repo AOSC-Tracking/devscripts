@@ -44,6 +44,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
@@ -100,7 +102,7 @@ GNU General Public License, version 2 or later."
 mustsetvar() {
     if [ "x$2" = x ]
     then
-	echo >&2 "$PROGNAME: unable to determine $3"
+	error "unable to determine $3"
 	exit 1
     else
 	# echo "$PROGNAME: $3 is $2"
@@ -236,14 +238,14 @@ while [ "$1" ]; do
     --no-symlink|--nosymlink)
 	UUPDATE_SYMLINK_ORIG=no ;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --verbose)
 	UUPDATE_VERBOSE=yes ;;
     --help) usage; exit 0 ;;
     --version) version; exit 0 ;;
     --)	shift; break ;;
-    *) echo "$PROGNAME: bug in option parser, sorry!" >&2 ; exit 1 ;;
+    *) error "bug in option parser, sorry!"; exit 1 ;;
     esac
     shift
 done
@@ -251,25 +253,25 @@ done
 if [ "$OPMODE" = 1 ]; then
     # --patch mode
     if [ $# -ne 0 ]; then
-        echo "$PROGNAME: additional archive name/version number is not allowed with --patch" >&2
-	echo "$PROGNAME: Run $PROGNAME --help for usage information" >&2
+        error "additional archive name/version number is not allowed with --patch"
+        echo "Run $PROGNAME --help for usage information" >&2
         exit 1
     fi
 elif [ "$OPMODE" = 2 ]; then
     # old "uupdate" used in the version=3 watch file
     case $# in
-    0) echo "$PROGNAME: no archive given" >&2 ; exit 1 ;;
+    0) error "no archive given"; exit 1 ;;
     1) ARCHIVE="$1" ;;
     2) ARCHIVE="$1"; NEW_VERSION="$2" ;;
-    *) echo "$PROGNAME: too many non-option arguments" >&2
-       echo "$PROGNAME: Run $PROGNAME --help for usage information" >&2
+    *) error "too many non-option arguments"
+       echo "Run $PROGNAME --help for usage information" >&2
        exit 1 ;;
     esac
 else
     # new "uupdate -f ..." used in the version=4 watch file
     if [ $# -ne 0 ]; then
-        echo "$PROGNAME: additional archive name/version number is not allowed with --component" >&2
-	echo "$PROGNAME: Run $PROGNAME --help for usage information" >&2
+        error "additional archive name/version number is not allowed with --component"
+        echo "Run $PROGNAME --help for usage information" >&2
         exit 1
     fi
 fi
@@ -277,8 +279,8 @@ fi
 # Get Parameters from current source archive
 
 if [ ! -f debian/changelog ]; then
-    echo "$PROGNAME: cannot find debian/changelog." >&2
-    echo "$PROGNAME: Are you in the top directory of the source tree?" >&2
+    error "cannot find debian/changelog.
+Are you in the top directory of the source tree?"
     exit 1
 fi
 
@@ -291,26 +293,26 @@ eval $(echo "$VERSION" | perl -ne '/^(?:(\d+):)?(.*)/; print "SVERSION=$2\nEPOCH
 
 if [ -n "$UUPDATE_VERBOSE" ]; then
     if [ "$OPMODE" = 1 ]; then
-    echo "$PROGNAME: PATCH       = \"$PATCH\" is the name of the patch file" >&2
+    error "PATCH       = \"$PATCH\" is the name of the patch file"
     fi
     if [ "$OPMODE" = 2 ]; then
-    echo "$PROGNAME: ARCHIVE     = \"$ARCHIVE\" is the name of the next tarball" >&2
-    echo "$PROGNAME: NEW_VERSION = \"$NEW_VERSION\" is the next pristine tarball version" >&2
+    error "ARCHIVE     = \"$ARCHIVE\" is the name of the next tarball"
+    error "NEW_VERSION = \"$NEW_VERSION\" is the next pristine tarball version"
     fi
-    echo "$PROGNAME: PACKAGE     = \"$PACKAGE\" is in the top of debian/changelog" >&2
-    echo "$PROGNAME: VERSION     = \"$VERSION\" is in the top of debian/changelog" >&2
-    echo "$PROGNAME: EPOCH       = \"$EPOCH\" is epoch part of \$VERSION" >&2
-    echo "$PROGNAME: SVERSION    = \"$SVERSION\" is w/o-epoch part of \$VERSION" >&2
+    error "PACKAGE     = \"$PACKAGE\" is in the top of debian/changelog"
+    error "VERSION     = \"$VERSION\" is in the top of debian/changelog"
+    error "EPOCH       = \"$EPOCH\" is epoch part of \$VERSION"
+    error "SVERSION    = \"$SVERSION\" is w/o-epoch part of \$VERSION"
 fi
 
 UVERSION=$(expr "$SVERSION" : '\(.*\)-[0-9a-zA-Z.+~]*$')
 if [ -z "$UVERSION" ]; then
-    echo "$PROGNAME: a native Debian package cannot take upstream updates" >&2
+    error "a native Debian package cannot take upstream updates"
     exit 1
 fi
 
 if [ -n "$UUPDATE_VERBOSE" ]; then
-    echo "$PROGNAME: UVERSION    = \"$UVERSION\" the upstream portion w/o-epoch of \$VERSION" >&2
+    error "UVERSION    = \"$UVERSION\" the upstream portion w/o-epoch of \$VERSION"
 fi
 
 # Save pwd before we goes walkabout
@@ -323,7 +325,7 @@ if [ "$OPMODE" = 1 ]; then
     case "$PATCH" in
 	/*)
 	    if [ ! -r "$PATCH" ]; then
-		echo "$PROGNAME: cannot read patch file $PATCH!  Aborting." >&2
+		error "cannot read patch file '$PATCH'!  Aborting."
 		exit 1
 	    fi
 	    case "$PATCH" in
@@ -336,7 +338,7 @@ if [ "$OPMODE" = 1 ]; then
 	    ;;
 	*)
 	    if [ ! -r "$OPWD/$PATCH" -a ! -r "../$PATCH" ]; then
-		echo "$PROGNAME: cannot read patch file $PATCH!  Aborting." >&2
+		error "cannot read patch file '$PATCH'!  Aborting."
 		exit 1
 	    fi
 	    case "$PATCH" in
@@ -387,8 +389,8 @@ if [ "$OPMODE" = 1 ]; then
 	NEW_VERSION=$(echo "$X" |
 		perl -ne 's/\.diff$//; /'"$MPATTERN"'/ && print $1')
 	if [ -z "$NEW_VERSION" ]; then
-	    echo "$PROGNAME: new version number not recognized from given filename" >&2
-	    echo "$PROGNAME: Please run $PROGNAME with the -v option" >&2
+	    error "new version number not recognized from given filename"
+            echo "Please run $PROGNAME with the -v option" >&2
 	    exit 1
 	fi
 
@@ -407,18 +409,18 @@ if [ "$OPMODE" = 1 ]; then
 
     # Sanity check
     if [ -z "$BADVERSION" ] && dpkg --compare-versions "$NEW_VERSION-$SUFFIX" le "$VERSION"; then
-	echo "$PROGNAME: new version $NEW_VERSION-$SUFFIX <= current version $VERSION; aborting!" >&2
+	error "new version $NEW_VERSION-$SUFFIX <= current version $VERSION; aborting!"
 	exit 1
     fi
 
     if [ -e "../$PACKAGE-$SNEW_VERSION" ]; then
-	echo "$PROGNAME: $PACKAGE-$SNEW_VERSION already exists in the parent directory!" >&2
-	echo "$PROGNAME: Aborting...." >&2
+	error "$PACKAGE-$SNEW_VERSION already exists in the parent directory!
+Aborting..."
 	exit 1
     fi
     if [ -e "../$PACKAGE-$SNEW_VERSION.orig" ]; then
-	echo "$PROGNAME: $PACKAGE-$SNEW_VERSION.orig already exists in the parent directory!" >&2
-	echo "$PROGNAME: Aborting...." >&2
+	error "$PACKAGE-$SNEW_VERSION.orig already exists in the parent directory!
+Aborting...."
 	exit 1
     fi
 
@@ -436,22 +438,22 @@ if [ "$OPMODE" = 1 ]; then
 	OLDARCHIVE="${PACKAGE}_$UVERSION.orig.tar.xz"
 	OLDARCHIVETYPE=xz
     else
-	echo "$PROGNAME: can't find/read ${PACKAGE}_$UVERSION.orig.tar.{gz|bz2|lzma|xz}" >&2
-	echo "$PROGNAME: in the parent directory!" >&2
-	echo "$PROGNAME: Aborting...." >&2
+	error "can't find/read ${PACKAGE}_$UVERSION.orig.tar.{gz|bz2|lzma|xz}
+in the parent directory!
+Aborting..."
 	exit 1
     fi
 
     # Clean package
     if [ -n "$UUPDATE_ROOTCMD" ]; then
 	debuild -r"$UUPDATE_ROOTCMD" clean || {
-	    echo "$PROGNAME: couldn't run  debuild -r$UUPDATE_ROOTCMD clean successfully." >&2
-	    echo "$PROGNAME: Aborting...." >&2
+	    error "couldn't run  debuild -r$UUPDATE_ROOTCMD clean successfully.
+Aborting..."
 	    exit 1
 	}
     else debuild clean || {
-	    echo "$PROGNAME: couldn't run  debuild -r$UUPDATE_ROOTCMD clean successfully." >&2
-	    echo "$PROGNAME: Aborting...." >&2
+	    error "couldn't run  debuild -r$UUPDATE_ROOTCMD clean successfully.
+Aborting..."
 	    exit 1
 	}
     fi
@@ -461,37 +463,37 @@ if [ "$OPMODE" = 1 ]; then
 
     # Unpacking .orig.tar.gz is not quite trivial any longer ;-)
     TEMP_DIR=$(mktemp -d uupdate.XXXXXXXX) || {
-	echo "$PROGNAME: can't create temporary directory;" >&2
-	echo "$PROGNAME: aborting..." >&2
+	error "can't create temporary directory;
+Aborting..."
 	exit 1
     }
     cd $(pwd)/$TEMP_DIR
     if [ "$OLDARCHIVETYPE" = gz ]; then
 	tar zxf ../$OLDARCHIVE || {
-	    echo "$PROGNAME: can't untar $OLDARCHIVE;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "can't untar $OLDARCHIVE;
+Aborting..."
 	    exit 1
 	}
     elif [ "$OLDARCHIVETYPE" = bz2 ]; then
 	tar --bzip2 -xf ../$OLDARCHIVE || {
-	    echo "$PROGNAME: can't untar $OLDARCHIVE;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "can't untar $OLDARCHIVE;
+Aborting.."
 	    exit 1
 	}
     elif [ "$OLDARCHIVETYPE" = lzma ]; then
 	tar --lzma -xf ../$OLDARCHIVE || {
-	    echo "$PROGNAME: can't untar $OLDARCHIVE;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "can't untar $OLDARCHIVE;
+Aborting..."
 	    exit 1
 	}
     elif [ "$OLDARCHIVETYPE" = xz ]; then
 	tar --xz -xf ../$OLDARCHIVE || {
-	    echo "$PROGNAME: can't untar $OLDARCHIVE;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "can't untar $OLDARCHIVE;
+Aborting..."
 	    exit 1
 	}
     else
-	echo "$PROGNAME: internal error: unknown OLDARCHIVETYPE: $OLDARCHIVETYPE" >&2
+	error "internal error: unknown OLDARCHIVETYPE: $OLDARCHIVETYPE"
 	exit 1
     fi
 
@@ -506,8 +508,8 @@ if [ "$OPMODE" = 1 ]; then
 
     cd $(pwd)/$PACKAGE-$UVERSION.orig
     if ! $CATPATCH > /dev/null; then
-	echo "$PROGNAME: can't run $CATPATCH;" >&2
-	echo "$PROGNAME: aborting..." >&2
+	error "can't run $CATPATCH;
+Aborting..."
 	exit 1
     fi
     if $CATPATCH | patch -sp1; then
@@ -519,10 +521,10 @@ if [ "$OPMODE" = 1 ]; then
 	if $CATPATCH | patch -sp1; then
 	    echo "Success. The supplied diffs worked fine on the Debian sources."
 	else
-	    echo "$PROGNAME: the diffs supplied did not apply cleanly!" >&2
+	    error "the diffs supplied did not apply cleanly!"
 	    X=$(find . -name "*.rej" -printf "../$PACKAGE-$SNEW_VERSION/%P\n")
 	    if [ -n "$X" ]; then
-		echo "Rejected diffs are in $X" >&2
+		error "Rejected diffs are in $X"
 	    fi
 	    STATUS=1
 	fi
@@ -536,7 +538,7 @@ if [ "$OPMODE" = 1 ]; then
 	echo "$PROGNAME: Do a \"cd ../$PACKAGE-$SNEW_VERSION\" to see the new package"
 	exit
     else
-	echo "$PROGNAME: patch failed to apply to original sources $UVERSION" >&2
+	error "patch failed to apply to original sources $UVERSION"
 	cd $(pwd)/..
 	rm -rf $PACKAGE-$UVERSION.orig
 	exit 1
@@ -545,13 +547,13 @@ elif [ "$OPMODE" = 2 ]; then
 # This is an original sourcearchive
     # old "uupdate" used in the version=3 watch file
     if [ "$ARCHIVE" = "" ]; then
-	echo "$PROGNAME: upstream source archive not specified" >&2
+	error "upstream source archive not specified"
 	exit 1
     fi
     case "$ARCHIVE" in
 	/*)
 	    if [ ! -r "$ARCHIVE" ]; then
-		echo "$PROGNAME: cannot read archive file $ARCHIVE!  Aborting." >&2
+		error "cannot read archive file '$ARCHIVE'!  Aborting."
 		exit 1
 	    fi
 	    ARCHIVE_PATH="$ARCHIVE"
@@ -564,7 +566,7 @@ elif [ "$OPMODE" = 2 ]; then
 	    elif [ -r "$OPWD/$ARCHIVE" ]; then
 		ARCHIVE_PATH="$OPWD/$ARCHIVE"
 	    else
-		echo "$PROGNAME: cannot read archive file $ARCHIVE!  Aborting." >&2
+		error "cannot read archive file '$ARCHIVE'!  Aborting."
 		exit 1
 	    fi
 
@@ -594,7 +596,7 @@ elif [ "$OPMODE" = 2 ]; then
 	    *.zip)     X="${X%.zip}";     UNPACK="unzip";   TYPE="" ;;
 	    *.7z)      X="${X%.7z}";      UNPACK="7z x";    TYPE="" ;;
 	    *)
-		echo "$PROGNAME: sorry: Unknown archive type" >&2
+		error "Unknown archive type"
 		exit 1
 	esac
     fi
@@ -603,8 +605,8 @@ elif [ "$OPMODE" = 2 ]; then
 	# Figure out the new version
 	NEW_VERSION=$(echo "$X" | perl -ne "/$MPATTERN/"' && print $1')
 	if [ -z "$NEW_VERSION" ]; then
-	    echo "$PROGNAME: new version number not recognized from given filename" >&2
-	    echo "$PROGNAME: Please run $PROGNAME with the -v option" >&2
+	    error "new version number not recognized from given filename"
+	    echo "Please run $PROGNAME with the -v option" >&2
 	    exit 1
 	fi
     fi
@@ -622,18 +624,18 @@ elif [ "$OPMODE" = 2 ]; then
 
     # Sanity check
     if [ -z "$BADVERSION" ] && dpkg --compare-versions "$NEW_VERSION-$SUFFIX" le "$VERSION"; then
-	echo "$PROGNAME: new version $NEW_VERSION-$SUFFIX <= current version $VERSION; aborting!" >&2
+	error "new version $NEW_VERSION-$SUFFIX <= current version $VERSION; aborting!"
 	exit 1
     fi
 
     if [ -e "../$PACKAGE-$SNEW_VERSION.orig" ]; then
-	echo "$PROGNAME: original source tree already exists as $PACKAGE-$SNEW_VERSION.orig!" >&2
-	echo "$PROGNAME: Aborting...." >&2
+	error "original source tree already exists as $PACKAGE-$SNEW_VERSION.orig!
+Aborting..."
 	exit 1
     fi
     if [ -e "../$PACKAGE-$SNEW_VERSION" ]; then
-	echo "$PROGNAME: source tree for new version already exists as $PACKAGE-$SNEW_VERSION!" >&2
-	echo "$PROGNAME: Aborting...." >&2
+	error "source tree for new version already exists as $PACKAGE-$SNEW_VERSION!
+Aborting..."
 	exit 1
     fi
 
@@ -642,33 +644,33 @@ elif [ "$OPMODE" = 2 ]; then
 	[ "$(md5sum "${ARCHIVE_PATH}" | cut -d" " -f1)" != \
 	  "$(md5sum "../${PACKAGE}_$SNEW_VERSION.orig.tar.gz" | cut -d" " -f1)" ]
     then
-	echo "$PROGNAME: a different ${PACKAGE}_$SNEW_VERSION.orig.tar.gz" >&2
-	echo "$PROGNAME: already exists in the parent dir;" >&2
-	echo "$PROGNAME: please check on the situation before trying $PROGNAME again." >&2
+	error "a different ${PACKAGE}_$SNEW_VERSION.orig.tar.gz"
+	error "already exists in the parent dir;"
+	error "please check on the situation before trying $PROGNAME again."
 	exit 1
     elif [ -e "../${PACKAGE}_$SNEW_VERSION.orig.tar.bz2" ] && \
 	[ "$(md5sum "${ARCHIVE_PATH}" | cut -d" " -f1)" != \
 	  "$(md5sum "../${PACKAGE}_$SNEW_VERSION.orig.tar.bz2" | cut -d" " -f1)" ]
     then
-	echo "$PROGNAME: a different ${PACKAGE}_$SNEW_VERSION.orig.tar.bz2" >&2
-	echo "$PROGNAME: already exists in the parent dir;" >&2
-	echo "$PROGNAME: please check on the situation before trying $PROGNAME again." >&2
+	error "a different ${PACKAGE}_$SNEW_VERSION.orig.tar.bz2"
+	error "already exists in the parent dir;"
+	error "please check on the situation before trying $PROGNAME again."
 	exit 1
     elif [ -e "../${PACKAGE}_$SNEW_VERSION.orig.tar.lzma" ] && \
 	[ "$(md5sum "${ARCHIVE_PATH}" | cut -d" " -f1)" != \
 	  "$(md5sum "../${PACKAGE}_$SNEW_VERSION.orig.tar.lzma" | cut -d" " -f1)" ]
     then
-	echo "$PROGNAME: a different ${PACKAGE}_$SNEW_VERSION.orig.tar.lzma" >&2
-	echo "$PROGNAME: already exists in the parent dir;" >&2
-	echo "$PROGNAME: please check on the situation before trying $PROGNAME again." >&2
+	error "a different ${PACKAGE}_$SNEW_VERSION.orig.tar.lzma"
+	error "already exists in the parent dir;"
+	error "please check on the situation before trying $PROGNAME again."
 	exit 1
     elif [ -e "../${PACKAGE}_$SNEW_VERSION.orig.tar.xz" ] && \
 	[ "$(md5sum "${ARCHIVE_PATH}" | cut -d" " -f1)" != \
 	  "$(md5sum "../${PACKAGE}_$SNEW_VERSION.orig.tar.xz" | cut -d" " -f1)" ]
     then
-	echo "$PROGNAME: a different ${PACKAGE}_$SNEW_VERSION.orig.tar.xz" >&2
-	echo "$PROGNAME: already exists in the parent dir;" >&2
-	echo "$PROGNAME: please check on the situation before trying $PROGNAME again." >&2
+	error "a different ${PACKAGE}_$SNEW_VERSION.orig.tar.xz"
+	error "already exists in the parent dir;"
+	error "please check on the situation before trying $PROGNAME again."
 	exit 1
     fi
 
@@ -717,30 +719,30 @@ elif [ "$OPMODE" = 2 ]; then
 		fi
 		;;
 	    *)
-		echo "$PROGNAME: can't preserve pristine sources from non .tar.{gz|bz2|lzma|xz} upstream archive!" >&2
-		echo "$PROGNAME: Continuing anyway..." >&2
+		error "can't preserve pristine sources from non .tar.{gz|bz2|lzma|xz} upstream archive!
+Continuing anyway..."
 		;;
 	esac
     fi
 
     cd $(pwd)/..
     TEMP_DIR=$(mktemp -d uupdate.XXXXXXXX) || {
-	echo "$PROGNAME: can't create temporary directory;" >&2
-	echo "$PROGNAME: aborting..." >&2
+	error "can't create temporary directory;
+Aborting..."
 	exit 1
     }
     cd $(pwd)/$TEMP_DIR
     if [ ! -d "$ARCHIVE_PATH" ]; then
 	echo "$PROGNAME: Untarring the new sourcecode archive $ARCHIVE"
 	$UNPACK "$ARCHIVE_PATH" || {
-	    echo "$PROGNAME: can't unpack: $UNPACK $ARCHIVE_PATH failed;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "can't unpack: $UNPACK $ARCHIVE_PATH failed;
+Aborting..."
 	    exit 1
 	}
     else
 	tar -C "$ARCHIVE_PATH/../" -c $X | tar x || {
-	    echo "$PROGNAME: tar -C \"$ARCHIVE_PATH/../\" -c $X | tar x failed;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "tar -C \"$ARCHIVE_PATH/../\" -c $X | tar x failed;
+Aborting..."
 	    exit 1
 	}
     fi
@@ -797,26 +799,26 @@ elif [ "$OPMODE" = 2 ]; then
 	# non-native package and missing diff.gz/debian.tar.xz.
 	cd $OPWD
 	if [ ! -d debian ]; then
-	    echo "$PROGNAME: None of *.diff.gz, *.debian.tar.xz, or debian/* found. failed;" >&2
-	    echo "$PROGNAME: aborting..." >&2
+	    error "None of *.diff.gz, *.debian.tar.xz, or debian/* found. failed;
+Aborting..."
 	    exit 1
 	fi
 	if [ -d debian/source -a -r debian/source/format ]; then
 	    if [ "$(cat debian/source/format)" = "3.0 (quilt)" ]; then
 		# This is convenience for VCS users.
-		echo "$PROGNAME: debian/source/format is \"3.0 (quilt)\"." >&2
-		echo "$PROGNAME: Auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+		error "debian/source/format is '3.0 (quilt)'.
+Auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 		tar --xz -cf ../${PACKAGE}_$SVERSION.debian.tar.xz debian
 		DIFF="../${PACKAGE}_$SVERSION.debian.tar.xz"
 		DIFFTYPE=tar
 		DIFFUNPACK="tar --xz -xf"
 	    else
-		echo "$PROGNAME: debian/source/format isn't \"3.0 (quilt)\"." >&2
-		echo "$PROGNAME: Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+		error "debian/source/format isn't '3.0 (quilt)'.
+Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 	    fi
 	else
-	    echo "$PROGNAME: debian/source/format is missing." >&2
-	    echo "$PROGNAME: Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+	    error "debian/source/format is missing.
+Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 	fi
 	# return back to upstream source
 	cd $(pwd)/../$PACKAGE-$SNEW_VERSION
@@ -847,10 +849,11 @@ elif [ "$OPMODE" = 2 ]; then
 	if [ -n "$FILES" ]; then
 	    for file in $FILES; do
 		if [ -e "$file" ]; then
-		    echo "$PROGNAME warning: file $file was added in old diff, but is now in the upstream source." >&2
-		    echo "$PROGNAME: Please check that the diff is applied correctly." >&2
-		    echo "$PROGNAME: (This program will use the pristine upstream version and save the old .diff.gz" >&2
-		    echo "$PROGNAME: version as $file.debdiff .)" >&2
+		    error "warning: file '$file'"
+		    error "was added in old diff, but is now in the upstream source."
+		    error "Please check that the diff is applied correctly."
+		    error "(This program will use the pristine upstream version and save the old .diff.gz"
+		    error "version as $file.debdiff .)"
 
 		    if [ -e "$file.upstream" -o -e "$file.debdiff" ]; then
 			FILEEXISTERR=1
@@ -859,7 +862,7 @@ elif [ "$OPMODE" = 2 ]; then
 	    done
 
 	    if [ -n "$FILEEXISTERR" ]; then
-		echo "$PROGNAME: please apply the diff by hand and take care with this." >&2
+		error "please apply the diff by hand and take care with this."
 		exit 1
 	    fi
 
@@ -885,10 +888,10 @@ elif [ "$OPMODE" = 2 ]; then
 	if $DIFFCAT $DIFF | patch -sNp1 ; then
 	    echo "$PROGNAME: Success!  The diffs from version $VERSION worked fine."
 	else
-	    echo "$PROGNAME: the diffs from version $VERSION did not apply cleanly!" >&2
+	    error "the diffs from version $VERSION did not apply cleanly!"
 	    X=$(find . -name "*.rej")
 	    if [ -n "$X" ]; then
-		echo "$PROGNAME: Rejected diffs are in $X" >&2
+		error "Rejected diffs are in $X"
 	    fi
 	    STATUS=1
 	fi
@@ -898,7 +901,7 @@ elif [ "$OPMODE" = 2 ]; then
 	    target="${LINKS[$i]}"
 	    link="${LINKS[$(($i+1))]}"
 	    if ! ln -s -T "$target" "$link"; then
-		echo "$PROGNAME: warning: Unable to restore the '$link' -> '$target' symlink." >&2
+		error "warning: Unable to restore the '$link' -> '$target' symlink."
 		STATUS=1
 	    fi
 	done
@@ -912,27 +915,27 @@ elif [ "$OPMODE" = 2 ]; then
 
     elif [ "$DIFFTYPE" = tar ]; then
 	if [ -d debian ]; then
-	    echo "$PROGNAME warning: using a debian.tar.{gz|bz2|lzma|xz} file in old Debian source," >&2
-	    echo "$PROGNAME: but upstream also contains a debian/ directory!" >&2
+	    error "warning: using a debian.tar.{gz|bz2|lzma|xz} file in old Debian source,"
+	    error "but upstream also contains a debian/ directory!"
 	    if [ -e "debian.upstream" ]; then
-		echo "$PROGNAME: Please apply the diff by hand and take care with this." >&2
+		error "Please apply the diff by hand and take care with this."
 		exit 1
 	    fi
-	    echo "$PROGNAME: This program will move the upstream directory out of the way" >&2
-	    echo "$PROGNAME: to debian.upstream/ and use the Debian version" >&2
+	    error "This program will move the upstream directory out of the way
+$PROGNAME: to debian.upstream/ and use the Debian version"
 	    mv debian debian.upstream
 	fi
 	if [ -n "$UUPDATE_VERBOSE" ]; then
-	    echo "$PROGNAME: Use ${DIFF} to create the new debian/ directory." >&2
+	    error "Use ${DIFF} to create the new debian/ directory."
 	fi
 	if $DIFFUNPACK $DIFF; then
 	    echo "$PROGNAME: Unpacking the debian/ directory from version $VERSION worked fine."
 	else
-	    echo "$PROGNAME: failed to unpack the debian/ directory from version $VERSION!" >&2
+	    error "failed to unpack the debian/ directory from version $VERSION!"
 	    exit 1
 	fi
     else
-	echo "$PROGNAME: could not find {diff|debian.tar}.{gz|bz2|lzma|xz} from version $VERSION to apply!" >&2
+	error "could not find {diff|debian.tar}.{gz|bz2|lzma|xz} from version $VERSION to apply!"
 	exit 1
     fi
     if [ -f debian/rules ]; then
@@ -956,45 +959,45 @@ else
 
     # Sanity checks
     if [ ! -d debian ]; then
-        echo "$PROGNAME: cannot find debian/ directory." >&2
-        echo "$PROGNAME: Are you in the debianized source tree?" >&2
-        echo "$PROGNAME: You may wish to run debmake or dh_make first." >&2
+        error "cannot find debian/ directory."
+        error "Are you in the debianized source tree?"
+        error "You may wish to run debmake or dh_make first."
         exit 1
     fi
-    
+
     if [ ! -x debian/rules ]; then
-        echo "$PROGNAME: cannot find debian/rules." >&2
-        echo "Are you in the top directory of the old source tree?" >&2
+        error "cannot find debian/rules."
+        error "Are you in the top directory of the old source tree?"
         exit 1
     fi
-    
+
     if [ ! -f debian/changelog ]; then
-        echo "$PROGNAME: cannot find debian/changelog." >&2
-        echo "$PROGNAME: Are you in the top directory of the old source tree?" >&2
+        error "cannot find debian/changelog."
+        error "Are you in the top directory of the old source tree?"
         exit 1
     fi
-    
+
     # Get Parameters from the old source tree
-    
+
     if [ -e debian/source -a -e debian/source/format ]; then
         FORMAT=$(cat debian/source/format)
     else
         FORMAT='1.0'
     fi
-    
+
     PACKAGE="`dpkg-parsechangelog -SSource`"
     if [ -z "$PACKAGE" ]; then
-        echo "$PROGNAME: cannot find the source package name in debian/changelog." >&2
+        error "cannot find the source package name in debian/changelog."
         exit 1
     fi
 
     # Variable names follow the convention of old uupdate
     VERSION="`dpkg-parsechangelog -SVersion`"
     if [ -z "$VERSION" ]; then
-        echo "$PROGNAME: cannot find the source version name in debian/changelog." >&2
+        error "cannot find the source version name in debian/changelog."
         exit 1
     fi
-    
+
     EPOCH="${VERSION%:*}"
     if [ "$EPOCH" = "$VERSION" ]; then
         EPOCH=""
@@ -1004,10 +1007,10 @@ else
     SVERSION="${VERSION#*:}"
     UVERSION="${SVERSION%-*}"
     if [ "$UVERSION" = "$SVERSION" ]; then
-        echo "$PROGNAME: a native Debian package cannot take upstream updates" >&2
+        error "a native Debian package cannot take upstream updates"
         exit 1
     fi
-    
+
     if [ -n "$UUPDATE_VERBOSE" ]; then
         echo "$PROGNAME: Old: <epoch:><version>-<revision> = $VERSION"
         echo "$PROGNAME: Old: <epoch:>                     = $EPOCH"
@@ -1015,18 +1018,18 @@ else
         echo "$PROGNAME: Old:         <version>            = $UVERSION"
         echo "$PROGNAME: New:         <version>            = $NEW_VERSION"
     fi
-    
+
     if [ "$(readlink -f ../${PACKAGE}-$NEW_VERSION)" = "$OPWD" ]; then
-        echo "$PROGNAME: You can not execute this from ../${PACKAGE}-${NEW_VERSION}/." >&2
+        error "You can not execute this from ../${PACKAGE}-${NEW_VERSION}/."
         exit 1
     fi
-    
+
     if [ -e "../${PACKAGE}-$NEW_VERSION" ];then
-        echo "$PROGNAME: ../${PACKAGE}-$NEW_VERSION directory exists." >&2
-        echo "$PROGNAME: remove ../${PACKAGE}-$NEW_VERSION directory." >&2
+        error "../${PACKAGE}-$NEW_VERSION directory exists."
+        error "remove ../${PACKAGE}-$NEW_VERSION directory."
         rm -rf ../${PACKAGE}-$NEW_VERSION
     fi
-    
+
     # Move to the archive directory
     cd $(pwd)/..
     ARCHIVE=$(findzzz ${PACKAGE}_$NEW_VERSION.orig.tar.*z*)
@@ -1041,18 +1044,18 @@ else
 	if [ -d debian/source -a -r debian/source/format ]; then
 	    if [ "$(cat debian/source/format)" = "3.0 (quilt)" ]; then
 		# This is convenience for VCS users.
-		echo "$PROGNAME: debian/source/format is \"3.0 (quilt)\"." >&2
-		echo "$PROGNAME: Auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+		error "debian/source/format is '3.0 (quilt)'."
+		error "Auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 		DEBIANFILE="${PACKAGE}_$SVERSION.debian.tar.xz"
 		tar --xz -cf ../$DEBIANFILE debian
 	    else
-		echo "$PROGNAME: debian/source/format isn't \"3.0 (quilt)\"." >&2
-		echo "$PROGNAME: Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+		error "debian/source/format isn't '3.0 (quilt)'."
+		error "Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 		exit 1
 	    fi
 	else
-	    echo "$PROGNAME: debian/source/format is missing." >&2
-	    echo "$PROGNAME: Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz" >&2
+	    error "debian/source/format is missing."
+	    error "Skip auto-generating ${PACKAGE}_$SVERSION.debian.tar.xz"
 	    exit 1
 	fi
     fi
@@ -1067,13 +1070,13 @@ else
     fi
     if [ -e ${NEW_DEBIANFILE} ]; then
 	if [ "$DEBIANFILE" = "${NEW_DEBIANFILE}" ]; then
-	    echo "$PROGNAME: -> Use existing ${NEW_DEBIANFILE}" >&2
+	    error "-> Use existing ${NEW_DEBIANFILE}"
 	else
-	    echo "$PROGNAME: -> Overwrite to ${NEW_DEBIANFILE}" >&2
+	    error "-> Overwrite to ${NEW_DEBIANFILE}"
 	    cp -f $DEBIANFILE ${NEW_DEBIANFILE}
 	fi
     else
-	echo "$PROGNAME: -> Copy to      ${NEW_DEBIANFILE}" >&2
+	error "-> Copy to      ${NEW_DEBIANFILE}"
 	cp $DEBIANFILE ${NEW_DEBIANFILE}
     fi
 
@@ -1087,7 +1090,7 @@ else
         echo " 01234567890123456789012345678901 1 ${ARCHIVE}" >> "$FAKEDSC"
 	DPKGOPT=""
     elif [ "$FORMAT" = "1.0" ]; then
-        echo "$PROGNAME: dpkg format \"1.0\" requires the main upstream tarball." >&2
+        error "dpkg format \"1.0\" requires the main upstream tarball."
         exit 1
     else
 	ARCHIVE="${PACKAGE}_${NEW_VERSION}.orig.tar.gz"
@@ -1100,27 +1103,27 @@ else
 	echo " 01234567890123456789012345678901 1 $f" >> "$FAKEDSC"
     done
     echo " 01234567890123456789012345678901 1 ${NEW_DEBIANFILE}" >> "$FAKEDSC"
-    
+
     # unpack source tree
     if ! dpkg-source --skip-patches --no-copy --no-check -x "$FAKEDSC"; then
-        echo "$PROGNAME: Error with \"dpkg-source --no-copy --no-check -x $FAKEDSC\"" >&2
-        echo "$PROGNAME: Remember: Your current directory is changed back to the old source tree!"
-        echo "$PROGNAME: Do a \"cd ..\" to see $FAKEDSC."
+        error "Error with 'dpkg-source --no-copy --no-check -x $FAKEDSC'"
+        error "Remember: Your current directory is changed back to the old source tree!"
+        error "Do a 'cd ..' to see $FAKEDSC."
         exit 1
     fi
     # remove bogus DSC and debian.tar files (generate them with dpkg-source -b)
     if [ -z "$UUPDATE_VERBOSE" ]; then
         rm -f $FAKEDSC ${NEW_DEBIANFILE}
     fi
-    
+
     # Move to the new source directory
     if [ ! -d ${PACKAGE}-${NEW_VERSION} ]; then
-        echo "$PROGNAME warning: ${PACKAGE}-${NEW_VERSION} directory missing." >&2
+        error "warning: ${PACKAGE}-${NEW_VERSION} directory missing."
         ls -l >&2
         exit 1
     fi
     cd $(pwd)/${PACKAGE}-${NEW_VERSION}
-    [ ! -d debian ] && echo "$PROGNAME: debian directory missing." >&2 && exit 1
+    [ ! -d debian ] && error "debian directory missing." && exit 1
     # Need to set permission for format=1.0
     [ -e debian/rules ] && chmod a+x debian/rules
     [ -e ../${PACKAGE}_${NEW_VERSION}.uscan.log ] && \
@@ -1136,7 +1139,7 @@ else
 fi
 
 if [ $STATUS -ne 0 ]; then
-    echo "$PROGNAME: (Did you see the warnings above?)" >&2
+    error "(Did you see the warnings above?)"
 fi
 
 exit $STATUS

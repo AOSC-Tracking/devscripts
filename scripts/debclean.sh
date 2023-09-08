@@ -2,6 +2,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 MODIFIED_CONF_MSG='Default settings modified by devscripts configuration files:'
 
@@ -132,7 +134,7 @@ while [ "$1" ]; do
 	shift
         case "$1" in
 	0|1|2) CHECK_DIRNAME_LEVEL=$1 ;;
-	*) echo "$PROGNAME: unrecognised --check-dirname-level value (allowed are 0,1,2)" >&2
+	*) error "unrecognised --check-dirname-level value (allowed are 0,1,2)"
 	   exit 1 ;;
         esac
 	;;
@@ -141,12 +143,12 @@ while [ "$1" ]; do
     --check-dirname-regex)
 	shift; 	CHECK_DIRNAME_REGEX="$1" ;;
     --no-conf|--noconf)
-	echo "$PROGNAME: $1 is only acceptable as the first command-line option!" >&2
+	error "$1 is only acceptable as the first command-line option!"
 	exit 1 ;;
     --help) usage; exit 0 ;;
     --version) version; exit 0 ;;
     --)	shift; break ;;
-    *) echo "$PROGNAME: bug in option parser, sorry!" >&2 ; exit 1 ;;
+    *) error "bug in option parser, sorry!"; exit 1 ;;
     esac
     shift
 done
@@ -182,12 +184,12 @@ for i in $directories; do
     # Clean up the source package, but only if the directory looks like
     # a genuine build tree
     if [ ! -f debian/changelog ]; then
-	echo "Directory $DIR: contains no debian/changelog, skipping" >&2
+	error "Directory '$DIR' contains no debian/changelog, skipping"
 	exit
     fi
     package="$(dpkg-parsechangelog -SSource)"
     if [ -z "$package" ]; then
-	echo "Directory $DIR: unable to determine package name, skipping" >&2
+	error "Directory '$DIR': unable to determine package name, skipping"
 	exit
     fi
 
@@ -200,8 +202,9 @@ for i in $directories; do
 	    -e 'if ($re =~ m%/%) { eval "exit (\$pwd =~ /^$re\$/ ? 0:1);"; }' \
 	    -e 'else { eval "exit (basename(\$pwd) =~ /^$re\$/ ? 0:1);"; }'
 	then
-	    echo "Full directory path $(pwd) does not match package name, skipping." >&2
-	    echo "Run $PROGNAME --help for more information on directory name matching." >&2
+	    error "Full directory path $(pwd)
+does not match package name, skipping.
+Run $PROGNAME --help for more information on directory name matching."
 	    exit
 	fi
     fi

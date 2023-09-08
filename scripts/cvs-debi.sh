@@ -23,6 +23,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/} PROGNAME="${PROGNAME%.sh}" # .sh for debugging purposes
 
 usage() {
@@ -104,7 +106,7 @@ the GNU General Public License, version 2 or later."
 setq() {
     # Variable Value Doc string
     if [ "x$2" = "x" ]; then
-	echo >&2 "$PROGNAME: Unable to determine $3"
+	error "Unable to determine $3"
 	exit 1;
     else
 	if [ ! "x$Verbose" = "x" ]; then
@@ -116,7 +118,7 @@ setq() {
 
 # Is cvs-buildpackage installed?
 if ! command -v cvs-buildpackage > /dev/null; then
-    echo "$PROGNAME: need the cvs-buildpackage package installed to run this" >&2
+    error "need the cvs-buildpackage package installed to run this"
     exit 1
 fi
 
@@ -125,8 +127,8 @@ fi
 # rootdir workdir (if all original sources are kept in one dir)
 
 TEMPDIR=$(mktemp -dt cvs-debi.XXXXXXXX) || {
-    echo "$PROGNAME: unable to create temporary directory" >&2
-    echo "Aborting..." >&2
+    error "unable to create temporary directory
+Aborting..."
     exit 1
 }
 TEMPFILE=$TEMPDIR/cl-tmp
@@ -169,16 +171,15 @@ while true ; do
         -[kvmeiI])                      shift 2 ;;
 
         --) shift ; break ;;
-         *) echo >&2 "Internal error! ($1)"
+         *) error "Internal error! ($1)"
             usage; exit 1 ;;
     esac
 done
 
 if [ "x$opt_cvsmodule" = "x" -a "x$opt_package" = "x" -a \
       ! -e 'debian/changelog' ] ; then
-    echo >&2 "$PROGNAME should be run in the top working directory of"
-    echo >&2 "a Debian Package, or an explicit package (or CVS module) name"
-    echo >&2 "should be given."
+    echo "should be run in the top working directory of a Debian Package,
+or an explicit package (or CVS module) name should be given." >&2
     exit 1
 fi
 
@@ -207,7 +208,7 @@ fi
 
 if [ ! -f CVS/Root ]; then
     if [ "X$CVSROOT" = "X" ]; then
-	echo "no CVS/Root file found, and CVSROOT var is empty" >&2
+	error "no CVS/Root file found, and CVSROOT var is empty"
 	exit 1
     fi
 else
@@ -238,11 +239,10 @@ if [ "x$opt_package" = "x" ]; then
         rm -f "$TEMPFILE"
     else
 	# Well. We don't know what this package is.
-	echo >&2 " This does not appear be a Debian source tree, since"
-	echo >&2 " there is no debian/changelog, and there was no"
-	echo >&2 " package name or cvs module given on the command line"
-	echo >&2 " it is hard to figure out what the package name "
-	echo >&2 " should be. I give up."
+	echo " This does not appear be a Debian source tree, since there is no
+ debian/changelog, and there was no package name or cvs module given on the
+ command line it is hard to figure out what the package name should be.
+ I give up." >&2
 	exit 1
     fi
 else
@@ -331,9 +331,9 @@ else
 fi
 
 if [ ! -d "$workdir" ]; then
-    echo >&2 "The working directory, $workdir, does not exist. Aborting."
+    error "The working directory, $workdir, does not exist. Aborting."
     if [ ! -d "$rootdir" ]; then
-	echo >&2 "The root directory, $rootdir, does not exist either."
+	error "The root directory, $rootdir, does not exist either."
     fi
     exit 1;
 fi
@@ -354,12 +354,12 @@ pva="${package}_${non_epoch_version}_${arch}"
 changes="$pva.changes"
 
 cd $workdir || {
-    echo "Couldn't cd $workdir.  Aborting" >&2
+    error "Couldn't cd '$workdir'.  Aborting"
     exit 1
 }
 
 if [ ! -r "$changes" ]; then
-    echo "Can't read $workdir/$changes!  Have you built the package yet?" >&2
+    error "Can't read '$workdir/$changes'!  Have you built the package yet?"
     exit 1
 fi
 

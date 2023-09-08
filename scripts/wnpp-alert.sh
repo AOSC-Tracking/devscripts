@@ -15,6 +15,8 @@
 
 set -e
 
+. @DATA_DIR@/devscripts.sh
+
 PROGNAME=${0##*/}
 # TODO: Remove use of OLDCACHEDDIR post-Stretch
 OLDCACHEDIR=~/.devscripts_cache
@@ -70,7 +72,7 @@ elif command -v curl > /dev/null; then
     CURLORWGET="curl"
     GETCOMMAND="curl -qfsL -o"
 else
-    echo "$PROGNAME: need either the wget or curl package installed to run this" >&2
+    error "need either the wget or curl package installed to run this"
     exit 1
 fi
 
@@ -100,17 +102,17 @@ fi
 # which don't skip over it to the label 'd'
 WNPPTMP=orphaned
 $GETCOMMAND $WNPPTMP https://www.debian.org/devel/wnpp/orphaned || \
-    { echo "$PROGNAME: $CURLORWGET https://www.debian.org/devel/wnpp/orphaned failed" >&2; exit 1; }
+    { error "$CURLORWGET https://www.debian.org/devel/wnpp/orphaned failed"; exit 1; }
 sed -ne 's/.*<li><a href="https\?:\/\/bugs.debian.org\/\([0-9]*\)">\([^:<]*\)[: ]*\([^<]*\)<\/a>.*/O \1 \2 -- \3/; T d; p; : d' $WNPPTMP > $WNPP
 
 WNPPTMP=rfa_bypackage
 $GETCOMMAND $WNPPTMP https://www.debian.org/devel/wnpp/rfa_bypackage || \
-    { echo "$PROGNAME: $CURLORWGET https://www.debian.org/devel/wnpp/rfa_bypackage" >&2; exit 1; }
+    { error "$CURLORWGET https://www.debian.org/devel/wnpp/rfa_bypackage"; exit 1; }
 sed -ne 's/.*<li><a href="https\?:\/\/bugs.debian.org\/\([0-9]*\)">\([^:<]*\)[: ]*\([^<]*\)<\/a>.*/RFA \1 \2 -- \3/; T d; p; : d' $WNPPTMP >> $WNPP
 
 WNPPTMP=help_requested
 $GETCOMMAND $WNPPTMP https://www.debian.org/devel/wnpp/help_requested || \
-    { echo "$PROGNAME: $CURLORWGET https://www.debian.org/devel/wnpp/help_requested" >&2; exit 1; }
+    { error "$CURLORWGET https://www.debian.org/devel/wnpp/help_requested"; exit 1; }
 sed -ne 's/.*<li><a href="https\?:\/\/bugs.debian.org\/\([0-9]*\)">\([^:<]*\)[: ]*\([^<]*\)<\/a>.*/RFH \1 \2 -- \3/; T d; p; : d' $WNPPTMP >> $WNPP
 
 cut -f3 -d' ' $WNPP | sort > $WNPP_PACKAGES
