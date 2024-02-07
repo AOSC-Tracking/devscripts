@@ -1,0 +1,22 @@
+#!/bin/sh
+
+set -u
+
+WORKDIR="$(readlink --canonicalize "$(dirname "$0")/..")"
+
+if test "${1:-}" = --installed; then
+	COMMAND="debbisect"
+	shift
+else
+	COMMAND="$WORKDIR/../scripts/debbisect"
+fi
+
+testCommon() {
+	# automatically send TERM to child once parent exits
+	setpriv --pdeathsig TERM echo dummyserver
+	echo 1.2.3.4 > "$SHUNIT_TMPDIR/resolv.conf"
+	unshare --map-root-user --mount sh -c 'mount --bind "$1/resolv.conf" /etc/resolv.conf && cat /etc/resolv.conf > "$1/foobar"' -- "$SHUNIT_TMPDIR"
+	assertTrue 'files differ' "cmp '$SHUNIT_TMPDIR/resolv.conf' '$SHUNIT_TMPDIR/foobar'"
+}
+
+. shunit2

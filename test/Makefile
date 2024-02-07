@@ -4,6 +4,7 @@ OUR_TESTS= \
 	annotate-output \
 	checkbashisms \
 	dd-list \
+	debbisect \
 	debchange \
 	debdiff \
 	debrepro \
