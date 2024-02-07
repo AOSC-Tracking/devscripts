@@ -369,6 +369,36 @@ def write_log_symlink(goodbad, output, timestamp, toupgrade=None):
         os.symlink(fname, "debbisect.log.bad")
 
 
+def maybe_print_differing_pkgs(good, bad):
+    goodpkglist = f"./debbisect.{good.strftime('%Y%m%dT%H%M%SZ')}.pkglist"
+    if not os.path.exists(goodpkglist):
+        logging.warning("%s doesn't exist", goodpkglist)
+        return
+    badpkglist = f"./debbisect.{bad.strftime('%Y%m%dT%H%M%SZ')}.pkglist"
+    if not os.path.exists(badpkglist):
+        logging.warning("%s doesn't exist", badpkglist)
+        return
+
+    goodpkgs = read_pkglist(goodpkglist)
+    badpkgs = read_pkglist(badpkglist)
+
+    common = set(goodpkgs.keys()) & set(badpkgs.keys())
+    removed = set(goodpkgs.keys()) - set(badpkgs.keys())
+    added = set(badpkgs.keys()) - set(goodpkgs.keys())
+    upgraded = set()
+    for pkg, version in goodpkgs.items():
+        if pkg in badpkgs and version != badpkgs[pkg]:
+            upgraded.add(pkg)
+    maxtotal = len(common) + len(removed) + len(added)
+    changed = len(upgraded) + len(removed) + len(added)
+    print(f"number of differing packages: {changed} ({changed*100/maxtotal:.2f}%)")
+    if changed < 10:
+        print(
+            "remaining differing packages:",
+            ", ".join(sorted(upgraded | removed | added)),
+        )
+
+
 def bisect(good, bad, staticargs):
     # no idea how to split this function into parts without making it
     # unreadable
@@ -430,6 +460,8 @@ def bisect(good, bad, staticargs):
         ):
             print("partial files left in cache after test")
             return None
+    maybe_print_differing_pkgs(good, bad)
+
     stepnum += 1
 
     while True:
@@ -490,6 +522,7 @@ def bisect(good, bad, staticargs):
             ):
                 print("partial files left in cache after test")
                 return None
+        maybe_print_differing_pkgs(good, bad)
         stepnum += 1
     return good, bad
 
