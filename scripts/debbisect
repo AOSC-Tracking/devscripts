@@ -391,7 +391,7 @@ def maybe_print_differing_pkgs(good, bad):
             upgraded.add(pkg)
     maxtotal = len(common) + len(removed) + len(added)
     changed = len(upgraded) + len(removed) + len(added)
-    print(f"number of differing packages: {changed} ({changed*100/maxtotal:.2f}%)")
+    print(f"number of differing packages: {changed} ({changed * 100 / maxtotal:.2f}%)")
     if changed < 10:
         print(
             "remaining differing packages:",
@@ -404,7 +404,7 @@ def bisect(good, bad, staticargs):
     # unreadable
     # pylint: disable=too-many-statements
     diff = bad - good
-    print(f"snapshot timestamp difference: {diff / timedelta(days=1)} days")
+    print(f"snapshot timestamp difference: {diff / timedelta(days=1):.2f} days")
 
     stepnum = 1
     starttime = datetime.now(timezone.utc)
@@ -483,7 +483,7 @@ def bisect(good, bad, staticargs):
             newts = sanitize_timestamp(bad - timedelta(seconds=1))
             if newts == good:
                 break
-        print(f"snapshot timestamp difference: {diff / timedelta(days=1)} days")
+        print(f"snapshot timestamp difference: {diff / timedelta(days=1):.2f} days")
         steps = round(
             (math.log(diff.total_seconds()) - math.log(DINSTALLRATE)) / math.log(2) + 0
         )
