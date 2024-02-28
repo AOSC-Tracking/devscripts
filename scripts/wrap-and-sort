@@ -382,7 +382,7 @@ def main():
         "-a",
         "--wrap-always",
         action=argparse.BooleanOptionalAction,
-        default=False,
+        default=True,
         help="wrap lists even if they do not exceed the line length limit",
     )
     parser.add_argument(
@@ -391,7 +391,7 @@ def main():
         dest="short_indent",
         help="only indent wrapped lines by one space",
         action=argparse.BooleanOptionalAction,
-        default=False,
+        default=True,
     )
     parser.add_argument(
         "-b",
@@ -423,7 +423,7 @@ def main():
         help="add trailing comma",
         dest="trailing_comma",
         action=argparse.BooleanOptionalAction,
-        default=False,
+        default=True,
     )
     parser.add_argument(
         "-d",
