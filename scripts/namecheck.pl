@@ -25,7 +25,7 @@ you may save them into the file ~/.namecheckrc
 
 Steve
 --
-http://www.steve.org.uk/
+https://steve.fi/
 
 =head1 LICENSE
 
@@ -222,10 +222,9 @@ __DATA__
 #  If you want to customise them either do so here, or create the
 # file ~/.namecheckrc with your own contents in the same format.
 #
-http://%s.tuxfamily.org/             | Not Found
-http://freshmeat.net/projects/%s     | We encounted an error
-http://launchpad.net/%s              | no page with this address
-http://savannah.gnu.org/projects/%s  | Invalid Group
-http://sourceforge.net/projects/%s   | Invalid Project
-http://www.openhub.net/projects/%s     | Something seems wrong with your URL
-http://projects.apache.org/projects/%s.html | Not Found
+http://%s.tuxfamily.org/                     | Not Found
+https://launchpad.net/%s                     | no page with this address
+https://savannah.gnu.org/projects/%s         | Invalid Group
+https://sourceforge.net/projects/%s          | Invalid Project
+https://www.openhub.net/p/%s                 | Something seems wrong with your URL
+https://projects.apache.org/projects/%s.html | Not Found

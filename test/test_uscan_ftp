@@ -125,7 +125,7 @@ END
              ;;
     esac
     # debian/copyright
-    echo "Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/" \
+    echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/" \
         > debian/copyright
     # debian/watch
     echo "version=$WATCHVER" > debian/watch

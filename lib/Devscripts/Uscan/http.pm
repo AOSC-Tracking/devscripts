@@ -386,7 +386,7 @@ sub html_search {
     }
     if (   !$self->shared->{bare}
         and $content =~ m%^<[?]xml%i
-        and $content =~ m%xmlns="http://s3.amazonaws.com/doc/2006-03-01/"%
+        and $content =~ m%xmlns="https?://s3.amazonaws.com/doc/2006-03-01/"%
         and $content !~ m%<Key><a\s+href%) {
     # this is an S3 bucket listing.  Insert an 'a href' tag
     # into the content for each 'Key', so that it looks like html (LP: #798293)

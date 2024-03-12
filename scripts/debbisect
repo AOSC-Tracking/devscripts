@@ -109,7 +109,7 @@ def format_timestamp(timestamp):
 # We utilize the fact that the HTTP interface of snapshot.d.o responds with a
 # HTTP 301 redirect to the corresponding timestamp.
 # It would be better if there as an officially documented API function:
-# http://bugs.debian.org/969605
+# https://bugs.debian.org/969605
 def sanitize_timestamp(timestamp):
     conn = http.client.HTTPConnection("snapshot.debian.org")
     conn.request(
@@ -119,7 +119,7 @@ def sanitize_timestamp(timestamp):
     if res.status == 200:
         return timestamp
     assert res.status in (301, 302), res.status  # moved permanently or temporarily
-    prefix = "http://snapshot.debian.org/archive/debian/"
+    prefix = "https://snapshot.debian.org/archive/debian/"
     location = res.headers["Location"]
     assert location.startswith(prefix)
     # flake8 wrongly insists that there must be no whitespace before colon
@@ -180,7 +180,7 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
                     # if file was partly downloaded, only request the rest
                     headers["Range"] = f"bytes={downloaded}-"
                 req = urllib.request.Request(
-                    "http://snapshot.debian.org/" + self.path, headers=headers
+                    "https://snapshot.debian.org/" + self.path, headers=headers
                 )
                 # we use os.fdopen(os.open(...)) because we don't want to
                 # truncate the file and seek to the right position but also
@@ -242,7 +242,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
     versions = set()
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/source/Sources.xz",
         timeout=60,
     )
@@ -257,7 +257,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
 def binpkgversion_by_timestamp(binpkgname, timestamp, suite, architecture):
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/binary-{architecture}/Packages.xz",
         timeout=60,
     )
@@ -303,14 +303,14 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
                 newest_version = max(newest_versions)
 
             for result in requests.get(
-                f"http://snapshot.debian.org/mr/package/{pkg}/", timeout=60
+                f"https://snapshot.debian.org/mr/package/{pkg}/", timeout=60
             ).json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/package/{pkg}"
+                    f"https://snapshot.debian.org/mr/package/{pkg}"
                     f"/{result['version']}/allfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -340,14 +340,16 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
             if newest_version is None:
                 logging.error("binary package %s cannot be found in bad timestamp", pkg)
                 sys.exit(1)
-            r = requests.get(f"http://snapshot.debian.org/mr/binary/{pkg}/", timeout=60)
+            r = requests.get(
+                f"https://snapshot.debian.org/mr/binary/{pkg}/", timeout=60
+            )
             for result in r.json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/binary/{pkg}"
+                    f"https://snapshot.debian.org/mr/binary/{pkg}"
                     f"/{result['version']}/binfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -372,7 +374,7 @@ def get_mirror(port, timestamp):
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     if port is not None:
         return f"http://127.0.0.1:{port}/archive/debian/{timestamp_str}"
-    return f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+    return f"https://snapshot.debian.org/archive/debian/{timestamp_str}"
 
 
 def runtest_cmd(cmd, env):

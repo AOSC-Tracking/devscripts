@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# http://bugs.debian.org/687450
+# https://bugs.debian.org/687450
 exit -- 2 # BASHISM
 exit 255
 exit 256 # BASHISM

@@ -544,7 +544,7 @@
 # Add a custom URL to the default list of shorthands so one
 # can use it with -u without having to specify the full URL
 #
-# RMADISON_URL_MAP_EXAMPLE=http://example.com/madison.cgi
+# RMADISON_URL_MAP_EXAMPLE=https://example.com/madison.cgi
 #
 # Default URL to use if none is specified on the command line.
 # RMADISON_DEFAULT_URL=debian

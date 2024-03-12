@@ -181,9 +181,9 @@ if (@ARGV) {
     usage(1);
 }
 
-my $base_mirror = "http://snapshot.debian.org/archive/debian";
+my $base_mirror = "https://snapshot.debian.org/archive/debian";
 if ($use_tor) {
-    $base_mirror = "tor+http://snapshot.debian.org/archive/debian";
+    $base_mirror = "tor+https://snapshot.debian.org/archive/debian";
     eval {
         $LWP::Simple::ua->proxy([qw(http https)] => 'socks://127.0.0.1:9050');
     };
