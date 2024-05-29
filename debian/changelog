@@ -2,6 +2,7 @@ devscripts (2.23.4+deb12u2) UNRELEASED; urgency=medium
 
   [ Lee Garrett ]
   * bts: Fix regression when using Auth on 587/tcp
+  * Update gitlab CI pipeline to only run against bookworm
 
   [ Cyril Brulebois ]
   * build-rdeps: Add support for non-free-firmware
@@ -10,7 +11,7 @@ devscripts (2.23.4+deb12u2) UNRELEASED; urgency=medium
   [ Gioele Barabucci ]
   * build-rdeps: Use all available distros by default (Closes: #1032396)
 
- -- Lee Garrett <debian@rocketjump.eu>  Wed, 29 May 2024 20:19:09 +0200
+ -- Lee Garrett <debian@rocketjump.eu>  Wed, 29 May 2024 22:11:05 +0200
 
 devscripts (2.23.4+deb12u1) bookworm; urgency=medium
 
