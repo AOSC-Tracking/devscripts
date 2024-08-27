@@ -101,6 +101,9 @@ except ImportError:
 
 DINSTALLRATE = 21600
 
+# SNAPSHOT_DOMAIN = "snapshot.debian.org"
+SNAPSHOT_DOMAIN = "snapshot-mlm-01.debian.org"
+
 
 def format_timestamp(timestamp):
     return timestamp.strftime("%Y%m%dT%H%M%SZ")
@@ -111,7 +114,7 @@ def format_timestamp(timestamp):
 # It would be better if there as an officially documented API function:
 # http://bugs.debian.org/969605
 def sanitize_timestamp(timestamp):
-    conn = http.client.HTTPConnection("snapshot.debian.org")
+    conn = http.client.HTTPConnection(SNAPSHOT_DOMAIN)
     conn.request(
         "HEAD", "/archive/debian/" + timestamp.strftime("%Y%m%dT%H%M%SZ") + "/"
     )
@@ -119,7 +122,7 @@ def sanitize_timestamp(timestamp):
     if res.status == 200:
         return timestamp
     assert res.status in (301, 302), res.status  # moved permanently or temporarily
-    prefix = "http://snapshot.debian.org/archive/debian/"
+    prefix = f"http://{SNAPSHOT_DOMAIN}/archive/debian/"
     location = res.headers["Location"]
     assert location.startswith(prefix)
     # flake8 wrongly insists that there must be no whitespace before colon
@@ -146,29 +149,48 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
     # no idea how to split this function into parts without making it
     # unreadable
     # pylint: disable=too-many-statements,too-many-locals
-    def do_GET(self):
+    def do_GET(self, sanitizedpath=None, redirectnum=0):
+        logging.debug(f"debbisect proxy GET {self.path}")
         assert int(self.headers.get("Content-Length", 0)) == 0
         assert self.headers["Host"]
         pathprefix = "http://" + self.headers["Host"] + "/"
         assert self.path.startswith(pathprefix)
-        sanitizedpath = urllib.parse.unquote(self.path.removeprefix(pathprefix))
 
-        # check validity and extract the timestamp
-        try:
-            c1, c2, timestamp, _ = sanitizedpath.split("/", 3)
-        except ValueError:
-            logging.error("don't know how to handle this request: %s", self.path)
-            self.send_error(HTTPStatus.BAD_REQUEST, f"Bad request path ({self.path})")
+        if redirectnum > 1:
+            logging.error("only one level of redirection supported")
+            self.send_error(HTTPStatus.BAD_REQUEST, f"Redirect loop")
             return
-        if ["archive", "debian"] != [c1, c2]:
-            logging.error("don't know how to handle this request: %s", self.path)
-            self.send_error(HTTPStatus.BAD_REQUEST, f"Bad request path ({self.path})")
-            return
-        # make sure the pool directory is symlinked to the global pool
-        linkname = os.path.join(self.directory, c1, c2, timestamp, "pool")
-        if not os.path.exists(linkname):
-            os.makedirs(os.path.join(self.directory, c1, c2, timestamp), exist_ok=True)
-            os.symlink("../../../pool", linkname)
+
+        if sanitizedpath is None:
+            sanitizedpath = urllib.parse.unquote(self.path.removeprefix(pathprefix))
+            # check validity and extract the timestamp
+            try:
+                c1, c2, timestamp, _ = sanitizedpath.split("/", 3)
+            except ValueError:
+                logging.error("don't know how to handle this request: %s", self.path)
+                self.send_error(
+                    HTTPStatus.BAD_REQUEST, f"Bad request path ({self.path})"
+                )
+                return
+            if ["archive", "debian"] != [c1, c2]:
+                logging.error("don't know how to handle this request: %s", self.path)
+                self.send_error(
+                    HTTPStatus.BAD_REQUEST, f"Bad request path ({self.path})"
+                )
+                return
+            # make sure the pool directory is symlinked to the global pool
+            linkname = os.path.join(self.directory, c1, c2, timestamp, "pool")
+            if not os.path.exists(linkname):
+                os.makedirs(
+                    os.path.join(self.directory, c1, c2, timestamp), exist_ok=True
+                )
+                os.symlink("../../../pool", linkname)
+        else:
+            # If sanitizedpath is set, then this request is the result of a
+            # redirect.
+            # This is for snapshot-mlm-01.debian.org to be able to serve before
+            # it's done syncing the complete farm.
+            assert self.path.startswith(f"http://{self.headers['Host']}/file/")
 
         cachedir = pathlib.Path(self.directory)
         path = cachedir / sanitizedpath
@@ -216,6 +238,10 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b"HTTP/1.1 206 Partial Content\r\n")
             logging.info("proxy: resuming download from byte %d", partial_size)
         else:
+            if res.status == 302:
+                # re-execute do_GET with new path
+                self.path = f"http://{self.headers['Host'] }{res.headers['Location']}"
+                return self.do_GET(sanitizedpath, redirectnum + 1)
             if res.status != 200:
                 self.send_error(res.status)
                 return
@@ -266,7 +292,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
     versions = set()
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"http://{SNAPSHOT_DOMAIN}/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/source/Sources.xz",
         timeout=60,
     )
@@ -281,7 +307,7 @@ def srcpkgversions_by_timestamp(srcpkgname, timestamp, suite):
 def binpkgversion_by_timestamp(binpkgname, timestamp, suite, architecture):
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
     r = requests.get(
-        f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+        f"http://{SNAPSHOT_DOMAIN}/archive/debian/{timestamp_str}"
         f"/dists/{suite}/main/binary-{architecture}/Packages.xz",
         timeout=60,
     )
@@ -327,14 +353,14 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
                 newest_version = max(newest_versions)
 
             for result in requests.get(
-                f"http://snapshot.debian.org/mr/package/{pkg}/", timeout=60
+                f"http://{SNAPSHOT_DOMAIN}/mr/package/{pkg}/", timeout=60
             ).json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/package/{pkg}"
+                    f"http://{SNAPSHOT_DOMAIN}/mr/package/{pkg}"
                     f"/{result['version']}/allfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -364,14 +390,14 @@ def first_seen_by_pkg(packages, timestamp_begin, timestamp_end, suite, architect
             if newest_version is None:
                 logging.error("binary package %s cannot be found in bad timestamp", pkg)
                 sys.exit(1)
-            r = requests.get(f"http://snapshot.debian.org/mr/binary/{pkg}/", timeout=60)
+            r = requests.get(f"http://{SNAPSHOT_DOMAIN}/mr/binary/{pkg}/", timeout=60)
             for result in r.json()["result"]:
                 if debian.debian_support.Version(result["version"]) < oldest_version:
                     continue
                 if debian.debian_support.Version(result["version"]) > newest_version:
                     continue
                 r = requests.get(
-                    f"http://snapshot.debian.org/mr/binary/{pkg}"
+                    f"http://{SNAPSHOT_DOMAIN}/mr/binary/{pkg}"
                     f"/{result['version']}/binfiles?fileinfo=1",
                     timeout=60,
                 )
@@ -434,12 +460,12 @@ def runtest_cmd(cmd, env):
 
 def runtest(timestamp, staticargs, toupgrade=None, badtimestamp=None):
     timestamp_str = timestamp.strftime("%Y%m%dT%H%M%SZ")
-    goodmirror = f"http://snapshot.debian.org/archive/debian/{timestamp_str}"
+    goodmirror = f"http://{SNAPSHOT_DOMAIN}/archive/debian/{timestamp_str}"
     env = {k: v for k, v in os.environ.items() if k.startswith("DEBIAN_BISECT_")}
     env["DEBIAN_BISECT_EPOCH"] = str(int(timestamp.timestamp()))
     env["DEBIAN_BISECT_TIMESTAMP"] = timestamp.strftime("%Y%m%dT%H%M%SZ")
     env["PATH"] = os.environ.get("PATH", "/usr/sbin:/usr/bin:/sbin:/bin")
-    env["http_proxy"] = f"http://127.0.0.1:{staticargs.port}/"
+    env["http_proxy"] = f"127.0.0.1:{staticargs.port}"
     if staticargs.port is not None:
         env["DEBIAN_BISECT_MIRROR"] = goodmirror
     if staticargs.depends or staticargs.qemu:
@@ -473,7 +499,7 @@ def runtest(timestamp, staticargs, toupgrade=None, badtimestamp=None):
             timestamp_str = badtimestamp.strftime("%Y%m%dT%H%M%SZ")
             cmd.extend(
                 [
-                    f"http://snapshot.debian.org/archive/debian/{timestamp_str}",
+                    f"http://{SNAPSHOT_DOMAIN}/archive/debian/{timestamp_str}",
                     toupgrade,
                 ]
             )
@@ -821,12 +847,12 @@ def parseargs():
 
 Execute a script or a shell snippet for a known good timestamp and a known bad
 timestamp and then bisect the timestamps until a timestamp from
-snapshot.debian.org is found where the script first fails. Environment
+{SNAPSHOT_DOMAIN} is found where the script first fails. Environment
 variables are used to tell the script which timestamp to test. See ENVIRONMENT
 VARIABLES below. At the end of the execution, the files debbisect.log.good and
 debbisect.log.bad are the log files of the last good and last bad run,
 respectively. By default, a temporary caching proxy is executed to reduce
-bandwidth usage on snapshot.debian.org.  If you plan to run debbisect multiple
+bandwidth usage on {SNAPSHOT_DOMAIN}.  If you plan to run debbisect multiple
 times on a similar range of timestamps, consider setting a non-temporary cache
 directory with the --cache option.
 
@@ -887,7 +913,7 @@ from "two years ago", uses the "apt" variant (only Essential:yes plus apt),
 installs the packages required for the test using --include, runs "dpkg -l" so
 that we can see which packages differed in the logs at the end and uses
 --cache=cache so that the apt cache does not get discarded at the end and the
-command can be re-run without downloading everything from snapshot.debian.org
+command can be re-run without downloading everything from {SNAPSHOT_DOMAIN}
 again.
 
 If you want to build a source package you can use the script shipped by
@@ -920,13 +946,13 @@ If you want to run above test under qemu, then you would run:
 'ssh -F "$1" qemu botch-dose2html --packages=/dev/null --help'
 
 In the last two examples we omitted the --cache argument for brevity. But
-please make use of it to reduce the load on snapshot.debian.org.
+please make use of it to reduce the load on {SNAPSHOT_DOMAIN}.
 
 *TIMESTAMPS*
 
 Valid good and bad timestamp formats are either:
 
-    > the format used by snapshot.debian.org
+    > the format used by {SNAPSHOT_DOMAIN}
     > ISO 8601 (with or without time, seconds and timezone)
     > RFC 2822 (used in debian/changelog)
     > all formats understood by the Python dateutil module (if installed)
@@ -951,14 +977,14 @@ The following environment variables are available to the test script:
 DEBIAN_BISECT_MIRROR    Contains the snapshot.d.o mirror address including the
                         current timestamp. Can also be generated from
                         DEBIAN_BISECT_TIMESTAMP as
-                        http://snapshot.debian.org/archive/debian/$DEBIAN_BISECT_TIMESTAMP
+                        http://{SNAPSHOT_DOMAIN}/archive/debian/$DEBIAN_BISECT_TIMESTAMP
 
 DEBIAN_BISECT_EPOCH     Contains an integer representing the unix epoch of the
                         current timestamp. The value of this variable can
                         directly be assigned to SOURCE_DATE_EPOCH.
 
 DEBIAN_BISECT_TIMESTAMP Contains a timestamp in the format used by
-                        snapshot.debian.org. Can also be generated from
+                        {SNAPSHOT_DOMAIN}. Can also be generated from
                         DEBIAN_BISECT_EPOCH via:
                         date --utc --date=@$DEBIAN_BISECT_EPOCH +%Y%m%dT%H%M%SZ
 
