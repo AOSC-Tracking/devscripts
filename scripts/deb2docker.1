@@ -1,11 +1,11 @@
-.TH "DEB2DOCKER" "1" "February 2024" "" ""
+.TH "DEB2DOCKER" "1" "November 2024" "" ""
 .hy
 .SH NAME
 .PP
 \f[B]deb2docker\f[R] - Build a Docker image with given Debian packages
 .SH SYNOPSIS
 .PP
-\f[B]deb2docker\f[R] [-hB][-c CMD][-f FROM][-n NAME][-o DIR][-p
+\f[B]deb2docker\f[R] [-hB][-c CMD][-f FROM][-i FILE][-n NAME][-o DIR][-p
 PRE_SCRIPT][-s POST_SCRIPT] \f[I]packages\f[R]
 .SH DESCRIPTION
 .PP
@@ -33,6 +33,9 @@ Distribution is to be used (default to \f[I]debian:stable\f[R]).
 .TP
 \f[B]-h\f[R]
 Show this help
+.TP
+\f[B]-i FILE\f[R]
+Include/copy file/dir (to /opt/install/files in target). Multiple options are possible.
 .TP
 \f[B]-n NAME\f[R]
 Name of the image (default is built from the package list).
@@ -67,7 +70,7 @@ You need of course to have Docker installed and be part of the \f[I]docker\f[R] 
 .IP \[bu] 2
 sudo apt install docker.io
 .IP \[bu] 2
-sudo usermod -aG docker $USER\[ga]
+sudo usermod -aG docker $USER
 .PP
 You may have to manually configure Docker to pass a proxy configuration.
 .PP
@@ -96,8 +99,8 @@ deb2docker x11-apps meshlab
 .TP
 Create a Docker container making sure software channels are active:
 .IP \[bu] 2
-echo \[lq]sed -i `s/main/main contrib non-free/g'
-/etc/apt/sources.list\[rq] > pre.sh
+echo "sed -i 's/main/main contrib non-free/g'
+/etc/apt/sources.list" > pre.sh
 .IP \[bu] 2
 deb2docker -p pre.sh x11-apps
 .SH AUTHORS

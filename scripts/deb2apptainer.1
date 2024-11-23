@@ -1,4 +1,4 @@
-.TH "DEB2APPTAINER" "1" "February 2024" "" ""
+.TH "DEB2APPTAINER" "1" "November 2024" "" ""
 .hy
 .SH NAME
 .PP
@@ -6,8 +6,7 @@
 Debian packages
 .SH SYNOPSIS
 .PP
-\f[B]deb2apptainer\f[R] [-hB][-c CMD][-f FROM][-n NAME][-o DIR][-p
-\f[B]deb2singularity\f[R] [-hB][-c CMD][-f FROM][-n NAME][-o DIR][-p
+\f[B]deb2apptainer\f[R] [-hB][-c CMD][-f FROM][-i FILE][-n NAME][-o DIR][-p
 PRE_SCRIPT][-s POST_SCRIPT] \f[I]packages\f[R]
 .SH DESCRIPTION
 .PP
@@ -21,6 +20,8 @@ Terminal.
 .PP
 This tool is suited for deploying applications as containers, as well as
 for testing Debian packages in a sandbox.
+.PP
+See examples below to tune old Debian releases or make use of attached GPUs.
 .SH OPTIONS
 .TP
 \f[B]-B\f[R]
@@ -35,6 +36,9 @@ Distribution is to be used (default to \f[I]debian:stable\f[R]).
 .TP
 \f[B]-h\f[R]
 Show this help
+.TP
+\f[B]-i FILE\f[R]
+Include/copy file/dir (to /opt/install/files in target). Multiple options are possible.
 .TP
 \f[B]-n NAME\f[R]
 Name of the image (default is built from the package list).
@@ -108,22 +112,21 @@ deb2apptainer x11-apps meshlab
 .TP
 Create a Singularity/Apptainer container making sure software channels are active:
 .IP \[bu] 2
-echo \[lq]sed -i `s/main/main contrib non-free/g'
-/etc/apt/sources.list\[rq] > pre.sh
+echo "sed -i 's/main/main contrib non-free/g'
+/etc/apt/sources.list" > pre.sh
 .IP \[bu] 2
 deb2apptainer -p pre.sh x11-apps
 .TP
 Create a Singularity/Apptainer container based on specific Debian version, and make use of the GPU:
 .IP \[bu] 2
-echo \[lq]echo `deb http://deb.debian.org/debian bullseye main contrib
-non-free' >> /etc/apt/sources.list\[rq] > pre-script.sh
+echo "echo 'deb http://deb.debian.org/debian bullseye main contrib
+non-free' >> /etc/apt/sources.list" > pre-script.sh
 .IP \[bu] 2
 deb2apptainer -n pyhst2 -f debian:bullseye -p pre-script.sh -o
 /tmp/apptainer-pyhst2/ python3-pyhst2-cuda nvidia-smi
 nvidia-cuda-toolkit
 .IP \[bu] 2
-apptainer run \[en]nv /tmp/apptainer-pyhst2/pyhst2.sif nvidia-smi
-\[ga]\[ga]\[ga]
+apptainer run --nv /tmp/apptainer-pyhst2/pyhst2.sif nvidia-smi
 .SH AUTHORS
 .PP
 Emmanuel Farhi (emmanuel.farhi\[at]synchrotron-soleil.fr)

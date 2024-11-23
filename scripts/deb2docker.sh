@@ -7,6 +7,7 @@
 #   -c CMD    command to run in the container (default to '/bin/bash')
 #   -f FROM   indicate which distribution is to be used (default to debian:stable)
 #   -h        show this help
+#   -i FILE   include/copy file/dir (to /opt/install/files in target)
 #   -n NAME   name of the image (default to package list)
 #   -o DIR    use given directory for the build (default in /tmp)
 #   -p PRE    execute the given script during the container build (before packages install)
@@ -40,21 +41,23 @@ CMD="/bin/bash"
 WORK_DIR=
 SCRIPT=
 PRE=
-VERSION=1.0.8
+VERSION=1.0.10
 ARGS="$@"
+COPY=
 
 # handle input arguments -------------------------------------------------------
-while getopts vhBf:n:c:o:d:p:s: flag
+while getopts vhBf:n:i:c:o:d:p:s: flag
 do
     case "${flag}" in
         h) # display help
-        echo "Usage: $0 [-hB][-c CMD][-f FROM][-n NAME][-o DIR][-s SCRIPT] packages..."
+        echo "Usage: $0 [-hB][-c CMD][-f FROM][-i FILE][-n NAME][-o DIR][-s SCRIPT] packages..."
         echo "  Build a Docker image with given Debian packages."
         echo "  Options:"
         echo "  -B        do NOT build the image (default is to build)"
         echo "  -c EXEC   command to run in the container (default to $CMD)"
         echo "  -f FROM   indicate which distribution is to be used (default to $FROM)"
         echo "  -h        show this help"
+        echo "  -i FILE   include/copy file/dir (to /opt/install/files in target)"
         echo "  -n NAME   name of the image (default to package list)"
         echo "  -o DIR    use given directory for the build (default is in /tmp)"
         echo "  -p PRE    execute script PRE before packages install"
@@ -70,6 +73,9 @@ do
         ;;
         f) # set FROM image
         FROM=${OPTARG}
+        ;;
+        i) # include file/dir
+        COPY="$COPY ${OPTARG}"
         ;;
         n) # set image name
         NAME=${OPTARG}
@@ -101,7 +107,7 @@ shift $((OPTIND-1))
 # check that docker is installed
 if ! command -v docker > /dev/null
 then
-    echo "ERROR: docker could not be found. Install it with: apt install docker.io"
+    echo "ERROR: docker could not be found. Install it with: apt install docker.io then execute command: sudo usermod -aG docker \$USER"
     exit 1
 fi
 
@@ -120,6 +126,11 @@ fi
 PW=$PWD
 
 
+if [ "$#" -eq 0 ]; then
+  echo "ERROR: $0 requires at least a deb package name."
+  exit 1
+fi
+
 # search for executable commands -----------------
 DEB=
 # get a local copy of packages and find bin and desktop files
@@ -136,7 +147,7 @@ for i in $@; do
   else
     DEB="$DEB $i"
     cd $WORK_DIR/apt
-    apt download $i
+    apt download $i || echo "WARNING: Could not get $i"
     cd $PW
   fi
 done
@@ -192,6 +203,14 @@ else
   SCRIPT_FILE=
 fi
 
+if [ ! "x$COPY" = "x" ]; then
+  mkdir -p $WORK_DIR/files
+  cp -r $COPY $WORK_DIR/files
+  COPY_FILE="ADD files/ /opt/install/"
+else
+  COPY_FILE=
+fi
+
 echo "Creating Dockerfile $NAME into $FILE"
 dd status=none of=${FILE} << EOF
 # created by $0 on $DATE
@@ -213,11 +232,12 @@ ADD file_list.txt /opt/install/
 ADD Dockerfile /opt/install/
 $PRE_FILE
 $SCRIPT_FILE
+$COPY_FILE
 
 # execute/install
 $PRE
 RUN apt-get update -y
-RUN apt-get install -y --no-install-recommends bash xauth $DEB
+RUN apt-get install -y --fix-missing --no-install-recommends bash xauth $DEB
 $SCRIPT
 RUN rm /opt/install/*.deb || echo " "
 

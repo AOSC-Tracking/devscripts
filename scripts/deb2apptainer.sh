@@ -7,6 +7,7 @@
 #   -c CMD    command to run in the container (default to '/bin/bash')
 #   -f FROM   indicate which distribution is to be used (default to debian:stable)
 #   -h        show this help
+#   -i FILE   include/copy file/dir (to /opt/install/files in target)
 #   -n NAME   name of the image (default to package list)
 #   -o DIR    use given directory for the build (default in /tmp)
 #   -p PRE    execute the given script during the container build (before packages install)
@@ -37,20 +38,23 @@ CMD="/bin/bash"
 WORK_DIR=
 SCRIPT=
 PRE=
-VERSION=1.0.8
+VERSION=1.0.10
+ARGS="$@"
+COPY=
 
 # handle input arguments -------------------------------------------------------
-while getopts vhBf:n:c:o:d:p:s: flag
+while getopts vhBf:i:n:c:o:d:p:s: flag
 do
     case "${flag}" in
         h) # display help
-        echo "Usage: $0 [-hB][-c CMD][-f FROM][-n NAME][-o DIR][-s SCRIPT] packages..."
+        echo "Usage: $0 [-hB][-c CMD][-f FROM][-i FILE][-n NAME][-o DIR][-s SCRIPT] packages..."
         echo "  Build a Singularity/Apptainer image with given Debian packages."
         echo "  Options:"
         echo "  -B        do NOT build the image (default is to build)"
         echo "  -c EXEC   command to run in the container (default to $CMD)"
         echo "  -f FROM   indicate which distribution is to be used (default to $FROM)"
         echo "  -h        show this help"
+        echo "  -i FILE   include/copy file/dir (to /opt/install/files in target)"
         echo "  -n NAME   name of the image (default to package list)"
         echo "  -o DIR    use given directory for the build (default is in /tmp)"
         echo "  -p PRE    execute script PRE before packages install"
@@ -64,14 +68,17 @@ do
         B) # do not build the image
         BUILD=0
         ;;
+        c) # command to execute
+        CMD=${OPTARG}
+        ;;
         f) # set FROM image
         FROM=${OPTARG}
         ;;
+        i) # include file/dir
+        COPY="$COPY ${OPTARG}"
+        ;;
         n) # set image name
         NAME=${OPTARG}
-        ;;
-        c) # command to execute
-        CMD=${OPTARG}
         ;;
         o|d) # output directory
         WORK_DIR=${OPTARG}
@@ -116,6 +123,11 @@ else
 fi
 PW=$PWD
 
+if [ "$#" -eq 0 ]; then
+  echo "ERROR: $0 requires at least a deb package name."
+  exit 1
+fi
+
 
 # search for executable commands and launchers in the packages -----------------
 DEB=
@@ -133,7 +145,7 @@ for i in $@; do
   else
     DEB="$DEB $i"
     cd $WORK_DIR/apt
-    apt download $i
+    apt download $i || echo "WARNING: Could not get $i"
     cd $PW
   fi
 done
@@ -210,13 +222,21 @@ else
   SCRIPT_FILE=
 fi
 
+if [ ! "x$COPY" = "x" ]; then
+  mkdir -p $WORK_DIR/files
+  cp -r $COPY $WORK_DIR/files
+  COPY_FILE="files/ /opt/install/"
+else
+  COPY_FILE=
+fi
+
 echo "Creating Singularity definition file $NAME into $FILE"
 dd status=none of=${FILE} << EOF
 # created by $0 on $DATE
 #
 # Singularity/Apptainer image $NAME
 #
-# build: apptainer build $NAME.sif
+# build: apptainer build --ignore-fakeroot-command $NAME.sif
 # run:   apptainer run   $NAME.sif
 
 Bootstrap: docker
@@ -229,11 +249,12 @@ From: $FROM
     $NAME.def /opt/install/
     $PRE_FILE
     $SCRIPT_FILE
+    $COPY_FILE
 
 %post
     $PRE
     apt-get update -y
-    apt-get install -y --no-install-recommends bash $DEB
+    apt-get install -y --fix-missing --no-install-recommends bash $DEB
     $UUID
     $SCRIPT
     rm -rf /opt/install/apt
@@ -272,7 +293,7 @@ dd status=none of=${FILE} << EOF
 #
 # Usage: build
 
-apptainer build $NAME.sif $NAME.def
+apptainer build --ignore-fakeroot-command $NAME.sif $NAME.def
 
 # handle of Desktop launchers
 mkdir -p launchers/
@@ -379,4 +400,6 @@ echo "  Desktop launchers are available in $WORK_DIR/launchers"
 echo "To start $NAME, use any of: "
 echo "  cd $WORK_DIR; ./$NAME.sif [cmd]"
 echo "  cd $WORK_DIR; ./start     [cmd]"
+echo "  apptainer run      $WORK_DIR/$NAME.sif [cmd]"
+echo "  apptainer run --nv $WORK_DIR/$NAME.sif [cmd] # for NVIDIA GPU"
 echo " "
