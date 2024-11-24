@@ -189,6 +189,11 @@ found in the file `./chroot.tar`.
         "trailing illegal characters are allowed. Example: "
         "pkg1:arch=ver1,pkg2:arch=ver2",
     )
+    parser.add_argument(
+        "--pkg-cache",
+        type=pathlib.Path,
+        help="cache directory with exisisting packages for offline use",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--sources-list-only",
@@ -484,6 +489,20 @@ def download_packages(
     return deb_files
 
 
+def deb_to_pkgname(deb):
+    return deb.name.split("_", 1)[0]
+
+
+def create_cache(pkg_cache, tmpdirname, pkgs):
+    cache_dir = tmpdirname + "/cache"
+    os.makedirs(cache_dir)
+    pkg_names = [p[0] for p in pkgs]
+    debs = pkg_cache.glob("*")
+    return [
+        shutil.copy2(deb, cache_dir) for deb in debs if deb_to_pkgname(deb) in pkg_names
+    ]
+
+
 def handle_packages(architecture, packages):
     pkgs = [v for sublist in packages for v in sublist]
     if architecture is None:
@@ -503,6 +522,7 @@ def handle_packages(architecture, packages):
     return pkgs, nativearch
 
 
+# pylint: disable=too-many-branches
 def main(arguments: list[str]) -> None:
     parser = get_parser()
     args = parser.parse_args(arguments)
@@ -541,7 +561,9 @@ def main(arguments: list[str]) -> None:
             print(f"{tool} is required but not installed", file=sys.stderr)
             sys.exit(1)
 
-    sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
+    sources = []
+    if not args.pkg_cache:
+        sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
 
     if args.sources_list_only:
         for source in sources:
@@ -552,16 +574,19 @@ def main(arguments: list[str]) -> None:
         # chmod so mmdebstrap can run the generated install hook
         os.chmod(tmpdirname, 0o711)
 
-        deb_files = download_packages(
-            tmpdirname,
-            sources,
-            pkgs,
-            nativearch,
-            foreignarches,
-            args.cache,
-            args.nocache,
-            args.port,
-        )
+        if not args.pkg_cache:
+            deb_files = download_packages(
+                tmpdirname,
+                sources,
+                pkgs,
+                nativearch,
+                foreignarches,
+                args.cache,
+                args.nocache,
+                args.port,
+            )
+        else:
+            deb_files = create_cache(args.pkg_cache, tmpdirname, pkgs)
 
         create_install_hook(tmpdirname, deb_files)
 
