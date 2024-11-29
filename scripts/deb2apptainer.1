@@ -22,6 +22,10 @@ This tool is suited for deploying applications as containers, as well as
 for testing Debian packages in a sandbox.
 .PP
 See examples below to tune old Debian releases or make use of attached GPUs.
+.SH ERRORS
+In case you get an error such as "E: setgroups 65534 failed - setgroups (1: Operation not permitted)" then you should execute the \f[B]deb2apptainer\f[R] command as administrator (sudo).
+An other lighter solution is to set the files \fI/etc/subuid\fR and \fI/etc/subgid\fR (same content) as \fI$USER:100000:65536\fR
+where you should replace \fI$USER\fR with your actual user name.
 .SH OPTIONS
 .TP
 \f[B]-B\f[R]
