@@ -317,7 +317,7 @@ def create_install_hook(tmpdirname, deb_files):
             [
                 "#!/bin/sh",
                 "cat << END | APT_CONFIG=$MMDEBSTRAP_APT_CONFIG"
-                " xargs apt-get install --yes",
+                " xargs apt-get install --no-install-recommends --yes",
                 "\n".join(deb_files),
                 "END",
             ]
@@ -377,16 +377,15 @@ def run_mmdebstrap(
         "--include=debootsnap-dummy",
         "--format=tar",
         '--aptopt=Apt::Key::gpgvcommand "/usr/libexec/mmdebstrap/gpgvnoexpkeysig"',
-        "--hook-dir=/usr/share/mmdebstrap/hooks/maybe-merged-usr",
-        f"--customize={tmpdirname}/apt_install.sh",
         '--customize-hook=chroot "$1" dpkg -r debootsnap-dummy',
         '--customize-hook=chroot "$1" dpkg-query --showformat '
         "'${binary:Package}=${Version}\\n' --show > \"$1/pkglist\"",
         "--customize-hook=download /pkglist ./pkglist",
         '--customize-hook=rm "$1/pkglist"',
         "--customize-hook=upload sources.list /etc/apt/sources.list",
-        "dummysuite",
+        "unstable",
         output,
+        "deb http://deb.debian.org/debian unstable main",
         f"deb [trusted=yes] copy://{tmpdirname}/cache/ ./",
     ]
     subprocess.check_call(cmd, cwd=tmpdirname)
@@ -442,8 +441,6 @@ def download_packages(
         f.write('Acquire::Retries "5";\n')
         # ignore expired signatures
         f.write('Apt::Key::gpgvcommand "/usr/libexec/mmdebstrap/gpgvnoexpkeysig";\n')
-
-    os.makedirs(tmpdirname + "/cache")
 
     apt_env = {"APT_CONFIG": tmpdirname + "/apt.conf"}
     if not nocache:
@@ -541,7 +538,7 @@ def main(arguments: list[str]) -> None:
             print(f"{tool} is required but not installed", file=sys.stderr)
             sys.exit(1)
 
-    sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
+    sources = []
 
     if args.sources_list_only:
         for source in sources:
@@ -551,17 +548,9 @@ def main(arguments: list[str]) -> None:
     with tempfile.TemporaryDirectory() as tmpdirname:
         # chmod so mmdebstrap can run the generated install hook
         os.chmod(tmpdirname, 0o711)
+        os.makedirs(tmpdirname + "/cache")
 
-        deb_files = download_packages(
-            tmpdirname,
-            sources,
-            pkgs,
-            nativearch,
-            foreignarches,
-            args.cache,
-            args.nocache,
-            args.port,
-        )
+        deb_files = []
 
         create_install_hook(tmpdirname, deb_files)
 
