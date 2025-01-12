@@ -121,13 +121,16 @@ sub new {
     my $havesopv = first { find_command($_) } qw(sopv);
     my $havesop
       = first { find_command($_) } qw(sqop rsop pgpainless-cli gosop);
+    my $haveminisign = first { which $_ } qw(minisign);
     uscan_die("Please install a sopv variant.")
       unless (defined $havegpgv or defined $havesopv);
 
     # upstream/signing-key.pgp and upstream-signing-key.pgp are deprecated
-    # but supported
+    # but supported for gpg. minisign wants bare upstream/signing-key.
     if (-r "debian/upstream/signing-key.asc") {
         $keyring = "debian/upstream/signing-key.asc";
+    } elsif (-r "debian/upstream/signing-key") {
+        $keyring = "debian/upstream/signing-key";
     } else {
         my $binkeyring = first { -r $_ } qw(
           debian/upstream/signing-key.pgp
@@ -207,48 +210,74 @@ sub new {
         return undef;
     }
     my $self = bless {
-        keyring => $keyring,
-        gpgv    => $havegpgv,
-        sopv    => $havesopv,
+        keyring  => $keyring,
+        gpgv     => $havegpgv,
+        sopv     => $havesopv,
+        minisign => $haveminisign,
     }, $class;
     return $self;
 }
 
 sub verify {
-    my ($self, $sigfile, $newfile) = @_;
+    my ($self, $sigfile, $newfile, $sigtype) = @_;
     uscan_verbose(
-        "Verifying OpenPGP self signature of $newfile and extract $sigfile");
-    if ($self->{sopv}) {
-        spawn(
-            exec       => [$self->{sopv}, 'inline-verify', $self->{keyring}],
-            from_file  => $newfile,
-            to_file    => $sigfile,
-            wait_child => 1
-        ) or uscan_die("OpenPGP signature did not verify.");
+        "Verifying $sigtype self signature of $newfile and extract $sigfile");
+    if ($sigtype eq 'minisig') {
+        if ($self->{minisign}) {
+            # need contents of keyring for -P
+            my $pubkey = do { local (@ARGV, $/) = $self->{keyring}; <> };
+            spawn(
+                exec =>
+                  [$self->{minisign}, '-V', '-P', $pubkey, '-m', $newfile],
+                wait_child => 1
+            ) or uscan_die("$sigtype signature did not verify.");
+        } else {
+            uscan_die("specified $sigtype but found no minisign binary.");
+        }
     } else {
-        unless (
-            uscan_exec_no_fail(
-                $self->{gpgv},
-                '--homedir' => '/dev/null',
-                '--keyring' => $self->{keyring},
-                '-o'        => "$sigfile",
-                "$newfile"
-            ) >> 8 == 0
-        ) {
-            uscan_die("OpenPGP signature did not verify.");
+        if ($self->{sopv}) {
+            spawn(
+                exec => [$self->{sopv}, 'inline-verify', $self->{keyring}],
+                from_file  => $newfile,
+                to_file    => $sigfile,
+                wait_child => 1
+            ) or uscan_die("$sigtype signature did not verify.");
+        } else {
+            unless (
+                uscan_exec_no_fail(
+                    $self->{gpgv},
+                    '--homedir' => '/dev/null',
+                    '--keyring' => $self->{keyring},
+                    '-o'        => "$sigfile",
+                    "$newfile"
+                ) >> 8 == 0
+            ) {
+                uscan_die("$sigtype signature did not verify.");
+            }
         }
     }
 }
 
 sub verifyv {
-    my ($self, $sigfile, $base) = @_;
-    uscan_verbose("Verifying OpenPGP signature $sigfile for $base");
-    if ($self->{sopv}) {
+    my ($self, $sigfile, $base, $sigtype) = @_;
+    uscan_verbose("Verifying $sigtype signature $sigfile for $base");
+    if ($sigtype eq 'minisig') {
+        if ($self->{minisign}) {
+            # need contents of keyring for -P
+            my $pubkey = do { local (@ARGV, $/) = $self->{keyring}; <> };
+            spawn(
+                exec => [$self->{minisign}, '-V', '-P', $pubkey, '-m', $base],
+                wait_child => 1
+            ) or uscan_die("$sigtype signature did not verify.");
+        } else {
+            uscan_die("specified $sigtype but found no minisign binary.");
+        }
+    } elsif ($self->{sopv}) {
         spawn(
             exec      => [$self->{sopv}, 'verify', $sigfile, $self->{keyring}],
             from_file => $base,
             wait_child => 1
-        ) or uscan_die("OpenPGP signature did not verify.");
+        ) or uscan_die("$sigtype signature did not verify.");
     } else {
         unless (
             uscan_exec_no_fail(
@@ -258,7 +287,7 @@ sub verifyv {
                 $sigfile, $base
             ) >> 8 == 0
         ) {
-            uscan_die("OpenPGP signature did not verify.");
+            uscan_die("$sigtype signature did not verify.");
         }
     }
 }

@@ -497,7 +497,7 @@ separately.
 
 =item B<pgpmode=>I<mode>
 
-Set the OpenPGP signature verification I<mode>.
+Set the signature verification I<mode>.
 
 =over
 
@@ -542,6 +542,24 @@ Verify tag signature if B<mode=git>.
 =item B<none>
 
 No signature available. (No warning.)
+
+=back
+
+=item B<sigtype=>I<type>
+
+Set the signature I<type>. Explicit use of B<sigtype> is prohibited
+when B<pgpmode=>I<none>. Options are B<pgp> for OpenPGP-type
+signatures and B<minisig> for minisign-type signatures.
+
+=over
+
+=item B<pgp>
+
+The default, a PGP-style ASCII armored detached signature.
+
+=item B<minisig>
+
+A B<minisign>-style base64 encoded signature.
 
 =back
 
@@ -664,7 +682,8 @@ taking the last component of the URL and removing everything after any '?' or
 =item B<pgpsigurlmangle=>I<rules>
 
 Generate the candidate upstream signature file URL string from the upstream
-tarball URL.
+tarball URL. Explicit use of B<pgpsigurlmangle> is prohibited when
+B<pgpmode=>I<none>.
 
 =item B<oversionmangle=>I<rules>
 

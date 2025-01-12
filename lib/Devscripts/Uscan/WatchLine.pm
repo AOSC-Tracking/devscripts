@@ -112,7 +112,7 @@ has sigfile  => (is => 'rw');
 # 2 - Line options read/write attributes
 
 foreach (qw(
-    component ctype hrefdecode repacksuffix unzipopt searchmode
+    component ctype hrefdecode repacksuffix unzipopt searchmode sigtype
     dirversionmangle downloadurlmangle dversionmangle filenamemangle pagemangle
     oversionmangle oversionmanglepagemangle pgpsigurlmangle uversionmangle
     versionmangle
@@ -482,10 +482,11 @@ EOF
                 # pretty
                 # repacksuffix
                 # searchmode
+                # sigtype
                 # unzipopt
                 # EOF
                 elsif ($opt
-                    =~ /^\s*((?:(?:(?:(?:search)?m|hrefdec)od|dat)e|c(?:omponent|type)|git(?:export|mode)|p(?:gpmode|retty)|repacksuffix|unzipopt))\s*=\s*(.+?)\s*$/
+                    =~ /^\s*((?:(?:s(?:earchmod|igtyp)|(?:hrefdec|m)od|dat)e|c(?:omponent|type)|git(?:export|mode)|p(?:gpmode|retty)|repacksuffix|unzipopt))\s*=\s*(.+?)\s*$/
                 ) {
                     $self->$1($2);
                 } elsif ($opt =~ /^\s*versionmangle\s*=\s*(.+?)\s*$/) {
@@ -649,6 +650,10 @@ EOF
             }
         } elsif ($self->pgpmode =~ m/^no/) {
             $self->pgpmode('none');
+            if (@{ $self->pgpsigurlmangle } || $self->sigtype) {
+                uscan_die
+                  "Cannot use pgpsigurlmangle/sigtype with pgpmode=none";
+            }
         } elsif ($self->pgpmode =~ m/^ne/) {
             $self->pgpmode('next');
         } elsif ($self->pgpmode =~ m/^pr/) {
@@ -666,6 +671,10 @@ EOF
         # For mode=svn, make pgpmode=none the default
         if ($self->mode eq 'svn') {
             if ($self->pgpmode eq 'default') {
+                if (@{ $self->pgpsigurlmangle } || $self->sigtype) {
+                    uscan_die
+                      "Cannot use pgpsigurlmangle/sigtype with mode=svn";
+                }
                 $self->pgpmode('none');
             } elsif ($self->pgpmode ne 'none') {
                 uscan_die "Only pgpmode=none can be used with mode=svn.\n";
@@ -680,6 +689,14 @@ EOF
         } else {
             uscan_debug "\$self->{'pgpmode'}=$self->{'pgpmode'}, "
               . "\$self->{'pgpsigurlmangle'}=undef";
+        }
+
+        if ($self->sigtype) {
+            if ($self->sigtype ne 'minisig' && $self->sigtype ne 'pgp') {
+                uscan_die "Illegal sigtype option: $self->sigtype";
+            }
+        } else {
+            $self->sigtype('pgp');
         }
 
         # Check component for duplication and set $orig to the proper
@@ -1310,20 +1327,21 @@ sub download_file_and_sig {
     if ($self->pgpmode eq 'self') {
         $sigfile_base =~ s/^(.*?)\.[^\.]+$/$1/;    # drop .gpg, .asc, ...
         if ($self->shared->{signature} == -1) {
-            uscan_warn("SKIP Checking OpenPGP signature (by request).\n");
+            uscan_warn("SKIP Checking signature (by request).\n");
             $download_available
               = -1;    # can't proceed with self-signature archive
             $self->signature_available(0);
         } elsif (!$self->keyring) {
-            uscan_die("FAIL Checking OpenPGP signature (no keyring).\n");
+            uscan_die("FAIL Checking signature (no keyring).\n");
         } elsif ($download_available == 0) {
             uscan_warn
-"FAIL Checking OpenPGP signature (no signed upstream tarball downloaded).";
+"FAIL Checking signature (no signed upstream tarball downloaded).";
             return $self->status(1);
         } else {
             $self->keyring->verify(
                 "$self->{config}->{destdir}/$sigfile_base",
-                "$self->{config}->{destdir}/$self->{newfile_base}"
+                "$self->{config}->{destdir}/$self->{newfile_base}",
+                $self->sigtype
             );
 
 # XXX FIXME XXX extract signature as detached signature to $self->{config}->{destdir}/$sigfile
@@ -1395,7 +1413,7 @@ sub download_file_and_sig {
     if (($self->pgpmode eq 'default' or $self->pgpmode eq 'auto')
         and $self->shared->{signature} == 1) {
         uscan_verbose
-"Start checking for common possible upstream OpenPGP signature files";
+          "Start checking for common possible upstream signature files";
         foreach $suffix_sig (qw(asc gpg pgp sig sign)) {
             my $sigrequest = HTTP::Request->new(
                 'HEAD' => "$self->{upstream_url}.$suffix_sig");
@@ -1403,7 +1421,7 @@ sub download_file_and_sig {
               = $self->downloader->user_agent->request($sigrequest);
             if ($sigresponse->is_success()) {
                 if ($self->pgpmode eq 'default') {
-                    uscan_warn "Possible OpenPGP signature found at:\n"
+                    uscan_warn "Possible signature found at:\n"
                       . "   $self->{upstream_url}.$suffix_sig\n"
                       . " * Add opts=pgpsigurlmangle=s/\$/.$suffix_sig/ or "
                       . "opts=pgpmode=auto to debian/watch\n"
@@ -1418,7 +1436,7 @@ sub download_file_and_sig {
             }
         }
         uscan_verbose
-          "End checking for common possible upstream OpenPGP signature files";
+          "End checking for common possible upstream signature files";
         $self->signature_available(0);
     }
     if ($self->pgpmode eq 'mangle') {
@@ -1443,7 +1461,7 @@ sub download_file_and_sig {
         }
         $sigfile = "$sigfile_base.$suffix_sig";
         if ($self->shared->{signature} == 1) {
-            uscan_verbose "Downloading OpenPGP signature from:\n"
+            uscan_verbose "Downloading signature from:\n"
               . "   $pgpsig_url (pgpsigurlmangled)\n   as $sigfile";
             $self->signature_available(
                 $self->downloader->download(
@@ -1453,7 +1471,7 @@ sub download_file_and_sig {
                     $self->mode
                 ));
         } else {    # -1, 0
-            uscan_verbose "Not downloading OpenPGP signature from:\n"
+            uscan_verbose "Not downloading signature from:\n"
               . "   $pgpsig_url (pgpsigurlmangled)\n   as $sigfile";
             $self->signature_available(
                 (-e "$self->{config}->{destdir}/$sigfile") ? 1 : 0);
@@ -1462,7 +1480,7 @@ sub download_file_and_sig {
         $pgpsig_url = $self->upstream_url;
         $sigfile    = $self->newfile_base;
         if ($self->shared->{signature} == 1) {
-            uscan_verbose "Downloading OpenPGP signature from:\n"
+            uscan_verbose "Downloading signature from:\n"
               . "   $pgpsig_url (pgpmode=previous)\n   as $sigfile";
             $self->signature_available(
                 $self->downloader->download(
@@ -1472,7 +1490,7 @@ sub download_file_and_sig {
                     $self->mode
                 ));
         } else {    # -1, 0
-            uscan_verbose "Not downloading OpenPGP signature from:\n"
+            uscan_verbose "Not downloading signature from:\n"
               . "   $pgpsig_url (pgpmode=previous)\n   as $sigfile";
             $self->signature_available(
                 (-e "$self->{config}->{destdir}/$sigfile") ? 1 : 0);
@@ -1490,24 +1508,24 @@ sub download_file_and_sig {
     # 6.3.1 pgpmode
     if ($self->pgpmode eq 'mangle' or $self->pgpmode eq 'previous') {
         if ($self->shared->{signature} == -1) {
-            uscan_verbose("SKIP Checking OpenPGP signature (by request).\n");
+            uscan_verbose("SKIP Checking signature (by request).\n");
         } elsif (!$self->keyring) {
-            uscan_die("FAIL Checking OpenPGP signature (no keyring).\n");
+            uscan_die("FAIL Checking signature (no keyring).\n");
         } elsif ($download_available == 0) {
             uscan_warn
-"FAIL Checking OpenPGP signature (no upstream tarball downloaded).";
+              "FAIL Checking signature (no upstream tarball downloaded).";
             return $self->status(1);
         } elsif ($self->signature_available == 0) {
             uscan_die(
-"FAIL Checking OpenPGP signature (no signature file downloaded).\n"
-            );
+                "FAIL Checking signature (no signature file downloaded).\n");
         } else {
             if ($self->shared->{signature} == 0) {
                 uscan_verbose "Use the existing file: $sigfile";
             }
             $self->keyring->verifyv(
                 "$self->{config}->{destdir}/$sigfile",
-                "$self->{config}->{destdir}/$sigfile_base"
+                "$self->{config}->{destdir}/$sigfile_base",
+                $self->sigtype
             );
         }
         $self->shared->{previous_newfile_base}       = undef;
@@ -1515,14 +1533,13 @@ sub download_file_and_sig {
         $self->shared->{previous_newversion}         = undef;
         $self->shared->{previous_download_available} = undef;
     } elsif ($self->pgpmode eq 'none' or $self->pgpmode eq 'default') {
-        uscan_verbose "Missing OpenPGP signature.";
+        uscan_verbose "Missing signature.";
         $self->shared->{previous_newfile_base}       = undef;
         $self->shared->{previous_sigfile_base}       = undef;
         $self->shared->{previous_newversion}         = undef;
         $self->shared->{previous_download_available} = undef;
     } elsif ($self->pgpmode eq 'next') {
-        uscan_verbose
-          "Defer checking OpenPGP signature to the next watch line";
+        uscan_verbose "Defer checking signature to the next watch line";
         $self->shared->{previous_newfile_base} = $self->newfile_base;
         $self->shared->{previous_sigfile_base} = $sigfile_base;
         $self->shared->{previous_newversion}
@@ -1539,13 +1556,13 @@ sub download_file_and_sig {
         $self->shared->{previous_newversion}         = undef;
         $self->shared->{previous_download_available} = undef;
     } elsif ($self->pgpmode eq 'auto') {
-        uscan_verbose "Don't check OpenPGP signature";
+        uscan_verbose "Don't check signature";
     } elsif ($self->pgpmode eq 'gittag') {
         if ($skip_git_vrfy) {
             uscan_warn
-              "File already downloaded, skipping OpenPGP verification";
+              "File already downloaded, skipping verification";
         } elsif (!$self->keyring) {
-            uscan_warn "No keyring file, skipping OpenPGP verification";
+            uscan_warn "No keyring file, skipping verification";
             return $self->status(1);
         } else {
             my ($gitrepo, $gitref) = split /[[:space:]]+/, $self->upstream_url;
