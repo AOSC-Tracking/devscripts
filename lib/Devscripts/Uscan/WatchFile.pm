@@ -7,14 +7,14 @@ Devscripts::Uscan::WatchFile - watchfile object for L<uscan>
 
   use Devscripts::Uscan::Config;
   use Devscripts::Uscan::WatchFile;
-  
+
   my $config = Devscripts::Uscan::Config->new({
     # Uscan config parameters. Example:
     destdir => '..',
   });
 
   # You can use Devscripts::Uscan::FindFiles to find watchfiles
-  
+
   my $wf = Devscripts::Uscan::WatchFile->new({
       config      => $config,
       package     => $package,
@@ -23,7 +23,7 @@ Devscripts::Uscan::WatchFile - watchfile object for L<uscan>
       watchfile   => $watchfile,
   });
   return $wf->status if ( $wf->status );
-  
+
   # Do the job
   return $wf->process_lines;
 

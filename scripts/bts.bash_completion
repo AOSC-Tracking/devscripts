@@ -7,7 +7,7 @@
 _get_version_from_package()
 {
     local _pkg=$1
-    [[ -n $_pkg ]] || return 
+    [[ -n $_pkg ]] || return
     apt-cache madison $_pkg 2> /dev/null | cut -d'|' -f2 | sort | uniq | paste -s -d' '
 }
 
@@ -42,13 +42,13 @@ _bts()
     # Note:
     # The long lists of subcommands are not the same and not necessarily to be kept in sync.
     # The first is used to suggest commands after a '.' or ','.
-    # The second is to hook in special handling (which may be as little as admitting we 
+    # The second is to hook in special handling (which may be as little as admitting we
     # we can't handle it further) or the default special handling (list of bug ids).
     # This also includes "by" and "with" which are not even subcommands.
     # The third is similar to the first - what to suggest after the bts command (and options).
     # but this includes the "help" and "version" commands.
 
-    # A sequence of bts commands can be on one command line separated by "." or ",". 
+    # A sequence of bts commands can be on one command line separated by "." or ",".
     if [[ $prev == @(.|,) ]]; then
         COMPREPLY=( $( compgen -W 'show bugs unmerge select status clone done reopen archive unarchive retitle summary submitter reassign found notfound fixed notfixed block unblock merge forcemerge tags affects user usertags claim unclaim severity forwarded notforwarded package limit owner noowner subscribe unsubscribe reportspam spamreport' -- "$cur" ) )
         return 0
@@ -111,7 +111,7 @@ _bts()
             return 0
             ;;
         done|found|notfound|fixed|notfixed)
-            # Try to guess the version 
+            # Try to guess the version
             if [[ "$prev" == +([0-9]) ]]; then
                 local _versions=$( _get_version_from_bug $prev )
                 if [[ -n $_versions ]]; then
@@ -214,7 +214,7 @@ _bts()
                 COMPREPLY[0]='= '
                 COMPREPLY[1]='+ '
                 COMPREPLY[2]='- '
-            else 
+            else
                 COMPREPLY=()
             fi
             return 0
@@ -272,7 +272,7 @@ _bts()
             ;;
         esac
     fi
-        
+
     case $prev in
         --cache-mode)
              COMPREPLY=( $( compgen -W 'min mbox full' -- "$cur" ) )
@@ -303,7 +303,7 @@ _bts()
     # --no-conf, --noconf
     #
     # anything with colons for now
-    # for similar reasons having issues with tags XXXX = 
+    # for similar reasons having issues with tags XXXX =
     # no special handling for select
 
     return 0

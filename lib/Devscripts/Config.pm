@@ -9,17 +9,17 @@ Devscripts::Config - devscripts Perl scripts configuration object
   package Devscripts::My::Config;
   use Moo;
   extends 'Devscripts::Config';
-  
+
   use constant keys => [
     [ 'text1=s', 'MY_TEXT', qr/^\S/, 'Default_text' ],
     # ...
   ];
-  
+
   has text1 => ( is => 'rw' );
-  
+
   # Main package or script
   package Devscripts::My;
-  
+
   use Moo;
   my $config = Devscripts::My::Config->new->parse;
   1;

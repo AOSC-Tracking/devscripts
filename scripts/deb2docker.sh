@@ -23,10 +23,10 @@
 
 # (c) E. Farhi - Synchrotron SOLEIL - GPL3
 
-# requires: 
-#   bash 
+# requires:
+#   bash
 #   docker.io
-# requires: docker privileges: 
+# requires: docker privileges:
 #   sudo usermod -aG docker $USER
 
 set -e
@@ -63,7 +63,7 @@ do
         echo "  The package list can be any Debian package, as well as local .deb"
         echo " "
         echo "Example: '$0 -o /tmp/xeyes x11-apps' then '/tmp/xeyes/start xeyes'"
-        exit 0; 
+        exit 0;
         ;;
         B) # do not build the image
         BUILD=0
@@ -148,7 +148,7 @@ echo "$ARGS"                              >> $WORK_DIR/README
 echo " "                                  >> $WORK_DIR/file_list.txt
 for i in $WORK_DIR/apt/*.deb; do
   echo "Analyzing $i"
-  
+
   N=$(dpkg-deb -f $i Package) || continue
   # set the container name if needed
   if [ "x$SETNAME" = "x2" ]; then
@@ -160,11 +160,11 @@ for i in $WORK_DIR/apt/*.deb; do
   fi
   echo "Package $N ------------------------------------------" >> $WORK_DIR/README
   dpkg-deb -I $i                                               >> $WORK_DIR/README
-  
-  F=`dpkg -c $i` 
+
+  F=`dpkg -c $i`
   echo "$F" >> $WORK_DIR/file_list.txt
   echo " "  >> $WORK_DIR/README
-  
+
 done
 
 # the base command to start the containers from image
@@ -306,7 +306,7 @@ echo "Name=$NAME Terminal"  >> launchers/$NAME-terminal.desktop
 echo "Terminal=true"        >> launchers/$NAME-terminal.desktop
 echo "Exec=sh -c \"echo '$NAME'; $cmd\""            >> launchers/$NAME-terminal.desktop
 chmod a+x                      launchers/$NAME-terminal.desktop
-  
+
 EOF
 chmod a+x $WORK_DIR/build
 

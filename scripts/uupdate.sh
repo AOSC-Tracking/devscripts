@@ -71,7 +71,7 @@ Options are:
                       copied to <pkg>_<version>.orig.tar.{gz|bz2|lzma|xz};
                       not valid for --patch
    --no-symlink       Copy new upstream archive to new location as
-                      <pkg>_<version>.orig.tar.{gz|bz2|lzma|xz} instead of 
+                      <pkg>_<version>.orig.tar.{gz|bz2|lzma|xz} instead of
                       making a symlink;
 		      if it already exists, leave it there as is.
    --find, -f         Find all upstream tarballs in ../ which match
@@ -961,27 +961,27 @@ else
         echo "$PROGNAME: You may wish to run debmake or dh_make first." >&2
         exit 1
     fi
-    
+
     if [ ! -x debian/rules ]; then
         echo "$PROGNAME: cannot find debian/rules." >&2
         echo "Are you in the top directory of the old source tree?" >&2
         exit 1
     fi
-    
+
     if [ ! -f debian/changelog ]; then
         echo "$PROGNAME: cannot find debian/changelog." >&2
         echo "$PROGNAME: Are you in the top directory of the old source tree?" >&2
         exit 1
     fi
-    
+
     # Get Parameters from the old source tree
-    
+
     if [ -e debian/source -a -e debian/source/format ]; then
         FORMAT=$(cat debian/source/format)
     else
         FORMAT='1.0'
     fi
-    
+
     PACKAGE="`dpkg-parsechangelog -SSource`"
     if [ -z "$PACKAGE" ]; then
         echo "$PROGNAME: cannot find the source package name in debian/changelog." >&2
@@ -994,7 +994,7 @@ else
         echo "$PROGNAME: cannot find the source version name in debian/changelog." >&2
         exit 1
     fi
-    
+
     EPOCH="${VERSION%:*}"
     if [ "$EPOCH" = "$VERSION" ]; then
         EPOCH=""
@@ -1007,7 +1007,7 @@ else
         echo "$PROGNAME: a native Debian package cannot take upstream updates" >&2
         exit 1
     fi
-    
+
     if [ -n "$UUPDATE_VERBOSE" ]; then
         echo "$PROGNAME: Old: <epoch:><version>-<revision> = $VERSION"
         echo "$PROGNAME: Old: <epoch:>                     = $EPOCH"
@@ -1015,18 +1015,18 @@ else
         echo "$PROGNAME: Old:         <version>            = $UVERSION"
         echo "$PROGNAME: New:         <version>            = $NEW_VERSION"
     fi
-    
+
     if [ "$(readlink -f ../${PACKAGE}-$NEW_VERSION)" = "$OPWD" ]; then
         echo "$PROGNAME: You can not execute this from ../${PACKAGE}-${NEW_VERSION}/." >&2
         exit 1
     fi
-    
+
     if [ -e "../${PACKAGE}-$NEW_VERSION" ];then
         echo "$PROGNAME: ../${PACKAGE}-$NEW_VERSION directory exists." >&2
         echo "$PROGNAME: remove ../${PACKAGE}-$NEW_VERSION directory." >&2
         rm -rf ../${PACKAGE}-$NEW_VERSION
     fi
-    
+
     # Move to the archive directory
     cd $(pwd)/..
     ARCHIVE=$(findzzz ${PACKAGE}_$NEW_VERSION.orig.tar.*z*)
@@ -1100,7 +1100,7 @@ else
 	echo " 01234567890123456789012345678901 1 $f" >> "$FAKEDSC"
     done
     echo " 01234567890123456789012345678901 1 ${NEW_DEBIANFILE}" >> "$FAKEDSC"
-    
+
     # unpack source tree
     if ! dpkg-source --skip-patches --no-copy --no-check -x "$FAKEDSC"; then
         echo "$PROGNAME: Error with \"dpkg-source --no-copy --no-check -x $FAKEDSC\"" >&2
@@ -1112,7 +1112,7 @@ else
     if [ -z "$UUPDATE_VERBOSE" ]; then
         rm -f $FAKEDSC ${NEW_DEBIANFILE}
     fi
-    
+
     # Move to the new source directory
     if [ ! -d ${PACKAGE}-${NEW_VERSION} ]; then
         echo "$PROGNAME warning: ${PACKAGE}-${NEW_VERSION} directory missing." >&2

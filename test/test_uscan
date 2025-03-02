@@ -314,7 +314,7 @@ testFileExclusionSeparateDir() {
 
     mkdir "$TEMP_PKG_DIR"/otherdir
     (
-        cd "$TEMP_PKG_DIR"/otherdir; 
+        cd "$TEMP_PKG_DIR"/otherdir;
         $COMMAND --package $PKG --force-download --upstream-version 1 \
                 --watchfile ../$PKG/debian/watch --copyright-file ../$PKG/debian/copyright
     )

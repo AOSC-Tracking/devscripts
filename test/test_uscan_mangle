@@ -765,7 +765,7 @@ testWatch3WebNonNativeDlUversion() {
     helperWatch siteWebNonNative 1.0 0.0
 }
 
-# test --download-debversion uupdate 
+# test --download-debversion uupdate
 testWatch3WebNonNativeDlDversion() {
     WATCHVER=3
     XCOMMAND="$COMMAND --download-debversion 0.0-1"
@@ -904,7 +904,7 @@ testWatch4WebNonNativeDlUversion() {
     helperWatch siteWebNonNative 1.0 0.0
 }
 
-# test --download-debversion uupdate 
+# test --download-debversion uupdate
 testWatch4WebNonNativeDlDversion() {
     WATCHVER=4
     XCOMMAND="$COMMAND --download-debversion 0.0-1"

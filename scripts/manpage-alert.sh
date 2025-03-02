@@ -120,7 +120,7 @@ for DIR in "$@"; do
         if OUT=$(man -w -S 1:8:6 "${F##*/}" 2>&1 > /dev/null); then
             NUM_MANPAGES_FOUND=$(( NUM_MANPAGES_FOUND + 1 ))
         else
-            if [ $SHOWPACKAGE = "PACKAGE" ]; then 
+            if [ $SHOWPACKAGE = "PACKAGE" ]; then
                 # echo "<packagename>: <filename>"
                 showpackage "$F"
             elif [ $SHOWPACKAGE = "FILE" ]; then
@@ -136,7 +136,7 @@ for DIR in "$@"; do
     done
 done
 
-if [ $SHOWSTAT = "TRUE" ]; then 
+if [ $SHOWSTAT = "TRUE" ]; then
 echo
 printf "Of %d commands, found manpages for %d (%d missing).\n" \
     $NUM_EXECUTABLES \

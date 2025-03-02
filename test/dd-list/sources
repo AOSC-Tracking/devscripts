@@ -52,7 +52,7 @@ Checksums-Sha256:
  d70a9ccd8bdf47e302d96c69fecd54925f45d9c7b966bb4ef5f56b770960afa7 708737 bzip2_1.0.6.orig.tar.bz2
  17e030ccb2908d15553c1510869e09d8ef41b5f8e72c7c65d1d5503396a5bd3a 59542 bzip2_1.0.6-7.debian.tar.bz2
 Homepage: http://www.bzip.org/
-Package-List: 
+Package-List:
  bzip2 deb utils standard arch=any
  bzip2-doc deb doc optional arch=all
  libbz2-1.0 deb libs important arch=any
@@ -87,7 +87,7 @@ Checksums-Sha256:
  d70a9ccd8bdf47e302d96c69fecd54925f45d9c7b966bb4ef5f56b770960afa7 708737 bzip2_1.0.6.orig.tar.bz2
  60fe87fd3942c385e5921786255a27daf9a962ebc7301a60dfd8d1e1a5c8ce78 59494 bzip2_1.0.6-8.debian.tar.bz2
 Homepage: http://www.bzip.org/
-Package-List: 
+Package-List:
  bzip2 deb utils standard arch=any
  bzip2-doc deb doc optional arch=all
  libbz2-1.0 deb libs important arch=any
@@ -121,7 +121,7 @@ Checksums-Sha256:
  17e8900a877ac9f0d5ef437c20df437fec4eb2c5cb9882609d2277e2312da52c 9326793 subversion_1.8.13.orig.tar.gz
  7cf687a60566f4f41ea70f6e028253880ea0d2b52d6dead5ba99c9e298a8245d 270351 subversion_1.8.13-1.diff.gz
 Homepage: http://subversion.apache.org/
-Package-List: 
+Package-List:
  libapache2-mod-svn deb httpd optional arch=any
  libapache2-svn deb oldlibs extra arch=all
  libsvn-dev deb libdevel extra arch=any
@@ -165,7 +165,7 @@ Checksums-Sha256:
  6fe6ef49114e9ca2942063e339ce886078612c4e6cc58f268a2ff4db4cf0cf19 10625378 subversion_1.9.2.orig.tar.gz
  8deef11131ab873821696e83a1bc2fd175773f52fb8619257073896fdb200187 2418695 subversion_1.9.2-1.diff.gz
 Homepage: http://subversion.apache.org/
-Package-List: 
+Package-List:
  libapache2-mod-svn deb httpd optional arch=any
  libapache2-svn deb oldlibs extra arch=all
  libsvn-dev deb libdevel extra arch=any

@@ -10,7 +10,7 @@ Bitte melden Sie alle Fehler in der Übersetzung an
 .I debian-l10n-german@lists.debian.org
 oder als Fehlerbericht an das Paket
 .IR devscripts .
-Sie können mit dem folgenden Befehl das englische 
+Sie können mit dem folgenden Befehl das englische
 Original anzeigen
 .RB "»" "man -L C"
 .IR "Abschnitt deutsche_Handbuchseite" "«."

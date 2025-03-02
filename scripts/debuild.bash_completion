@@ -47,7 +47,7 @@ _debuild()
                 ;;
         esac
     fi
-        
+
     case $prev in
         --rootcmd)
             _options=

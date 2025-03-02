@@ -78,7 +78,7 @@ oneTimeSetUp () {
 	Uploaders: Testophilus Testownik <tester@testity.org>
 	Standards-Version: 4.5.0
 	Rules-Requires-Root: no
-	
+
 	Package: test
 	Architecture: all
 	Description: Short description
@@ -89,9 +89,9 @@ EOS
 	_DATE=$(LC_ALL=C date '+%a, %d %b %Y %T +0000')
 	cat > ${WORKDIR}/package_lifecycle/test/debian/changelog <<-EOS
 	test (1.0-1) unstable; urgency=low
-	
+
 	  * Initial packaging
-	
+
 	 -- Testophilus Testownik <tester@testity.org>  ${_DATE}
 EOS
 	echo 12 > ${WORKDIR}/package_lifecycle/test/debian/compat
@@ -159,23 +159,23 @@ EOS
   if command -v dpkg-genbuildinfo >/dev/null; then
     cat >> ${WORKDIR}/package_lifecycle/debuild.txt <<-EOS
 	 signfile dsc test_1.0-1.dsc uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_buildinfo test_1.0-1.dsc test_1.0-1_${_ARCH}.buildinfo
 	 signfile buildinfo test_1.0-1_${_ARCH}.buildinfo uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_changes dsc test_1.0-1.dsc test_1.0-1_${_ARCH}.changes
 	 fixup_changes buildinfo test_1.0-1_${_ARCH}.buildinfo test_1.0-1_${_ARCH}.changes
 	 signfile changes test_1.0-1_${_ARCH}.changes uscan test key (no secret) <none@debian.org>
-	
+
 	Successfully signed dsc, buildinfo, changes files
 EOS
   else
     cat >> ${WORKDIR}/package_lifecycle/debuild.txt <<-EOS
 	 signfile dsc test_1.0-1.dsc uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_changes dsc test_1.0-1.dsc test_1.0-1_${_ARCH}.changes
 	 signfile changes test_1.0-1_${_ARCH}.changes uscan test key (no secret) <none@debian.org>
-	
+
 	Successfully signed dsc, changes files
 EOS
   fi
@@ -208,7 +208,7 @@ test_dscextractControl () {
 	Uploaders: Testophilus Testownik <tester@testity.org>
 	Standards-Version: 4.5.0
 	Rules-Requires-Root: no
-	
+
 	Package: test
 	Architecture: all
 	Description: Short description
@@ -223,9 +223,9 @@ test_dscextractChangelog () {
   COMMAND='dscextract'
   cat > ${WORKDIR}/package_lifecycle/dscextractChangelog.txt <<-EOS
 	test (1.0-1) unstable; urgency=low
-	
+
 	  * Initial packaging
-	
+
 	 -- Testophilus Testownik <tester@testity.org>
 EOS
   runCommandOutCmpFile "test_1.0-1.dsc debian/changelog" "dscextractChangelog.txt" "" 0
@@ -239,15 +239,15 @@ test_debchange () {
   export DEBEMAIL='tester@testity.org'
   cat > ${WORKDIR}/package_lifecycle/debchange.txt <<-EOS
 	test (1.0-2) UNRELEASED; urgency=medium
-	
+
 	  * new killer app functionality
-	
+
 	 -- Testophilus Testownik <tester@testity.org>
-	
+
 	test (1.0-1) unstable; urgency=low
-	
+
 	  * Initial packaging
-	
+
 	 -- Testophilus Testownik <tester@testity.org>
 EOS
   runCommand "-iU 'new killer app functionality'" "" "" 0
@@ -261,9 +261,9 @@ test_list_unreleased () {
   COMMAND='list-unreleased'
   cat > ${WORKDIR}/package_lifecycle/list-unreleased.txt <<-EOS
 	test (1.0-2) UNRELEASED; urgency=medium
-	
+
 	  * new killer app functionality
-	
+
 	 -- Testophilus Testownik <tester@testity.org>
 EOS
   runCommandOutCmpFile "-c -R" "../list-unreleased.txt" "" 0
@@ -333,23 +333,23 @@ EOS
   if command -v dpkg-genbuildinfo >/dev/null; then
     cat >> ${WORKDIR}/package_lifecycle/debuild.txt <<-EOS
 	 signfile dsc test_1.0-2.dsc uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_buildinfo test_1.0-2.dsc test_1.0-2_${_ARCH}.buildinfo
 	 signfile buildinfo test_1.0-2_${_ARCH}.buildinfo uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_changes dsc test_1.0-2.dsc test_1.0-2_${_ARCH}.changes
 	 fixup_changes buildinfo test_1.0-2_${_ARCH}.buildinfo test_1.0-2_${_ARCH}.changes
 	 signfile changes test_1.0-2_${_ARCH}.changes uscan test key (no secret) <none@debian.org>
-	
+
 	Successfully signed dsc, buildinfo, changes files
 EOS
   else
     cat >> ${WORKDIR}/package_lifecycle/debuild.txt <<-EOS
 	 signfile dsc test_1.0-2.dsc uscan test key (no secret) <none@debian.org>
-	
+
 	 fixup_changes dsc test_1.0-2.dsc test_1.0-2_${_ARCH}.changes
 	 signfile changes test_1.0-2_${_ARCH}.changes uscan test key (no secret) <none@debian.org>
-	
+
 	Successfully signed dsc, changes files
 EOS
   fi
@@ -362,7 +362,7 @@ test_debdiff () {
   COMMAND='debdiff --no-conf'
   cat > ${WORKDIR}/package_lifecycle/debdiff.txt <<-EOS
 	File lists identical (after any substitutions)
-	
+
 	Control files: lines which differ (wdiff format)
 	------------------------------------------------
 	Version: [-1.0-1-] {+1.0-2+}

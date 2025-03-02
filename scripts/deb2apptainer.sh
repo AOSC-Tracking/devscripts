@@ -19,7 +19,7 @@
 # (c) E. Farhi - Synchrotron SOLEIL - GPL3
 
 # requires:
-#   bash 
+#   bash
 #   apptainer.deb from https://apptainer.org/docs/admin/main/installation.html#install-debian-packages
 
 # info:   apptainer inspect    image.sif
@@ -59,7 +59,7 @@ do
         echo "  The package list can be any Debian package, as well as local .deb"
         echo " "
         echo "Example: '$0 -o /tmp/xeyes x11-apps' then '/tmp/xeyes/start xeyes'"
-        exit 0; 
+        exit 0;
         ;;
         B) # do not build the image
         BUILD=0
@@ -144,7 +144,7 @@ echo "$ARGS"                              >> $WORK_DIR/README
 echo " "                                  >> $WORK_DIR/file_list.txt
 for i in $WORK_DIR/apt/*.deb; do
   echo "Analyzing $i"
-  
+
   N=$(dpkg-deb -f $i Package)  || continue
   # set the container name if needed
   if [ "x$SETNAME" = "x2" ]; then
@@ -156,11 +156,11 @@ for i in $WORK_DIR/apt/*.deb; do
   fi
   echo "Package $N ------------------------------------------" >> $WORK_DIR/README
   dpkg-deb -I $i                                               >> $WORK_DIR/README
-  
-  F=`dpkg -c $i` 
+
+  F=`dpkg -c $i`
   echo "$F" >> $WORK_DIR/file_list.txt
   echo " "  >> $WORK_DIR/README
-  
+
 done
 
 # prepare the Singularity definition file --------------------------------------
@@ -238,7 +238,7 @@ From: $FROM
     $SCRIPT
     rm -rf /opt/install/apt
     useradd -ms /bin/bash user
-    
+
 %environment
     export LC_ALL=C
     export PATH=/usr/games:$PATH
@@ -247,12 +247,12 @@ From: $FROM
     echo "Starting container $NAME, built on $DATE from $FROM"
     cat /opt/install/README || echo " "
     if [ \$# -ge 1 ]; then $CMD $cmd_arg \$@;  else $CMD; fi
-    
+
 %help
     This is a $NAME Singularity/Apptainer with packages $@.
     The default start-up command is $CMD.
     Installation files and README are in /opt/install
-    
+
 %labels
     Name $NAME
     System $FROM
@@ -303,7 +303,7 @@ for i in \$D; do
     i=\$(echo "\$i" | cut -c 2-)
   fi
   n=\`basename \$i\`
-  apptainer exec $NAME.sif cp \$i /tmp/$n  &> /dev/null || n= 
+  apptainer exec $NAME.sif cp \$i /tmp/$n  &> /dev/null || n=
   if [ -f "/tmp/\$n" ]; then
     mv /tmp/\$n icons/\$n
   fi

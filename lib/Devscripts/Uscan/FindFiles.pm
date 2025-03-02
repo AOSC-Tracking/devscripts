@@ -7,10 +7,10 @@ Devscripts::Uscan::FindFiles - watchfile finder
 
   use Devscripts::Uscan::Config;
   use Devscripts::Uscan::FindFiles;
-  
+
   # Get config
   my $config = Devscripts::Uscan::Config->new->parse;
-  
+
   # Search watchfiles
   my @wf = find_watch_files($config);
 

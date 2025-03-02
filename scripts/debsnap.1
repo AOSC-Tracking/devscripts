@@ -124,7 +124,7 @@ Download binary packages for all versions of xterm for all architectures.
 Download source packages for local architecture of xterm, between 347-1 and
 348-2 revisions, inclusive, showing the progress when doing it.
 .TP
-.BR "aptitude search '~i' -F '%p %V' | while read pkg ver; do debsnap -a $(dpkg-architecture -qDEB_HOST_ARCH) -a all $pkg $ver; done" 
+.BR "aptitude search '~i' -F '%p %V' | while read pkg ver; do debsnap -a $(dpkg-architecture -qDEB_HOST_ARCH) -a all $pkg $ver; done"
 Download binary packages of all packages that are installed on the system.
 
 .SH FILES
