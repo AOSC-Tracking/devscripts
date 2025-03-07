@@ -374,13 +374,13 @@ def bisect(good, bad, staticargs):
     # unreadable
     # pylint: disable=too-many-statements
     diff = bad - good
-    print(f"snapshot timestamp difference: {diff / timedelta(days=1)} days")
+    print(f"snapshot timestamp difference: {abs(diff / timedelta(days=1))} days")
 
     stepnum = 1
     starttime = datetime.now(timezone.utc)
 
     steps = round(
-        (math.log(diff.total_seconds()) - math.log(DINSTALLRATE)) / math.log(2) + 2
+        (math.log(abs(diff.total_seconds())) - math.log(DINSTALLRATE)) / math.log(2) + 2
     )
     print(f"approximately {steps} steps left to test")
     # verify that the good timestamp is really good and the bad timestamp is really bad
@@ -406,7 +406,7 @@ def bisect(good, bad, staticargs):
             return None
     stepnum += 1
     steps = round(
-        (math.log(diff.total_seconds()) - math.log(DINSTALLRATE)) / math.log(2) + 1
+        (math.log(abs(diff.total_seconds())) - math.log(DINSTALLRATE)) / math.log(2) + 1
     )
     timeleft = steps * (datetime.now(timezone.utc) - starttime) / (stepnum - 1)
     print(f"computation time left: {timeleft}")
@@ -444,16 +444,13 @@ def bisect(good, bad, staticargs):
         # other guessing magic.
         newts = sanitize_timestamp(good + diff / 2)
         if newts in [good, bad]:
-            # If the middle timestamp mapped onto good or bad, then the
-            # timestamps are very close to each other. Test if there is maybe
-            # not another one between them by sanitizing the timestamp one
-            # second before the bad one
-            newts = sanitize_timestamp(bad - timedelta(seconds=1))
-            if newts == good:
-                break
-        print(f"snapshot timestamp difference: {diff / timedelta(days=1)} days")
+            # If the middle timestamp mapped onto good or bad, we assume
+            # that there is not any intermediate timestamp in snapshot.debian.org
+            # and the bisect is done
+            break
+        print(f"snapshot timestamp difference: {abs(diff / timedelta(days=1))} days")
         steps = round(
-            (math.log(diff.total_seconds()) - math.log(DINSTALLRATE)) / math.log(2) + 0
+            (math.log(abs(diff.total_seconds())) - math.log(DINSTALLRATE)) / math.log(2) + 0
         )
         timeleft = steps * (datetime.now(timezone.utc) - starttime) / (stepnum - 1)
         print(f"computation time left: {timeleft}")
@@ -933,6 +930,11 @@ Written by Johannes Schauer Marin Rodrigues <josch@debian.org>
         "the first argument to the script will an ssh config for a host "
         "named qemu.",
     )
+    parser.add_argument(
+        "--reverse",
+        help="Find when the bug was fixed (requires that bad < good)",
+        action="store_true",
+    )
     return parser.parse_args()
 
 
@@ -967,15 +969,12 @@ def find_exact_package(good, bad, staticargs, depends, no_find_exact_package):
             f" {goodpkgs.get(upgraded[0], '(n.a.)')} -> {badpkgs[upgraded[0]]}"
         )
     else:
-        print(
-            "the following packages differ between the last good and "
-            "first bad timestamp:"
-        )
+        order1, order2 = ("bad", "good") if staticargs.reverse else ("good", "bad")
+        print(f"the following packages differ between the last {order1} and first {order2} timestamp:")
         for toupgrade in upgraded:
-            print(
-                f"  {toupgrade} {goodpkgs.get(toupgrade, '(n.a.)')}"
-                f" -> {badpkgs[toupgrade]}"
-            )
+            v = (f"{badpkgs[toupgrade]}", f"{goodpkgs.get(toupgrade, '(n.a.)')}")
+            before, after = v if staticargs.reverse else v[::-1]
+            print(f"  {toupgrade} {before} -> {after}")
 
         # if debbisect was tasked with handling dependencies itself, try to
         # figure out the exact package that introduce the break
@@ -1023,8 +1022,12 @@ def main():
             f" snapshot.d.o timestamp {format_timestamp(bad)}"
         )
 
-    if good > bad:
-        print("good is later than bad")
+    if good > bad and not args.reverse:
+        print("good is later than bad (enable --reverse to reverse logic)")
+        sys.exit(1)
+
+    if bad > good and args.reverse:
+        print("bad is later than good (drop --reverse to reverse logic)")
         sys.exit(1)
 
     # check if mmdebstrap is installed and at least 1.3.0
@@ -1050,6 +1053,7 @@ def main():
             "ignore_cached_results",
             "cache",
             "nocache",
+            "reverse",
         ],
     )
     for a in staticargs._fields:
@@ -1081,8 +1085,12 @@ def main():
     if res is not None:
         good, bad = res
         print("bisection finished successfully")
-        print(f"  last good timestamp: {format_timestamp(good)}")
-        print(f"  first bad timestamp: {format_timestamp(bad)}")
+        if args.reverse:
+            print(f"  last bad timestamp: {format_timestamp(bad)}")
+            print(f"  first good timestamp: {format_timestamp(good)}")
+        else:
+            print(f"  last good timestamp: {format_timestamp(good)}")
+            print(f"  first bad timestamp: {format_timestamp(bad)}")
 
         find_exact_package(
             good, bad, staticargs, args.depends, args.no_find_exact_package
