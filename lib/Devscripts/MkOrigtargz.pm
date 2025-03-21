@@ -110,11 +110,19 @@ sub make_orig_targz {
         # tar it all up
         spawn(
             exec => [
-                'tar',          '--owner=root',
-                '--group=root', '--mode=a+rX',
-                '--create',     '--file',
-                "$destfiletar", '--directory',
-                $tempdir,       @files
+                'tar',
+		'--format=ustar',
+		'--owner=0',
+                '--group=0',
+		'--numeric-owner',
+		'--sort=name',
+		'--mode=go=rX,u+rw,a-s',
+                '--create',
+		'--file',
+                "$destfiletar",
+		'--directory',
+                $tempdir,
+		@files
             ],
             wait_child => 1
         );
