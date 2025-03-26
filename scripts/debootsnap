@@ -28,7 +28,6 @@ import argparse
 import atexit
 import dataclasses
 import difflib
-import http.server
 import os
 import pathlib
 import re
@@ -36,32 +35,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 from collections import defaultdict
-from contextlib import contextmanager
-from functools import partial
 from operator import itemgetter
 
 import requests
 from debian.deb822 import BuildInfo
 
 from devscripts.proxy import setupcache
-
-
-class MyHTTPException(Exception):
-    pass
-
-
-class MyHTTP404Exception(Exception):
-    pass
-
-
-class MyHTTPTimeoutException(Exception):
-    pass
-
-
-class RetryCountExceeded(Exception):
-    pass
 
 
 @dataclasses.dataclass
@@ -208,6 +188,11 @@ found in the file `./chroot.tar`.
         "that are not legal in the respective adjacent field. Leading and "
         "trailing illegal characters are allowed. Example: "
         "pkg1:arch=ver1,pkg2:arch=ver2",
+    )
+    parser.add_argument(
+        "--pkg-cache",
+        type=pathlib.Path,
+        help="cache directory with exisisting packages for offline use",
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -384,57 +369,32 @@ def create_repo(tmpdirname, pkgs):
         f.write(release_content)
 
 
-@contextmanager
-def serve_repo(tmpdirname):
-    httpd = http.server.HTTPServer(
-        ("localhost", 0),
-        partial(http.server.SimpleHTTPRequestHandler, directory=tmpdirname + "/cache"),
-    )
-    # run server in a new thread
-    server_thread = threading.Thread(target=httpd.serve_forever)
-    server_thread.daemon = True
-    # start thread
-    server_thread.start()
-    # retrieve port (in case it was generated automatically)
-    _, port = httpd.server_address
-    try:
-        yield port
-    finally:
-        httpd.shutdown()
-        httpd.server_close()
-        server_thread.join()
-
-
 def run_mmdebstrap(
     tmpdirname, sources: list[Source], nativearch, foreignarches, output
 ):
     with open(tmpdirname + "/sources.list", "w", encoding="utf8") as f:
         for source in sources:
             f.write(source.deb_line())
-    # we serve the directory via http instead of using a copy:// mirror
-    # because the temporary directory is not accessible to the unshared
-    # user
-    with serve_repo(tmpdirname) as port:
-        cmd = [
-            "mmdebstrap",
-            f"--architectures={','.join([nativearch] + list(foreignarches))}",
-            "--variant=essential",
-            "--include=debootsnap-dummy",
-            "--format=tar",
-            '--aptopt=Apt::Key::gpgvcommand "/usr/libexec/mmdebstrap/gpgvnoexpkeysig"',
-            "--hook-dir=/usr/share/mmdebstrap/hooks/maybe-merged-usr",
-            f"--customize={tmpdirname}/apt_install.sh",
-            '--customize-hook=chroot "$1" dpkg -r debootsnap-dummy',
-            '--customize-hook=chroot "$1" dpkg-query --showformat '
-            "'${binary:Package}=${Version}\\n' --show > \"$1/pkglist\"",
-            "--customize-hook=download /pkglist ./pkglist",
-            '--customize-hook=rm "$1/pkglist"',
-            "--customize-hook=upload sources.list /etc/apt/sources.list",
-            "dummysuite",
-            output,
-            f"deb [trusted=yes] http://localhost:{port}/ ./",
-        ]
-        subprocess.check_call(cmd, cwd=tmpdirname)
+    cmd = [
+        "mmdebstrap",
+        f"--architectures={','.join([nativearch] + list(foreignarches))}",
+        "--variant=essential",
+        "--include=debootsnap-dummy",
+        "--format=tar",
+        '--aptopt=Apt::Key::gpgvcommand "/usr/libexec/mmdebstrap/gpgvnoexpkeysig"',
+        "--hook-dir=/usr/share/mmdebstrap/hooks/maybe-merged-usr",
+        f"--customize={tmpdirname}/apt_install.sh",
+        '--customize-hook=chroot "$1" dpkg -r debootsnap-dummy',
+        '--customize-hook=chroot "$1" dpkg-query --showformat '
+        "'${binary:Package}=${Version}\\n' --show > \"$1/pkglist\"",
+        "--customize-hook=download /pkglist ./pkglist",
+        '--customize-hook=rm "$1/pkglist"',
+        "--customize-hook=upload sources.list /etc/apt/sources.list",
+        "dummysuite",
+        output,
+        f"deb [trusted=yes] copy://{tmpdirname}/cache/ ./",
+    ]
+    subprocess.check_call(cmd, cwd=tmpdirname)
 
     newpkgs = set()
     with open(tmpdirname + "/pkglist", encoding="utf8") as f:
@@ -529,6 +489,20 @@ def download_packages(
     return deb_files
 
 
+def deb_to_pkgname(deb):
+    return deb.name.split("_", 1)[0]
+
+
+def create_cache(pkg_cache, tmpdirname, pkgs):
+    cache_dir = tmpdirname + "/cache"
+    os.makedirs(cache_dir)
+    pkg_names = [p[0] for p in pkgs]
+    debs = pkg_cache.glob("*")
+    return [
+        shutil.copy2(deb, cache_dir) for deb in debs if deb_to_pkgname(deb) in pkg_names
+    ]
+
+
 def handle_packages(architecture, packages):
     pkgs = [v for sublist in packages for v in sublist]
     if architecture is None:
@@ -548,6 +522,7 @@ def handle_packages(architecture, packages):
     return pkgs, nativearch
 
 
+# pylint: disable=too-many-branches
 def main(arguments: list[str]) -> None:
     parser = get_parser()
     args = parser.parse_args(arguments)
@@ -586,7 +561,9 @@ def main(arguments: list[str]) -> None:
             print(f"{tool} is required but not installed", file=sys.stderr)
             sys.exit(1)
 
-    sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
+    sources = []
+    if not args.pkg_cache:
+        sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
 
     if args.sources_list_only:
         for source in sources:
@@ -597,16 +574,19 @@ def main(arguments: list[str]) -> None:
         # chmod so mmdebstrap can run the generated install hook
         os.chmod(tmpdirname, 0o711)
 
-        deb_files = download_packages(
-            tmpdirname,
-            sources,
-            pkgs,
-            nativearch,
-            foreignarches,
-            args.cache,
-            args.nocache,
-            args.port,
-        )
+        if not args.pkg_cache:
+            deb_files = download_packages(
+                tmpdirname,
+                sources,
+                pkgs,
+                nativearch,
+                foreignarches,
+                args.cache,
+                args.nocache,
+                args.port,
+            )
+        else:
+            deb_files = create_cache(args.pkg_cache, tmpdirname, pkgs)
 
         create_install_hook(tmpdirname, deb_files)
 
