@@ -144,6 +144,7 @@ Suggests:
  libterm-size-perl,
  libtimedate-perl,
  libyaml-libyaml-perl,
+ minisign,
  mmdebstrap,
  mutt,
  piuparts,
