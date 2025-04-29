@@ -1,3 +1,10 @@
+devscripts (2.25.10~bpo12+1) bookworm-backports; urgency=medium
+
+  * Team upload.
+  * Rebuild for bookworm-backports.
+
+ -- Roger Shimizu <rosh@debian.org>  Mon, 28 Apr 2025 20:20:06 -0700
+
 devscripts (2.25.10) unstable; urgency=medium
 
   [ Otto Kekäläinen ]
