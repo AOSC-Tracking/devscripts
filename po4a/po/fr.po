@@ -14,7 +14,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: devscripts\n"
-"POT-Creation-Date: 2025-03-31 08:26+0000\n"
+"POT-Creation-Date: 2025-04-17 08:39+0000\n"
 "PO-Revision-Date: 2024-09-12 13:37+0400\n"
 "Last-Translator: Xavier Guimard <yadd@debian.org>\n"
 "Language-Team: French <debian-l10n-french@lists.debian.org>\n"
@@ -229,7 +229,7 @@ msgstr ""
 #: ../scripts/git-deborig.pl:47 ../scripts/grep-excuses.1:14
 #: ../scripts/hardening-check.pl:613 ../scripts/list-unreleased.1:12
 #: ../scripts/ltnu.pod:27 ../scripts/manpage-alert.1:12
-#: ../scripts/mass-bug.pl:59 ../scripts/mk-build-deps.pl:44
+#: ../scripts/mass-bug.pl:63 ../scripts/mk-build-deps.pl:44
 #: ../scripts/mk-origtargz.pl:63 ../scripts/nmudiff.1:24
 #: ../scripts/origtargz.pl:100 ../scripts/plotchangelog.1:43
 #: ../scripts/pts-subscribe.1:18 ../scripts/rc-alert.1:17
@@ -487,7 +487,7 @@ msgstr ""
 
 #. type: SH
 #: ../scripts/annotate-output.1:107 ../scripts/bts.pl:4331
-#: ../scripts/checkbashisms.1:72 ../scripts/cowpoke.1:379 ../scripts/dcmd.1:107
+#: ../scripts/checkbashisms.1:72 ../scripts/cowpoke.1:379 ../scripts/dcmd.1:110
 #: ../scripts/deb2apptainer.1:130 ../scripts/deb2docker.1:106
 #: ../scripts/debc.1:125 ../scripts/debchange.1:486
 #: ../scripts/debcheckout.pl:231 ../scripts/debclean.1:110
@@ -503,7 +503,7 @@ msgstr ""
 #: ../scripts/git-deborig.pl:79 ../scripts/grep-excuses.1:61
 #: ../scripts/hardening-check.pl:704 ../scripts/list-unreleased.1:19
 #: ../scripts/ltnu.pod:105 ../scripts/mk-origtargz.pl:209
-#: ../scripts/nmudiff.1:121 ../scripts/origtargz.pl:162
+#: ../scripts/nmudiff.1:127 ../scripts/origtargz.pl:162
 #: ../scripts/plotchangelog.1:124 ../scripts/pts-subscribe.1:51
 #: ../scripts/rc-alert.1:121 ../scripts/rmadison.pl:404 ../scripts/sadt.pod:74
 #: ../scripts/salsa.pl:1093 ../scripts/tagpending.pl:149
@@ -539,7 +539,7 @@ msgstr ""
 #. type: SH
 #: ../scripts/annotate-output.1:115 ../scripts/archpath.1:54
 #: ../scripts/build-rdeps.pl:743 ../scripts/checkbashisms.1:74
-#: ../scripts/cowpoke.1:385 ../scripts/dcmd.1:110 ../scripts/dd-list.1:107
+#: ../scripts/cowpoke.1:385 ../scripts/dcmd.1:113 ../scripts/dd-list.1:107
 #: ../scripts/debc.1:129 ../scripts/debchange.1:493
 #: ../scripts/debcheckout.pl:236 ../scripts/debclean.1:113
 #: ../scripts/debcommit.pl:968 ../scripts/debdiff.1:259 ../scripts/debi.1:133
@@ -552,9 +552,9 @@ msgstr ""
 #: ../scripts/getbuildlog.1:41 ../scripts/git-deborig.pl:83
 #: ../scripts/grep-excuses.1:63 ../scripts/hardening-check.pl:692
 #: ../scripts/list-unreleased.1:21 ../scripts/manpage-alert.1:28
-#: ../scripts/mass-bug.pl:567 ../scripts/mergechanges.1:28
+#: ../scripts/mass-bug.pl:596 ../scripts/mergechanges.1:28
 #: ../scripts/mk-build-deps.pl:141 ../scripts/mk-origtargz.pl:213
-#: ../scripts/namecheck.pl:24 ../scripts/nmudiff.1:125
+#: ../scripts/namecheck.pl:24 ../scripts/nmudiff.1:131
 #: ../scripts/origtargz.pl:166 ../scripts/plotchangelog.1:126
 #: ../scripts/pts-subscribe.1:56 ../scripts/rc-alert.1:125
 #: ../scripts/rmadison.pl:408 ../scripts/salsa.pl:1097 ../scripts/svnpath.pl:96
@@ -1045,7 +1045,7 @@ msgstr ""
 "des copies conformes."
 
 #. type: =item
-#: ../scripts/bts.pl:318 ../scripts/mass-bug.pl:112
+#: ../scripts/bts.pl:318 ../scripts/mass-bug.pl:116
 msgid "B<--sendmail=>I<SENDMAILCMD>"
 msgstr "B<--sendmail=>I<COMMANDE_D_ENVOI_DE_MESSAGE>"
 
@@ -1415,8 +1415,8 @@ msgstr ""
 #: ../scripts/debclean.1:80 ../scripts/debdiff.1:166 ../scripts/debi.1:101
 #: ../scripts/debrelease.1:95 ../scripts/debsign.1:95 ../scripts/debuild.1:258
 #: ../scripts/dpkg-depcheck.1:92 ../scripts/dscverify.1:24
-#: ../scripts/grep-excuses.1:15 ../scripts/mass-bug.pl:121
-#: ../scripts/nmudiff.1:72 ../scripts/rmadison.pl:346 ../scripts/uscan.pl:1620
+#: ../scripts/grep-excuses.1:15 ../scripts/mass-bug.pl:125
+#: ../scripts/nmudiff.1:78 ../scripts/rmadison.pl:346 ../scripts/uscan.pl:1620
 #: ../scripts/uupdate.1:56 ../scripts/who-uploads.1:41
 #, no-wrap
 msgid "B<--no-conf>, B<--noconf>"
@@ -1427,8 +1427,8 @@ msgstr "B<--no-conf>, B<--noconf>"
 #: ../scripts/debclean.1:84 ../scripts/debdiff.1:170 ../scripts/debi.1:105
 #: ../scripts/debrelease.1:99 ../scripts/debsign.1:99 ../scripts/debuild.1:262
 #: ../scripts/dpkg-depcheck.1:96 ../scripts/dscverify.1:28
-#: ../scripts/grep-excuses.1:19 ../scripts/mass-bug.pl:123
-#: ../scripts/nmudiff.1:76 ../scripts/uupdate.1:60 ../scripts/who-uploads.1:45
+#: ../scripts/grep-excuses.1:19 ../scripts/mass-bug.pl:127
+#: ../scripts/nmudiff.1:82 ../scripts/uupdate.1:60 ../scripts/who-uploads.1:45
 msgid ""
 "Do not read any configuration files.  This can only be used as the first "
 "option given on the command-line."
@@ -3052,8 +3052,8 @@ msgstr ""
 #: ../scripts/debrelease.1:105 ../scripts/debrsign.1:57
 #: ../scripts/debsign.1:105 ../scripts/debuild.1:327 ../scripts/dget.pl:700
 #: ../scripts/dpkg-depcheck.1:102 ../scripts/dscverify.1:43
-#: ../scripts/grep-excuses.1:46 ../scripts/mass-bug.pl:141
-#: ../scripts/nmudiff.1:92 ../scripts/plotchangelog.1:106
+#: ../scripts/grep-excuses.1:46 ../scripts/mass-bug.pl:150
+#: ../scripts/nmudiff.1:98 ../scripts/plotchangelog.1:106
 #: ../scripts/pts-subscribe.1:42 ../scripts/rmadison.pl:355
 #: ../scripts/uupdate.1:107 ../scripts/who-uploads.1:51
 #, no-wrap
@@ -3063,7 +3063,7 @@ msgstr "VARIABLES DE CONFIGURATION"
 # NOTE: presque identique
 #. type: textblock
 #: ../scripts/bts.pl:4230 ../scripts/debcommit.pl:110
-#: ../scripts/mass-bug.pl:143
+#: ../scripts/mass-bug.pl:152
 msgid ""
 "The two configuration files F</etc/devscripts.conf> and F<~/.devscripts> are "
 "sourced by a shell in that order to set configuration variables.  Command "
@@ -3167,13 +3167,13 @@ msgstr ""
 "place de B<mutt>. Équivalent à l'option de ligne de commande B<--mailreader>."
 
 #. type: TP
-#: ../scripts/bts.pl:4272 ../scripts/mass-bug.pl:151 ../scripts/nmudiff.1:117
+#: ../scripts/bts.pl:4272 ../scripts/mass-bug.pl:160 ../scripts/nmudiff.1:123
 #, no-wrap
 msgid "B<BTS_SENDMAIL_COMMAND>"
 msgstr "B<BTS_SENDMAIL_COMMAND>"
 
 #. type: textblock
-#: ../scripts/bts.pl:4274 ../scripts/mass-bug.pl:153
+#: ../scripts/bts.pl:4274 ../scripts/mass-bug.pl:162
 msgid ""
 "If this is set, specifies a B<sendmail> command to use instead of F</usr/"
 "sbin/sendmail>.  Same as the B<--sendmail> command line option."
@@ -3342,7 +3342,7 @@ msgstr "querybts(1), reportbug(1), pts-subscribe(1), devscripts.conf(5)"
 
 #. type: =head1
 #: ../scripts/bts.pl:4339 ../scripts/chdist.pl:145 ../scripts/debsnap.1:146
-#: ../scripts/mass-bug.pl:560 ../scripts/tagpending.pl:425
+#: ../scripts/mass-bug.pl:589 ../scripts/tagpending.pl:425
 #, no-wrap
 msgid "COPYRIGHT"
 msgstr "COPYRIGHT"
@@ -3360,7 +3360,7 @@ msgstr ""
 "<josh@freedesktop.org>."
 
 #. type: textblock
-#: ../scripts/bts.pl:4346 ../scripts/chdist.pl:150 ../scripts/mass-bug.pl:564
+#: ../scripts/bts.pl:4346 ../scripts/chdist.pl:150 ../scripts/mass-bug.pl:593
 msgid ""
 "It is licensed under the terms of the GPL, either version 2 of the License, "
 "or (at your option) any later version."
@@ -3651,8 +3651,8 @@ msgstr "Exécuter le mode de débogage"
 #. type: =item
 #: ../scripts/build-rdeps.pl:125 ../scripts/cowpoke.1:131
 #: ../scripts/debclean.1:87 ../scripts/diff2patches.1:22
-#: ../scripts/grep-excuses.1:23 ../scripts/mass-bug.pl:126
-#: ../scripts/nmudiff.1:86 ../scripts/plotchangelog.1:92
+#: ../scripts/grep-excuses.1:23 ../scripts/mass-bug.pl:135
+#: ../scripts/nmudiff.1:92 ../scripts/plotchangelog.1:92
 #: ../scripts/salsa.pl:544 ../scripts/uscan.pl:1840
 #, no-wrap
 msgid "B<--help>"
@@ -3671,7 +3671,7 @@ msgstr "Afficher les informations sur l'utilisation."
 #: ../scripts/dep3changelog.1:19
 #: ../scripts/dep-14-convert-git-branch-names.1:45 ../scripts/diff2patches.1:25
 #: ../scripts/dscverify.1:40 ../scripts/grep-excuses.1:26
-#: ../scripts/mass-bug.pl:130 ../scripts/nmudiff.1:89
+#: ../scripts/mass-bug.pl:139 ../scripts/nmudiff.1:95
 #: ../scripts/plotchangelog.1:95 ../scripts/pts-subscribe.1:31
 #: ../scripts/rmadison.pl:342 ../scripts/uscan.pl:1844 ../scripts/uupdate.1:104
 #: ../scripts/who-uploads.1:48
@@ -3789,7 +3789,7 @@ msgstr ""
 "distributions sans, par exemple, utiliser de chroot."
 
 #. type: textblock
-#: ../scripts/chdist.pl:46 ../scripts/mass-bug.pl:128
+#: ../scripts/chdist.pl:46 ../scripts/mass-bug.pl:137
 msgid "Provide a usage message."
 msgstr "Afficher un message sur l'utilisation."
 
@@ -3816,7 +3816,7 @@ msgstr ""
 
 #. type: textblock
 #: ../scripts/chdist.pl:58 ../scripts/deb-reversion.dbk:239
-#: ../scripts/mass-bug.pl:132 ../scripts/uscan.pl:1846
+#: ../scripts/mass-bug.pl:141 ../scripts/uscan.pl:1846
 msgid "Display version information."
 msgstr "Afficher les informations sur la version."
 
@@ -5407,73 +5407,87 @@ msgstr "Sélectionner le fichier I<.dsc>."
 
 #. type: TP
 #: ../scripts/dcmd.1:22
+#, fuzzy, no-wrap
+#| msgid "B<--build>"
+msgid "B<--buildinfo>"
+msgstr "B<--build>"
+
+#. type: Plain text
+#: ../scripts/dcmd.1:25
+#, fuzzy
+#| msgid "Select the I<.dsc> file."
+msgid "Select the I<.buildinfo> file."
+msgstr "Sélectionner le fichier I<.dsc>."
+
+#. type: TP
+#: ../scripts/dcmd.1:25
 #, no-wrap
 msgid "B<--schanges>"
 msgstr "B<--schanges>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:25
+#: ../scripts/dcmd.1:28
 msgid "Select I<.changes> files for the 'source' architecture."
 msgstr "Sélectionner les fichiers I<.changes> pour l'architecture \"source\"."
 
 #. type: TP
-#: ../scripts/dcmd.1:25
+#: ../scripts/dcmd.1:28
 #, no-wrap
 msgid "B<--bchanges>"
 msgstr "B<--bchanges>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:28
+#: ../scripts/dcmd.1:31
 msgid "Select I<.changes> files for binary architectures."
 msgstr "Sélectionner les fichiers I<.changes> pour les architectures binaires."
 
 #. type: TP
-#: ../scripts/dcmd.1:28
+#: ../scripts/dcmd.1:31
 #, no-wrap
 msgid "B<--changes>"
 msgstr "B<--changes>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:31
+#: ../scripts/dcmd.1:34
 msgid "Select I<.changes> files. Implies B<--schanges> and B<--bchanges>."
 msgstr ""
 "Sélectionner les fichiers I<.changes>. Implique B<--schanges> et B<--"
 "bchanges>."
 
 #. type: TP
-#: ../scripts/dcmd.1:31
+#: ../scripts/dcmd.1:34
 #, no-wrap
 msgid "B<--archdeb>"
 msgstr "B<--archdeb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:34
+#: ../scripts/dcmd.1:37
 msgid "Select architecture-dependent binary packages (I<.deb> files)."
 msgstr ""
 "Sélectionner les paquets binaires (fichiers I<.deb>) spécifiques à une "
 "architecture."
 
 #. type: TP
-#: ../scripts/dcmd.1:34
+#: ../scripts/dcmd.1:37
 #, no-wrap
 msgid "B<--indepdeb>"
 msgstr "B<--indepdeb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:37
+#: ../scripts/dcmd.1:40
 msgid "Select architecture-independent binary packages (I<.deb> files)."
 msgstr ""
 "Sélectionner les paquets binaires (fichiers I<.deb>) non spécifiques à une "
 "architecture."
 
 #. type: TP
-#: ../scripts/dcmd.1:37
+#: ../scripts/dcmd.1:40
 #, no-wrap
 msgid "B<--deb>"
 msgstr "B<--deb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:40
+#: ../scripts/dcmd.1:43
 msgid ""
 "Select binary packages (I<.deb> files). Implies B<--archdeb> and B<--"
 "indepdeb>."
@@ -5482,38 +5496,38 @@ msgstr ""
 "et B<--indepdeb>."
 
 #. type: TP
-#: ../scripts/dcmd.1:40
+#: ../scripts/dcmd.1:43
 #, no-wrap
 msgid "B<--archudeb>"
 msgstr "B<--archudeb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:43
+#: ../scripts/dcmd.1:46
 msgid "Select architecture-dependent I<.udeb> binary packages."
 msgstr ""
 "Sélectionner les paquets I<.udeb> binaires spécifiques à une architecture."
 
 #. type: TP
-#: ../scripts/dcmd.1:43
+#: ../scripts/dcmd.1:46
 #, no-wrap
 msgid "B<--indepudeb>"
 msgstr "B<--indepudeb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:46
+#: ../scripts/dcmd.1:49
 msgid "Select architecture-independent I<.udeb> binary packages."
 msgstr ""
 "Sélectionner les paquets I<.udeb> binaires non spécifiques à une "
 "architecture."
 
 #. type: TP
-#: ../scripts/dcmd.1:46
+#: ../scripts/dcmd.1:49
 #, no-wrap
 msgid "B<--udeb>"
 msgstr "B<--udeb>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:49
+#: ../scripts/dcmd.1:52
 msgid ""
 "Select I<.udeb> binary packages. Implies B<--archudeb> and B<--indepudeb>."
 msgstr ""
@@ -5521,29 +5535,29 @@ msgstr ""
 "indepudeb>."
 
 #. type: TP
-#: ../scripts/dcmd.1:49
+#: ../scripts/dcmd.1:52
 #, no-wrap
 msgid "B<--tar>,\\ B<--orig>"
 msgstr "B<--tar>, B<--orig>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:52
+#: ../scripts/dcmd.1:55
 msgid "Select the upstream I<.tar> file."
 msgstr "Sélectionner le fichier I<.tar> amont."
 
 #. type: TP
-#: ../scripts/dcmd.1:52
+#: ../scripts/dcmd.1:55
 #, no-wrap
 msgid "B<--diff>,\\ B<--debtar>"
 msgstr "B<--diff>, B<--debtar>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:55
+#: ../scripts/dcmd.1:58
 msgid "Select the Debian I<.debian.tar> or I<.diff> file."
 msgstr "Sélectionner le fichier Debian I<.debian.tar> ou I<.diff>."
 
 #. type: Plain text
-#: ../scripts/dcmd.1:58
+#: ../scripts/dcmd.1:61
 msgid ""
 "Each option may be prefixed by B<--no> to indicate that all files I<not> "
 "matching the specification should be selected."
@@ -5553,7 +5567,7 @@ msgstr ""
 "sélectionnés."
 
 #. type: Plain text
-#: ../scripts/dcmd.1:62
+#: ../scripts/dcmd.1:65
 msgid ""
 "It is not possible to combine positive filtering options (e.g. B<--dsc>)  "
 "and negative filtering options (e.g. B<--no-changes>) in the same B<dcmd> "
@@ -5564,52 +5578,52 @@ msgstr ""
 "appel à B<dcmd>."
 
 #. type: TP
-#: ../scripts/dcmd.1:62
+#: ../scripts/dcmd.1:65
 #, no-wrap
 msgid "B<--no-fail-on-missing>, B<-r>"
 msgstr "B<--no-fail-on-missing>, B<-r>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:65
+#: ../scripts/dcmd.1:68
 msgid "If any of the requested files were not found, do not output an error."
 msgstr ""
 "Si un des fichiers demandés n'est pas trouvé, ne pas afficher d'erreur."
 
 #. type: TP
-#: ../scripts/dcmd.1:65
+#: ../scripts/dcmd.1:68
 #, no-wrap
 msgid "B<--package>, B<-p>"
 msgstr "B<--package>, B<-p>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:68
+#: ../scripts/dcmd.1:71
 msgid "Output package name part only."
 msgstr "N’afficher que la partie du nom de paquet."
 
 #. type: TP
-#: ../scripts/dcmd.1:68
+#: ../scripts/dcmd.1:71
 #, no-wrap
 msgid "B<--sort>, B<-s>"
 msgstr "B<--sort>, B<-s>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:71
+#: ../scripts/dcmd.1:74
 msgid "Sort output alphabetically."
 msgstr "Trier alphabétiquement en sortie."
 
 #. type: TP
-#: ../scripts/dcmd.1:71
+#: ../scripts/dcmd.1:74
 #, no-wrap
 msgid "B<--tac>, B<-t>"
 msgstr "B<--tac>, B<-t>"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:74
+#: ../scripts/dcmd.1:77
 msgid "Reverse output order."
 msgstr "Inverser l’ordre de sortie."
 
 #. type: =head1
-#: ../scripts/dcmd.1:75 ../scripts/deb2apptainer.1:93
+#: ../scripts/dcmd.1:78 ../scripts/deb2apptainer.1:93
 #: ../scripts/deb2docker.1:81 ../scripts/debsnap.1:109 ../scripts/debuild.1:404
 #: ../scripts/dget.pl:729 ../scripts/getbuildlog.1:31 ../scripts/rc-alert.1:96
 #: ../scripts/who-permits-upload.pl:139
@@ -5618,13 +5632,13 @@ msgid "EXAMPLES"
 msgstr "EXEMPLES"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:77
+#: ../scripts/dcmd.1:80
 msgid "Copy the result of a build to another machine:"
 msgstr ""
 "Copier le résultat d'une construction de paquet sur une autre machine :"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:85
+#: ../scripts/dcmd.1:88
 #, no-wrap
 msgid ""
 "$ dcmd scp rcs_5.7-23_amd64.changes elegiac:/tmp\n"
@@ -5639,29 +5653,29 @@ msgstr ""
 "rcs_5.7-23.diff.gz              100%   12KB  11.7KB/s   00:00\n"
 "rcs_5.7-23_amd64.deb            100%  363KB 362.7KB/s   00:00\n"
 "rcs_5.7-23_amd64.changes        100% 1095     1.1KB/s   00:00\n"
-"$\n"
-
-#. type: Plain text
-#: ../scripts/dcmd.1:90
-#, no-wrap
-msgid ""
-"$ dcmd --diff --deb scp rcs_5.7-23_amd64.changes elegiac:/tmp\n"
-"rcs_5.7-23.diff.gz              100%   12KB  11.7KB/s   00:00\n"
-"rcs_5.7-23_amd64.deb            100%  363KB 362.7KB/s   00:00\n"
-"$\n"
-msgstr ""
-"$ dcmd --diff --deb scp rcs_5.7-23_amd64.changes elegiac:/tmp\n"
-"rcs_5.7-23.diff.gz              100%   12KB  11.7KB/s   00:00\n"
-"rcs_5.7-23_amd64.deb            100%  363KB 362.7KB/s   00:00\n"
 "$\n"
 
 #. type: Plain text
 #: ../scripts/dcmd.1:93
+#, no-wrap
+msgid ""
+"$ dcmd --diff --deb scp rcs_5.7-23_amd64.changes elegiac:/tmp\n"
+"rcs_5.7-23.diff.gz              100%   12KB  11.7KB/s   00:00\n"
+"rcs_5.7-23_amd64.deb            100%  363KB 362.7KB/s   00:00\n"
+"$\n"
+msgstr ""
+"$ dcmd --diff --deb scp rcs_5.7-23_amd64.changes elegiac:/tmp\n"
+"rcs_5.7-23.diff.gz              100%   12KB  11.7KB/s   00:00\n"
+"rcs_5.7-23_amd64.deb            100%  363KB 362.7KB/s   00:00\n"
+"$\n"
+
+#. type: Plain text
+#: ../scripts/dcmd.1:96
 msgid "Check the contents of a source package:"
 msgstr "Vérifier le contenu d'un paquet source :"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:100
+#: ../scripts/dcmd.1:103
 #, no-wrap
 msgid ""
 "$ dcmd md5sum rcs_5.7-23.dsc\n"
@@ -5677,7 +5691,7 @@ msgstr ""
 "$\n"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:105
+#: ../scripts/dcmd.1:108
 #, no-wrap
 msgid ""
 "$ dcmd --no-diff md5sum rcs_5.7-23.dsc\n"
@@ -5691,12 +5705,12 @@ msgstr ""
 "$\n"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:110
+#: ../scripts/dcmd.1:113
 msgid "B<dpkg-genchanges>(1), B<dpkg-source>(1)"
 msgstr "B<dpkg-genchanges>(1), B<dpkg-source>(1)"
 
 #. type: Plain text
-#: ../scripts/dcmd.1:112
+#: ../scripts/dcmd.1:115
 msgid ""
 "This program was written by Romain Francoise E<lt>rfrancoise@debian.orgE<gt> "
 "and is released under the GPL, version 2 or later."
@@ -6769,7 +6783,7 @@ msgstr "Afficher respectivement le message d'aide et la version."
 #. type: Plain text
 #: ../scripts/debc.1:108 ../scripts/debchange.1:415 ../scripts/debclean.1:99
 #: ../scripts/debi.1:114 ../scripts/debrelease.1:111 ../scripts/debrsign.1:63
-#: ../scripts/debsign.1:111 ../scripts/nmudiff.1:98
+#: ../scripts/debsign.1:111 ../scripts/nmudiff.1:104
 #: ../scripts/pts-subscribe.1:48 ../scripts/uupdate.1:113
 #: ../scripts/who-uploads.1:57
 msgid ""
@@ -7967,7 +7981,7 @@ msgstr ""
 #: ../scripts/debchange.1:406 ../scripts/debclean.1:90
 #: ../scripts/debrelease.1:102 ../scripts/debsign.1:102
 #: ../scripts/dep3changelog.1:19 ../scripts/dscverify.1:40
-#: ../scripts/nmudiff.1:89 ../scripts/pts-subscribe.1:31
+#: ../scripts/nmudiff.1:95 ../scripts/pts-subscribe.1:31
 #: ../scripts/uupdate.1:104 ../scripts/who-uploads.1:48
 msgid "Display a help message and exit successfully."
 msgstr "Afficher un message d'aide et quitter avec succès."
@@ -7976,7 +7990,7 @@ msgstr "Afficher un message d'aide et quitter avec succès."
 #: ../scripts/debchange.1:409 ../scripts/debclean.1:93
 #: ../scripts/debrelease.1:105 ../scripts/debsign.1:105
 #: ../scripts/dep3changelog.1:22 ../scripts/dscverify.1:43
-#: ../scripts/nmudiff.1:92 ../scripts/pts-subscribe.1:34
+#: ../scripts/nmudiff.1:98 ../scripts/pts-subscribe.1:34
 #: ../scripts/uupdate.1:107 ../scripts/who-uploads.1:51
 msgid "Display version and copyright information and exit successfully."
 msgstr "Afficher la version et le copyright, puis quitter avec succès."
@@ -8178,7 +8192,7 @@ msgstr ""
 #. type: =head1
 #: ../scripts/debchange.1:472 ../scripts/dep3changelog.1:22
 #: ../doc/devscripts.7:16 ../doc/devscripts.7:20 ../scripts/ltnu.pod:68
-#: ../scripts/mass-bug.pl:136 ../scripts/mk-build-deps.pl:126
+#: ../scripts/mass-bug.pl:145 ../scripts/mk-build-deps.pl:126
 #, no-wrap
 msgid "ENVIRONMENT"
 msgstr "ENVIRONNEMENT"
@@ -9377,7 +9391,7 @@ msgstr ""
 "Public Licence), version 2 ou ultérieure."
 
 #. type: textblock
-#: ../scripts/debcommit.pl:970 ../scripts/mass-bug.pl:569
+#: ../scripts/debcommit.pl:970 ../scripts/mass-bug.pl:598
 msgid "Joey Hess <joeyh@debian.org>"
 msgstr "Joey Hess <joeyh@debian.org>"
 
@@ -14578,23 +14592,39 @@ msgstr ""
 
 #. type: IP
 #: ../doc/devscripts.7:85
+#, fuzzy, no-wrap
+#| msgid "I<debcheckout>(1)"
+msgid "I<deb-check-file-conflicts>(1)"
+msgstr "B<debcheckout>(1)"
+
+#. type: Plain text
+#: ../doc/devscripts.7:87
+msgid ""
+"Check (using apt-file) if a Debian package installs files in the exact same "
+"path as any other package, and if there are Breaks/Replaces (or Conflicts) "
+"defined in debian/control to avoid the package installation failing on file "
+"conflicts."
+msgstr ""
+
+#. type: IP
+#: ../doc/devscripts.7:87
 #, no-wrap
 msgid "I<deb-janitor>(1)"
 msgstr "I<deb-janitor>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:87
+#: ../doc/devscripts.7:89
 msgid "command-line client for interacting with the Debian Janitor."
 msgstr "client ligne de commande pour interagir avec Debian-Janitor."
 
 #. type: IP
-#: ../doc/devscripts.7:87
+#: ../doc/devscripts.7:89
 #, no-wrap
 msgid "I<deb-reversion>(1)"
 msgstr "B<deb-reversion>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:89
+#: ../doc/devscripts.7:91
 msgid ""
 "increases a binary package version number and repacks the package, useful "
 "for porters and the like."
@@ -14603,71 +14633,71 @@ msgstr ""
 "pratique pour les porteurs et autres."
 
 #. type: IP
-#: ../doc/devscripts.7:89
+#: ../doc/devscripts.7:91
 #, no-wrap
 msgid "I<deb-why-removed>(1)"
 msgstr "I<deb-why-removed>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:91
+#: ../doc/devscripts.7:93
 msgid "shows the reason a package was removed from the archive. [libdpkg-perl]"
 msgstr ""
 "affiche la raison pour laquelle le paquet a été supprimé. [libdpkg-perl]"
 
 #. type: IP
-#: ../doc/devscripts.7:91
+#: ../doc/devscripts.7:93
 #, no-wrap
 msgid "I<deb2apptainer>(1)"
 msgstr "I<deb2apptainer>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:93
+#: ../doc/devscripts.7:95
 msgid "build a Singularity/Apptainer image with given Debian packages."
 msgstr ""
 
 #. type: IP
-#: ../doc/devscripts.7:93
+#: ../doc/devscripts.7:95
 #, no-wrap
 msgid "I<deb2docker>(1)"
 msgstr "I<deb2docker>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:95
+#: ../doc/devscripts.7:97
 msgid "build a docker image with given Debian packages. [docker.io]"
 msgstr ""
 
 #. type: IP
-#: ../doc/devscripts.7:95
+#: ../doc/devscripts.7:97
 #, no-wrap
 msgid "I<dep3changelog>(1)"
 msgstr "B<dep3changelog>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:97
+#: ../doc/devscripts.7:99
 msgid "generate a changelog entry from a DEP3-style patch header."
 msgstr ""
 "préparer une entrée du journal de modifications à partir de l'en-tête d'un "
 "correctif compatible DEP3."
 
 #. type: IP
-#: ../doc/devscripts.7:97
+#: ../doc/devscripts.7:99
 #, no-wrap
 msgid "I<dep-14-convert-git-branch-name>(1)"
 msgstr ""
 
 #. type: Plain text
-#: ../doc/devscripts.7:99
+#: ../doc/devscripts.7:101
 msgid "Convert git branches to follow DEP-14."
 msgstr ""
 
 #. type: IP
-#: ../doc/devscripts.7:99
+#: ../doc/devscripts.7:101
 #, no-wrap
 msgid "I<dget>(1)"
 msgstr "B<dget>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:101
+#: ../doc/devscripts.7:103
 msgid ""
 "Downloads Debian source and binary packages. Point at a .changes or .dsc to "
 "download all references files. Specify a package name to download it from "
@@ -14679,13 +14709,13 @@ msgstr ""
 "configuré. [wget | curl]"
 
 #. type: IP
-#: ../doc/devscripts.7:101
+#: ../doc/devscripts.7:103
 #, no-wrap
 msgid "I<diff2patches>(1)"
 msgstr "B<diff2patches>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:103
+#: ../doc/devscripts.7:105
 msgid ""
 "extracts patches from a .diff.gz file placing them under debian/ or, if "
 "present, debian/patches. [patchutils]"
@@ -14694,13 +14724,13 @@ msgstr ""
 "debian/patches s'il existe. [patchutils]"
 
 #. type: IP
-#: ../doc/devscripts.7:103
+#: ../doc/devscripts.7:105
 #, no-wrap
 msgid "I<dpkg-depcheck, dpkg-genbuilddeps>(1)"
 msgstr "B<dpkg-depcheck>, B<dpkg-genbuilddeps>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:105
+#: ../doc/devscripts.7:107
 msgid ""
 "Runs a specified command (such as debian/rules build) or dpkg-buildpackage, "
 "respectively, to determine the packages used during the build process.  This "
@@ -14715,24 +14745,24 @@ msgstr ""
 "etc. du fichier debian/control. [build-essential, strace]"
 
 #. type: IP
-#: ../doc/devscripts.7:105
+#: ../doc/devscripts.7:107
 #, no-wrap
 msgid "I<dscextract>(1)"
 msgstr "B<dscextract>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:107
+#: ../doc/devscripts.7:109
 msgid "extract a single file from a Debian source package. [patchutils]"
 msgstr "extraire un seul fichier d'un paquet source Debian. [patchutils]"
 
 #. type: IP
-#: ../doc/devscripts.7:107
+#: ../doc/devscripts.7:109
 #, no-wrap
 msgid "I<dscverify>(1)"
 msgstr "B<dscverify>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:109
+#: ../doc/devscripts.7:111
 #, fuzzy
 #| msgid ""
 #| "check the signature and MD5 sums of a dsc file against the most current "
@@ -14746,39 +14776,39 @@ msgstr ""
 "keyring]"
 
 #. type: IP
-#: ../doc/devscripts.7:109
+#: ../doc/devscripts.7:111
 #, no-wrap
 msgid "I<edit-patch>(1)"
 msgstr "B<edit-patch>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:111
+#: ../doc/devscripts.7:113
 msgid "add/edit a patch for a source package and commit the changes. [quilt]"
 msgstr ""
 "ajouter et éditer un correctif pour un paquet source et envoyer les "
 "modifications. [quilt]"
 
 #. type: IP
-#: ../doc/devscripts.7:111
+#: ../doc/devscripts.7:113
 #, no-wrap
 msgid "I<getbuildlog>(1)"
 msgstr "B<getbuildlog>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:113
+#: ../doc/devscripts.7:115
 msgid "download package build logs from Debian auto-builders. [wget]"
 msgstr ""
 "télécharger les journaux de construction de paquet des serveurs Debian de "
 "construction automatique. [wget]"
 
 #. type: IP
-#: ../doc/devscripts.7:113
+#: ../doc/devscripts.7:115
 #, no-wrap
 msgid "I<git-deborig>(1)"
 msgstr "B<git-deborig>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:115
+#: ../doc/devscripts.7:117
 msgid ""
 "try to produce Debian orig.tar using git-archive(1). [libdpkg-perl, libgit-"
 "wrapper-perl, liblist-compare-perl, libstring-shellquote-perl, libtry-tiny-"
@@ -14789,13 +14819,13 @@ msgstr ""
 "libtry-tiny-perl]"
 
 #. type: IP
-#: ../doc/devscripts.7:115
+#: ../doc/devscripts.7:117
 #, no-wrap
 msgid "I<grep-excuses>(1)"
 msgstr "B<grep-excuses>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:117
+#: ../doc/devscripts.7:119
 #, fuzzy
 #| msgid ""
 #| "grep britney's excuses to find out what is happening to your packages. "
@@ -14808,36 +14838,36 @@ msgstr ""
 "perl, libterm-size-perl, libyaml-syck-perl, wget, w3m]"
 
 #. type: IP
-#: ../doc/devscripts.7:117
+#: ../doc/devscripts.7:119
 #, no-wrap
 msgid "I<hardening-check>(1)"
 msgstr "B<hardening-check>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:119
+#: ../doc/devscripts.7:121
 msgid "report the hardening characteristics of a set of binaries."
 msgstr ""
 "rapporter les caractéristiques de sécurisation d'un ensemble de binaires."
 
 #. type: IP
-#: ../doc/devscripts.7:119
+#: ../doc/devscripts.7:121
 #, no-wrap
 msgid "I<list-unreleased>(1)"
 msgstr "B<list-unreleased>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:121
+#: ../doc/devscripts.7:123
 msgid "searches for packages marked UNRELEASED in their changelog."
 msgstr "recherche les paquets marqués UNRELEASED dans leur changelog."
 
 #. type: IP
-#: ../doc/devscripts.7:121
+#: ../doc/devscripts.7:123
 #, no-wrap
 msgid "I<ltnu (Long Time No Upload)>(1)"
 msgstr "I<ltnu (Long Time No Upload)>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:123
+#: ../doc/devscripts.7:125
 msgid ""
 "List all uploads of packages by the given uploader or maintainer and display "
 "them ordered by the last upload of that package, oldest uploads first."
@@ -14846,35 +14876,35 @@ msgstr ""
 "responsable, et les afficher à partir du dernier envoi."
 
 #. type: IP
-#: ../doc/devscripts.7:123
+#: ../doc/devscripts.7:125
 #, no-wrap
 msgid "I<manpage-alert>(1)"
 msgstr "B<manpage-alert>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:125
+#: ../doc/devscripts.7:127
 msgid "locate binaries without corresponding manpages. [man-db]"
 msgstr "trouver des programmes sans page de manuel. [man-db]"
 
 #. type: IP
-#: ../doc/devscripts.7:125
+#: ../doc/devscripts.7:127
 #, no-wrap
 msgid "I<mass-bug>(1)"
 msgstr "B<mass-bug>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:127
+#: ../doc/devscripts.7:129
 msgid "mass-file bug reports. [bsd-mailx | mailx]"
 msgstr "soumettre en masse des rapports de bogue. [bsd-mailx | mailx]"
 
 #. type: IP
-#: ../doc/devscripts.7:127
+#: ../doc/devscripts.7:129
 #, no-wrap
 msgid "I<mergechanges>(1)"
 msgstr "B<mergechanges>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:129
+#: ../doc/devscripts.7:131
 msgid ""
 "merge .changes files from the same release but built on different "
 "architectures."
@@ -14883,13 +14913,13 @@ msgstr ""
 "plusieurs architectures."
 
 #. type: IP
-#: ../doc/devscripts.7:129
+#: ../doc/devscripts.7:131
 #, no-wrap
 msgid "I<mk-build-deps>(1)"
 msgstr "B<mk-build-deps>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:131
+#: ../doc/devscripts.7:133
 msgid ""
 "Given a package name and/or control file, generate a binary package which "
 "may be installed to satisfy the build-dependencies of the given package. "
@@ -14900,13 +14930,13 @@ msgstr ""
 "construction d'un paquet. [equivs]"
 
 #. type: IP
-#: ../doc/devscripts.7:131
+#: ../doc/devscripts.7:133
 #, no-wrap
 msgid "I<mk-origtargz>(1)"
 msgstr "B<mk-origtargz>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:133
+#: ../doc/devscripts.7:135
 msgid ""
 "Rename upstream tarball, optionally changing the compression and removing "
 "unwanted files. [libfile-which-perl, unzip, xz-utils, file]"
@@ -14916,24 +14946,24 @@ msgstr ""
 "file]"
 
 #. type: IP
-#: ../doc/devscripts.7:133
+#: ../doc/devscripts.7:135
 #, no-wrap
 msgid "I<namecheck>(1)"
 msgstr "B<namecheck>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:135
+#: ../doc/devscripts.7:137
 msgid "Check project names are not already taken."
 msgstr "Vérifier la disponibilité des noms de projet."
 
 #. type: IP
-#: ../doc/devscripts.7:135
+#: ../doc/devscripts.7:137
 #, no-wrap
 msgid "I<nmudiff>(1)"
 msgstr "B<nmudiff>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:137
+#: ../doc/devscripts.7:139
 msgid ""
 "prepare a diff of this version (presumably an NMU against the previously "
 "released version (as per the changelog) and submit the diff to the BTS. "
@@ -14943,13 +14973,13 @@ msgstr ""
 "(d'après de changelog) et l'envoie vers le BTS. [patchutils, mutt]"
 
 #. type: IP
-#: ../doc/devscripts.7:137
+#: ../doc/devscripts.7:139
 #, no-wrap
 msgid "I<origtargz>(1)"
 msgstr "B<origtargz>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:139
+#: ../doc/devscripts.7:141
 msgid ""
 "fetch the orig tarball of a Debian package from various sources, and unpack "
 "it. [pristine-tar, pristine-lfs]"
@@ -14958,13 +14988,13 @@ msgstr ""
 "dépaqueter. [pristine-tar, pristine-lfs]"
 
 #. type: IP
-#: ../doc/devscripts.7:139
+#: ../doc/devscripts.7:141
 #, no-wrap
 msgid "I<plotchangelog>(1)"
 msgstr "B<plotchangelog>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:141
+#: ../doc/devscripts.7:143
 msgid ""
 "display information from a changelog graphically using gnuplot. [libtimedate-"
 "perl, gnuplot]"
@@ -14973,13 +15003,13 @@ msgstr ""
 "utilisant gnuplot. [libtimedate-perl, gnuplot]"
 
 #. type: IP
-#: ../doc/devscripts.7:141
+#: ../doc/devscripts.7:143
 #, no-wrap
 msgid "I<pts-subscribe>(1)"
 msgstr "B<pts-subscribe>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:143
+#: ../doc/devscripts.7:145
 msgid ""
 "subscribe to the PTS (Package Tracking System) for a limited period of time. "
 "[bsd-mailx | mailx, at]"
@@ -14988,26 +15018,26 @@ msgstr ""
 "| mailx, at]"
 
 #. type: IP
-#: ../doc/devscripts.7:143
+#: ../doc/devscripts.7:145
 #, no-wrap
 msgid "I<rc-alert>(1)"
 msgstr "B<rc-alert>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:145
+#: ../doc/devscripts.7:147
 msgid "list installed packages which have release-critical bugs. [wget | curl]"
 msgstr ""
 "afficher la liste des paquets installés ayant des bogues empêchant leur "
 "intégration dans la prochaine distribution. [wget | curl]"
 
 #. type: IP
-#: ../doc/devscripts.7:145
+#: ../doc/devscripts.7:147
 #, no-wrap
 msgid "I<reproducible-check>(1)"
 msgstr "B<reproducible-check>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:147
+#: ../doc/devscripts.7:149
 msgid ""
 "reports on the reproducible status of installed packages. For more details "
 "please see E<lt>https://reproducible-builds.orgE<gt>."
@@ -15016,13 +15046,13 @@ msgstr ""
 "plus, voir E<lt>https://reproducible-builds.orgE<gt>."
 
 #. type: IP
-#: ../doc/devscripts.7:147
+#: ../doc/devscripts.7:149
 #, no-wrap
 msgid "I<rmadison>(1)"
 msgstr "B<rmadison>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:149
+#: ../doc/devscripts.7:151
 msgid ""
 "remotely query the Debian archive database about packages. [liburi-perl, "
 "wget | curl]"
@@ -15031,24 +15061,24 @@ msgstr ""
 "wget | curl]"
 
 #. type: IP
-#: ../doc/devscripts.7:149
+#: ../doc/devscripts.7:151
 #, no-wrap
 msgid "I<sadt>(1)"
 msgstr "B<sadt>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:151
+#: ../doc/devscripts.7:153
 msgid "run DEP-8 tests. [python3-debian, autodep8]"
 msgstr "exécuter des tests DEP-8. [python3-debian, autodep8]"
 
 #. type: IP
-#: ../doc/devscripts.7:151
+#: ../doc/devscripts.7:153
 #, no-wrap
 msgid "I<salsa>(1)"
 msgstr "I<salsa>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:153
+#: ../doc/devscripts.7:155
 msgid ""
 "manipulates salsa.debian.org repositories and users [libgitlab-api-v4-perl]"
 msgstr ""
@@ -15056,13 +15086,13 @@ msgstr ""
 "v4-perl]"
 
 #. type: IP
-#: ../doc/devscripts.7:153
+#: ../doc/devscripts.7:155
 #, no-wrap
 msgid "I<suspicious-source>(1)"
 msgstr "B<suspicious-source>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:155
+#: ../doc/devscripts.7:157
 msgid ""
 "output a list of files which are not common source files. [python3-magic]"
 msgstr ""
@@ -15070,13 +15100,13 @@ msgstr ""
 "[python3-magic]"
 
 #. type: IP
-#: ../doc/devscripts.7:155
+#: ../doc/devscripts.7:157
 #, no-wrap
 msgid "I<svnpath>(1)"
 msgstr "B<svnpath>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:157
+#: ../doc/devscripts.7:159
 msgid ""
 "Prints the path to the Subversion repository of a Subversion checkout. Also "
 "supports calculating the paths for branches and tags in a repository "
@@ -15088,13 +15118,13 @@ msgstr ""
 "pour générer des tags svn. [subversion]"
 
 #. type: IP
-#: ../doc/devscripts.7:157
+#: ../doc/devscripts.7:159
 #, no-wrap
 msgid "I<tagpending>(1)"
 msgstr "B<tagpending>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:159
+#: ../doc/devscripts.7:161
 msgid ""
 "runs from a Debian source tree and tags bugs that are to be closed in the "
 "latest changelog as pending. [libsoap-lite-perl]"
@@ -15104,13 +15134,13 @@ msgstr ""
 "changelog. [libsoap-lite-perl]"
 
 #. type: IP
-#: ../doc/devscripts.7:159
+#: ../doc/devscripts.7:161
 #, no-wrap
 msgid "I<transition-check>(1)"
 msgstr "B<transition-check>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:161
+#: ../doc/devscripts.7:163
 #, fuzzy
 #| msgid ""
 #| "Check a list of source packages for involvement in transitions for which "
@@ -15126,13 +15156,13 @@ msgstr ""
 "syck-perl]"
 
 #. type: IP
-#: ../doc/devscripts.7:161
+#: ../doc/devscripts.7:163
 #, no-wrap
 msgid "I<uscan>(1)"
 msgstr "B<uscan>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:163
+#: ../doc/devscripts.7:165
 #, fuzzy
 #| msgid ""
 #| "Automatically scan for and download upstream updates.  Uscan can also "
@@ -15164,13 +15194,13 @@ msgstr ""
 "libmoo-perl, libwww-perl, unzip, xz-utils]*"
 
 #. type: IP
-#: ../doc/devscripts.7:163
+#: ../doc/devscripts.7:165
 #, no-wrap
 msgid "I<uupdate>(1)"
 msgstr "B<uupdate>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:165
+#: ../doc/devscripts.7:167
 msgid ""
 "Update the package with an archive or patches from an upstream author.  This "
 "will be of help if you have to update your package.  It will try to apply "
@@ -15182,13 +15212,13 @@ msgstr ""
 "résultat. [patch]"
 
 #. type: IP
-#: ../doc/devscripts.7:165
+#: ../doc/devscripts.7:167
 #, no-wrap
 msgid "I<what-patch>(1)"
 msgstr "B<what-patch>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:167
+#: ../doc/devscripts.7:169
 msgid ""
 "determine what patch system, if any, a source package is using. [patchutils]"
 msgstr ""
@@ -15196,24 +15226,24 @@ msgstr ""
 "source. [patchutils]"
 
 #. type: IP
-#: ../doc/devscripts.7:167
+#: ../doc/devscripts.7:169
 #, no-wrap
 msgid "I<whodepends>(1)"
 msgstr "B<whodepends>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:169
+#: ../doc/devscripts.7:171
 msgid "check which maintainers' packages depend on a package."
 msgstr "vérifier quels paquets (et responsables) dépendent d'un autre paquet."
 
 #. type: IP
-#: ../doc/devscripts.7:169
+#: ../doc/devscripts.7:171
 #, no-wrap
 msgid "I<who-permits-upload>(1)"
 msgstr "B<who-permits-upload>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:171
+#: ../doc/devscripts.7:173
 #, fuzzy
 #| msgid ""
 #| "Retrieve information about Debian Maintainer access control lists. [gnupg "
@@ -15227,13 +15257,13 @@ msgstr ""
 "debian-keyring]"
 
 #. type: IP
-#: ../doc/devscripts.7:171
+#: ../doc/devscripts.7:173
 #, no-wrap
 msgid "I<who-uploads>(1)"
 msgstr "B<who-uploads>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:173
+#: ../doc/devscripts.7:175
 #, fuzzy
 #| msgid ""
 #| "determine the most recent uploaders of a package to the Debian archive. "
@@ -15246,13 +15276,13 @@ msgstr ""
 "l'archive Debian. [gnupg | gnupg2, debian-keyring, debian-maintainers, wget]"
 
 #. type: IP
-#: ../doc/devscripts.7:173
+#: ../doc/devscripts.7:175
 #, no-wrap
 msgid "I<wnpp-alert>(1)"
 msgstr "B<wnpp-alert>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:175
+#: ../doc/devscripts.7:177
 msgid ""
 "list installed packages which are orphaned or up for adoption. [wget | curl]"
 msgstr ""
@@ -15260,13 +15290,13 @@ msgstr ""
 "[wget | curl]"
 
 #. type: IP
-#: ../doc/devscripts.7:175
+#: ../doc/devscripts.7:177
 #, no-wrap
 msgid "I<wnpp-check>(1)"
 msgstr "B<wnpp-check>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:177
+#: ../doc/devscripts.7:179
 msgid ""
 "check whether there is an open request for packaging or intention to package "
 "bug for a package. [wget | curl]"
@@ -15275,13 +15305,13 @@ msgstr ""
 "travail (ITP) est ouvert pour un paquet. [wget | curl]"
 
 #. type: IP
-#: ../doc/devscripts.7:177
+#: ../doc/devscripts.7:179
 #, no-wrap
 msgid "I<wrap-and-sort>(1)"
 msgstr "B<wrap-and-sort>(1)"
 
 #. type: Plain text
-#: ../doc/devscripts.7:178
+#: ../doc/devscripts.7:180
 msgid "wrap long lines and sort items in packaging files. [python3-debian]"
 msgstr ""
 "couper les lignes longues et trier les items des fichiers d'empaquetage. "
@@ -18019,6 +18049,14 @@ msgstr ""
 #. type: textblock
 #: ../scripts/mass-bug.pl:54
 msgid ""
+"If B<--include> has been passed, #INCLUDE# is replaced by the contents of "
+"the named file. This contents is also subject to text wrapping as described "
+"below."
+msgstr ""
+
+#. type: textblock
+#: ../scripts/mass-bug.pl:58
+msgid ""
 "Note that text in the template will be automatically word-wrapped to 70 "
 "columns, up to the start of a signature (indicated by S<'-- '> at the start "
 "of a line on its own). This is another reason to avoid including BTS pseudo-"
@@ -18030,7 +18068,7 @@ msgstr ""
 "faut éviter les pseudo-en-têtes dans les modèles."
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:61
+#: ../scripts/mass-bug.pl:65
 msgid ""
 "B<mass-bug> examines the B<devscripts> configuration files as described "
 "below.  Command line options override the configuration file settings, "
@@ -18041,7 +18079,7 @@ msgstr ""
 "les paramètres des fichiers de configuration."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:67
+#: ../scripts/mass-bug.pl:71
 msgid ""
 "B<--severity=>(B<wishlist>|B<minor>|B<normal>|B<important>|B<serious>|"
 "B<grave>|B<critical>)"
@@ -18050,7 +18088,7 @@ msgstr ""
 "B<grave>|B<critical>)"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:69
+#: ../scripts/mass-bug.pl:73
 msgid ""
 "Specify the severity with which bugs should be filed. Default is B<normal>."
 msgstr ""
@@ -18058,12 +18096,12 @@ msgstr ""
 "B<normal> est utilisé."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:72
+#: ../scripts/mass-bug.pl:76
 msgid "B<--display>"
 msgstr "B<--display>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:74
+#: ../scripts/mass-bug.pl:78
 msgid ""
 "Fill out the templates for each package and display them all for "
 "verification. This is the default behavior."
@@ -18072,22 +18110,22 @@ msgstr ""
 "vérifiés. C'est le comportement par défaut."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:77
+#: ../scripts/mass-bug.pl:81
 msgid "B<--send>"
 msgstr "B<--send>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:79
+#: ../scripts/mass-bug.pl:83
 msgid "Actually send the bug reports."
 msgstr "Envoie réellement les rapports de bogue."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:81
+#: ../scripts/mass-bug.pl:85
 msgid "B<--subject=\">I<bug subject>B<\">"
 msgstr "B<--subject=\">I<sujet du bogue>B<\">"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:83
+#: ../scripts/mass-bug.pl:87
 msgid ""
 "Specify the subject of the bug report. The subject will be automatically "
 "prefixed with the name of the package that the bug is filed against."
@@ -18096,43 +18134,43 @@ msgstr ""
 "par le nom du paquet contre lequel le bogue est soumis."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:86
+#: ../scripts/mass-bug.pl:90
 msgid "B<--tags>"
 msgstr "B<--tags>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:88
+#: ../scripts/mass-bug.pl:92
 msgid "Set the BTS pseudo-header for tags."
 msgstr "Définir le pseudo-en-tête \"tags\" pour le BTS."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:90 ../scripts/salsa.pl:569
+#: ../scripts/mass-bug.pl:94 ../scripts/salsa.pl:569
 msgid "B<--user>"
 msgstr "B<--user>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:92
+#: ../scripts/mass-bug.pl:96
 msgid "Set the BTS pseudo-header for a usertags' user."
 msgstr ""
 "Définir le pseudo-en-tête définissant l'utilisateur des usertags pour le BTS."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:94
+#: ../scripts/mass-bug.pl:98
 msgid "B<--usertags>"
 msgstr "B<--usertags>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:96
+#: ../scripts/mass-bug.pl:100
 msgid "Set the BTS pseudo-header for usertags."
 msgstr "Définir le pseudo-en-tête \"usertags\" pour le BTS."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:98
+#: ../scripts/mass-bug.pl:102
 msgid "B<--control=>I<COMMAND>"
 msgstr "B<--control=>I<COMMAND>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:100
+#: ../scripts/mass-bug.pl:104
 msgid ""
 "Add a BTS control command. This option may be repeated to add multiple "
 "control commands. For example, if you are mass-bug-filing \"please stop "
@@ -18145,7 +18183,7 @@ msgstr ""
 "123456 pointe la suppression du paquet déprécié, on peut utiliser :"
 
 #. type: verbatim
-#: ../scripts/mass-bug.pl:105
+#: ../scripts/mass-bug.pl:109
 #, no-wrap
 msgid ""
 "    mass-bug --control='block 123456 by -1' ...\n"
@@ -18155,12 +18193,12 @@ msgstr ""
 "\n"
 
 #. type: =item
-#: ../scripts/mass-bug.pl:107
+#: ../scripts/mass-bug.pl:111
 msgid "B<--source>"
 msgstr "B<--source>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:109
+#: ../scripts/mass-bug.pl:113
 msgid ""
 "Specify that package names refer to source packages rather than binary "
 "packages."
@@ -18169,7 +18207,7 @@ msgstr ""
 "à des paquets binaires."
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:114
+#: ../scripts/mass-bug.pl:118
 msgid ""
 "Specify the B<sendmail> command.  The command will be split on white space "
 "and will not be passed to a shell.  Default is F</usr/sbin/sendmail>."
@@ -18179,17 +18217,31 @@ msgstr ""
 "commandes. Par défaut, c'est F</usr/sbin/sendmail> qui est utilisé."
 
 #. type: =item
-#: ../scripts/mass-bug.pl:117
+#: ../scripts/mass-bug.pl:121
 msgid "B<--no-wrap>"
 msgstr "B<--no-wrap>"
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:119
+#: ../scripts/mass-bug.pl:123
 msgid "Do not wrap the template to lines of 70 characters."
 msgstr "Ne remet pas les lignes en forme à 70 caractères."
 
+#. type: =item
+#: ../scripts/mass-bug.pl:130
+#, fuzzy
+#| msgid "B<--mailreader=>I<READER>"
+msgid "B<--include=FILENAME>"
+msgstr "B<--mailreader=>I<CLIENT_DE_MESSAGERIE>"
+
 #. type: textblock
-#: ../scripts/mass-bug.pl:138
+#: ../scripts/mass-bug.pl:132
+msgid ""
+"Include the contents of B<FILENAME> in the template, replacing the #INCLUDE$ "
+"placeholder. A %s in B<FILENAME> gets replaced by the current package name."
+msgstr ""
+
+#. type: textblock
+#: ../scripts/mass-bug.pl:147
 msgid ""
 "B<DEBEMAIL> and B<EMAIL> can be set in the environment to control the email "
 "address that the bugs are sent from."
@@ -18198,7 +18250,7 @@ msgstr ""
 "contrôler l'adresse électronique utilisée pour envoyer les bogues."
 
 #. type: textblock
-#: ../scripts/mass-bug.pl:562
+#: ../scripts/mass-bug.pl:591
 msgid "This program is Copyright (C) 2006 by Joey Hess <joeyh@debian.org>."
 msgstr ""
 "Ce programme a été écrit par Joey Hess <joeyh@debian.org>, Copyright (C) "
@@ -19177,12 +19229,28 @@ msgstr ""
 
 #. type: TP
 #: ../scripts/nmudiff.1:44
+#, fuzzy, no-wrap
+#| msgid "B<--sendmail> I<SENDMAILCMD>"
+msgid "B<--mua> I<MUACMD>"
+msgstr "B<--sendmail> I<COMMANDE_D_ENVOI_DE_MESSAGE>"
+
+#. type: Plain text
+#: ../scripts/nmudiff.1:50
+msgid ""
+"Use the given command as a mail user agent (MUA). The command will be split "
+"on white space and will be interpreted by the shell. The command will be "
+"given a I<mailto:> URL as first argument. The B<thunderbird> is a known "
+"example of a program that is compatible with this option."
+msgstr ""
+
+#. type: TP
+#: ../scripts/nmudiff.1:50
 #, no-wrap
 msgid "B<--sendmail> I<SENDMAILCMD>"
 msgstr "B<--sendmail> I<COMMANDE_D_ENVOI_DE_MESSAGE>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:54
+#: ../scripts/nmudiff.1:60
 msgid ""
 "Specify the B<sendmail> command.  The command will be split on white space "
 "and will be interpreted by the shell.  Default is I</usr/sbin/sendmail>.  "
@@ -19203,13 +19271,13 @@ msgstr ""
 "ci-après."
 
 #. type: TP
-#: ../scripts/nmudiff.1:54
+#: ../scripts/nmudiff.1:60
 #, no-wrap
 msgid "B<--from> I<EMAIL>"
 msgstr "B<--from> I<EMAIL>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:62
+#: ../scripts/nmudiff.1:68
 msgid ""
 "If using the B<sendmail> (B<--no-mutt>) option, then the email to the BTS "
 "will be sent using the name and address in the environment variables "
@@ -19226,13 +19294,13 @@ msgstr ""
 "impossible de déterminer une adresse électronique."
 
 #. type: TP
-#: ../scripts/nmudiff.1:62
+#: ../scripts/nmudiff.1:68
 #, no-wrap
 msgid "B<--delay> I<DELAY>"
 msgstr "B<--delay> I<DÉLAI>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:69
+#: ../scripts/nmudiff.1:75
 msgid ""
 "Indicate in the generated mail that the NMU has been uploaded to the DELAYED "
 "queue, with a delay of I<DELAY> days.  The default value is I<XX> which adds "
@@ -19248,46 +19316,46 @@ msgstr ""
 "peuvent aussi être utilisés comme précisé ci-après."
 
 #. type: TP
-#: ../scripts/nmudiff.1:69
+#: ../scripts/nmudiff.1:75
 #, no-wrap
 msgid "B<--no-delay>, B<--nodelay>"
 msgstr "B<--no-delay>, B<--nodelay>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:72
+#: ../scripts/nmudiff.1:78
 msgid "Equivalent to B<--delay 0>."
 msgstr "Équivalent à B<--delay 0>."
 
 #. type: TP
-#: ../scripts/nmudiff.1:76
+#: ../scripts/nmudiff.1:82
 #, no-wrap
 msgid "B<--no-pending>, B<--nopending>"
 msgstr "B<--no-pending>, B<--nopending>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:79
+#: ../scripts/nmudiff.1:85
 msgid "Do not add the I<pending> tag."
 msgstr "Ne pas ajouter le tag I<pending>."
 
 #. type: TP
-#: ../scripts/nmudiff.1:79
+#: ../scripts/nmudiff.1:85
 #, no-wrap
 msgid "B<--non-dd>, B<--nondd>"
 msgstr "B<--non-dd>, B<--nondd>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:82
+#: ../scripts/nmudiff.1:88
 msgid "Mention in the email that you require sponsorship."
 msgstr "Indique dans le courriel qu'un sponsorship est demandé."
 
 #. type: TP
-#: ../scripts/nmudiff.1:82
+#: ../scripts/nmudiff.1:88
 #, no-wrap
 msgid "B<--template> I<TEMPLATEFILE>"
 msgstr "B<--template> I<fichier_modèle>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:86
+#: ../scripts/nmudiff.1:92
 msgid ""
 "Use content of TEMPLATEFILE for message body instead of default template.  "
 "If TEMPLATEFILE does not exist, default template is applied."
@@ -19297,13 +19365,13 @@ msgstr ""
 "est utilisé."
 
 #. type: TP
-#: ../scripts/nmudiff.1:98
+#: ../scripts/nmudiff.1:104
 #, no-wrap
 msgid "B<NMUDIFF_DELAY>"
 msgstr "B<NMUDIFF_DELAY>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:104
+#: ../scripts/nmudiff.1:110
 msgid ""
 "If this is set to a number, e-mails generated by B<nmudiff> will by default "
 "mention an upload to the DELAYED queue, delayed for the specified number of "
@@ -19315,13 +19383,13 @@ msgstr ""
 "valeur B<0> indique que la file d'attente différée n'a pas été utilisée."
 
 #. type: TP
-#: ../scripts/nmudiff.1:104
+#: ../scripts/nmudiff.1:110
 #, no-wrap
 msgid "B<NMUDIFF_MUTT>"
 msgstr "B<NMUDIFF_MUTT>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:109
+#: ../scripts/nmudiff.1:115
 #, fuzzy
 #| msgid ""
 #| "Can be I<yes> (default) or I<no>, and specifies whether to use B<mutt> "
@@ -19335,13 +19403,13 @@ msgstr ""
 "décrit ci-dessus."
 
 #. type: TP
-#: ../scripts/nmudiff.1:109
+#: ../scripts/nmudiff.1:115
 #, no-wrap
 msgid "B<NMUDIFF_NEWREPORT>"
 msgstr "B<NMUDIFF_NEWREPORT>"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:117
+#: ../scripts/nmudiff.1:123
 msgid ""
 "This option controls whether a new bug report is made, or whether the diff "
 "is sent to the bugs closed by this NMU.  Can be I<maybe> (default), which "
@@ -19358,7 +19426,7 @@ msgstr ""
 "corrigé, auquel cas un nouveau rapport est toujours créé)."
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:121
+#: ../scripts/nmudiff.1:127
 msgid ""
 "If this is set, specifies a B<sendmail> command to use instead of I</usr/"
 "sbin/sendmail>.  Same as the B<--sendmail> command line option."
@@ -19368,12 +19436,12 @@ msgstr ""
 "B<--sendmail>."
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:125
+#: ../scripts/nmudiff.1:131
 msgid "B<debdiff>(1), B<sensible-editor>(1), B<devscripts.conf>(5)"
 msgstr "B<debdiff>(1), B<sensible-editor>(1), B<devscripts.conf>(5)"
 
 #. type: Plain text
-#: ../scripts/nmudiff.1:129
+#: ../scripts/nmudiff.1:135
 msgid ""
 "B<nmudiff> was written and is copyright 2006 by Steinar H. Gunderson and "
 "modified by Julian Gilbey E<lt>jdg@debian.orgE<gt>.  The software may be "
@@ -27732,7 +27800,7 @@ msgstr ""
 msgid ""
 "If upstream forget to tag a release for instance here the C<1.2.3> version "
 "corresponding to commit C<0123456789abcdf01234567890abcef012345678>, you "
-"could download it, using the following combinaison of B<oversionmangle>, "
+"could download it, using the following combination of B<oversionmangle>, "
 "B<filenamemangle>, B<downloadurlmangle> options:"
 msgstr ""
 
