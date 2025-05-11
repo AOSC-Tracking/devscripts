@@ -303,9 +303,13 @@ if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
     my %config_default = %config_vars;
 
     my $shell_cmd;
-    # Set defaults
+    # Set defaults if not already in environment.
+    # Config files sourced later can still override these.
     foreach my $var (keys %config_vars) {
-        $shell_cmd .= qq[$var="$config_vars{$var}";\n];
+        my $default_val = $config_vars{$var};
+        # Escape single quotes for use in the shell's single-quoted default assignment.
+        $default_val =~ s/'/'\\''/g;
+        $shell_cmd .= qq[: \${$var:='$default_val'}; \n];
     }
     $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
     $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
