@@ -95,6 +95,8 @@ sub pipeline_schedule {
                     next if !$_;
 
                     my $schedule
+                      = $self->api->take_ownership_of_pipeline_schedule($id, $_);
+                    $schedule
                       = $self->api->edit_pipeline_schedule($id, $_, $options);
                 }
             }
@@ -116,6 +118,8 @@ sub pipeline_schedule {
                     next if !$_;
 
                     my $schedule
+                      = $self->api->take_ownership_of_pipeline_schedule($id, $_);
+                    $schedule
                       = $self->api->delete_pipeline_schedule($id, $_);
                 }
             }
