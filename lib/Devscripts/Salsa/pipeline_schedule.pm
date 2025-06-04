@@ -64,6 +64,7 @@ sub pipeline_schedule {
             my $pipelines
               = $self->api->paginator('pipeline_schedules', $id)->all();
             ds_verbose "No pipelines scheduled for $repo" unless @$pipelines;
+            next unless @$pipelines && $delete;
 
             foreach (@$pipelines) {
                 push @pipe_id, $_->{id}
