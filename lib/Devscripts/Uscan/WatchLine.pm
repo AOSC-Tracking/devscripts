@@ -167,13 +167,15 @@ has decompress => (
     is      => 'rw',
     default => sub { 0 },
 );
-has gitexport => (
+has git => (
     is      => 'rw',
-    default => sub { 'default' },
-);
-has gitmode => (
-    is      => 'rw',
-    default => sub { 'shallow' },
+    default => sub {
+        {
+            export  => 'default',
+            mode    => 'shallow',
+            modules => 0,
+        }
+    },
 );
 has mode => (
     is      => 'rw',
@@ -443,7 +445,7 @@ EOF
                     $self->downloader->pasv(1);
                 } elsif ($opt =~ /^\s*active\s*$/
                     or $opt =~ /^\s*nopasv\s*$/
-                    or $opt =~ /^s*nopassive\s*$/) {
+                    or $opt =~ /^\s*nopassive\s*$/) {
                     $self->downloader->pasv(0);
                 }
 
@@ -461,10 +463,13 @@ EOF
                 # Boolean line parameter
                 #
                 # $ regexp-assemble <<EOF
+                # gitmodules
                 # decompress
                 # repack
                 # EOF
-                elsif ($opt =~ /^\s*(decompress|repack)\s*$/) {
+                elsif ($opt =~ /^\s*gitmodules\s*$/) {
+                    $self->git->{modules} = ['.'];
+                } elsif ($opt =~ /^\s*(decompress|repack)\s*$/) {
                     $self->$1(1);
                 }
 
@@ -476,6 +481,7 @@ EOF
                 # date
                 # gitexport
                 # gitmode
+                # gitmodules
                 # hrefdecode
                 # mode
                 # pgpmode
@@ -485,9 +491,13 @@ EOF
                 # unzipopt
                 # EOF
                 elsif ($opt
-                    =~ /^\s*((?:(?:(?:(?:search)?m|hrefdec)od|dat)e|c(?:omponent|type)|git(?:export|mode)|p(?:gpmode|retty)|repacksuffix|unzipopt))\s*=\s*(.+?)\s*$/
+                    =~ /^\s*((?:(?:(?:(?:search)?m|hrefdec)od|dat)e|c(?:omponent|type)|p(?:gpmode|retty)|repacksuffix|unzipopt))\s*=\s*(.+?)\s*$/
                 ) {
                     $self->$1($2);
+                } elsif ($opt =~ /^\s*git(export|mode)\s*=\s*(.+?)\s*$/) {
+                    $self->git->{$1} = $2;
+                } elsif ($opt =~ /^\s*gitmodules\s*=\s*(.+?)\s*$/) {
+                    $self->git->{modules} = [split /;/, $1];
                 } elsif ($opt =~ /^\s*versionmangle\s*=\s*(.+?)\s*$/) {
                     $self->uversionmangle([split /;/, $1]);
                     $self->dversionmangle([split /;/, $1]);
@@ -619,7 +629,7 @@ EOF
               . "  $self->{line}";
             return $self->status(1);
         }
-        if ($self->mode ne 'git' and $self->gitexport ne 'default') {
+        if ($self->mode ne 'git' and $self->git->{export} ne 'default') {
             uscan_warn "gitexport option is valid only in git mode,\n"
               . "  ignoring gitexport in $watchfile:\n"
               . "  $self->{line}";
@@ -711,14 +721,13 @@ EOF
         }
 
         # Allow 2 char shorthands for opts="gitmode=..." and check
-        if ($self->gitmode =~ m/^sh/) {
-            $self->gitmode('shallow');
-        } elsif ($self->gitmode =~ m/^fu/) {
-            $self->gitmode('full');
+        if ($self->git->{mode} =~ m/^sh/) {
+            $self->git->{mode} = 'shallow';
+        } elsif ($self->git->{mode} =~ m/^fu/) {
+            $self->git->{mode} = 'full';
         } else {
-            uscan_warn
-              "Override strange manual gitmode '$self->gitmode --> 'shallow'";
-            $self->gitmode('shallow');
+            uscan_warn "Unknown gitmode, defaulting to 'shallow'";
+            $self->git->{mode} = 'shallow';
         }
 
         # Handle sf.net addresses specially
@@ -1238,7 +1247,7 @@ sub download_file_and_sig {
     }
 
     # configure downloader
-    $self->downloader->git_export_all($self->gitexport eq 'all');
+    $self->downloader->git_export_all($self->git->{export} eq 'all');
 
     # 6.1 download tarball
     my $download_available = 0;
@@ -1258,6 +1267,8 @@ sub download_file_and_sig {
             and -e "$self->{config}->{destdir}/$self->{newfile_base}") {
             uscan_verbose
 "Downloading and overwriting existing file: $self->{newfile_base}";
+            uscan_exec_no_fail("rm", "-f",
+                "$self->{config}->{destdir}/$self->{newfile_base}");
             $download_available = $self->downloader->download(
                 $self->upstream_url,
                 "$self->{config}->{destdir}/$self->{newfile_base}",
@@ -1265,7 +1276,8 @@ sub download_file_and_sig {
                 $self->parse_result->{base},
                 $self->pkg_dir,
                 $self->pkg,
-                $self->mode
+                $self->mode,
+                $self->gitrepo_dir,
             );
             if ($download_available) {
                 dehs_verbose
