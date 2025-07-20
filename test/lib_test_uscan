@@ -34,6 +34,7 @@ else
 fi
 
 GPGHOME=$(mktemp -d -t gpg.XXXXX)
+chmod 700 "$GPGHOME"
 
 GPG=gpg
 if ! command -v $GPG >/dev/null 2>&1; then
@@ -41,10 +42,6 @@ if ! command -v $GPG >/dev/null 2>&1; then
     exit 1
 fi
 
-PRIVATE_KEY=$test_dir/uscan/PRIVATE_KEY.asc
-PUBLIC_KEY=$test_dir/uscan/PUBLIC_KEY.asc
-PRIVATE_KEYRING=$GPGHOME/secring.gpg
-PUBLIC_KEYRING=$GPGHOME/pubring.gpg
 
 # magic function that pipes stdout and stderr into a pipe, and prints it only
 # on command failure.
@@ -74,15 +71,27 @@ chronic_sh (){
 }
 
 oneTimeSetUp () {
-    chronic_sh $GPG -v --homedir "$GPGHOME" --no-options -q --batch --no-default-keyring \
-        --output "$PRIVATE_KEYRING" --dearmor "$PRIVATE_KEY"
+    cat > $GPGHOME/keyparams.txt <<EOF
+%echo Generate key
+Key-Type: RSA
+Key-Length: 4096
+Subkey-Type: RSA
+Subkey-Length: 4096
+Name-Real: Joe Developer
+Name-Email: jd@debian.org
+Expire-Date: 0
+%no-protection
+%commit
+%echo key generated
+EOF
+    chmod 700 "$GPGHOME"
+    $GPG --homedir "$GPGHOME" --batch --gen-key $GPGHOME/keyparams.txt
 
-    chronic_sh $GPG -v --homedir "$GPGHOME" --no-options -q --batch --no-default-keyring \
-        --output "$PUBLIC_KEYRING" --dearmor "$PUBLIC_KEY"
+    export GPGID=$($GPG --homedir "$GPGHOME" --list-secret-keys --keyid-format=long| grep '^sec'|perl -pe 's/sec\s+.*?\/(\S+)\s.*$/$1/')
 
     echo "Using test OpenPGP key:"
     $GPG --homedir "$GPGHOME" --no-options -q --batch --no-default-keyring \
-        --default-key CF218F0E7EABF584B7E20402C77E2D6872543FAF \
+        --default-key $GPGID \
         --list-keys --verbose
 
     export GNUPGHOME=$GPGHOME

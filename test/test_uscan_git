@@ -82,7 +82,7 @@ Version $version
 
 END
         chronic_sh git commit -a -m "Releasing $version"
-        chronic_sh git tag -s -u 72543FAF -m "Version $version" "v$version"
+        chronic_sh git tag -s -u $GPGID -m "Version $version" "v$version"
     done)
 }
 
@@ -262,7 +262,7 @@ Version $version
 
 END
     chronic_sh git commit -a -m "Releasing $version"
-    chronic_sh git tag -s -u 72543FAF -m "Version $version" "v$version"
+    chronic_sh git tag -s -u $GPGID -m "Version $version" "v$version"
     cd - > /dev/null || exit 1
 
     runTest

@@ -96,7 +96,7 @@ makeTarBall () {
 		chronic_sh $GPG
 		--homedir "$GPGHOME"
 		--no-options -q --batch --no-default-keyring
-		--default-key 72544FAF
+		--default-key $GPGID
 		--detach-sign
 	)
 	case "$mkgpg" in
