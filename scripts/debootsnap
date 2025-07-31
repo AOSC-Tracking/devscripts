@@ -25,8 +25,6 @@
 # pylint: disable=invalid-name
 
 import argparse
-import atexit
-import dataclasses
 import difflib
 import os
 import pathlib
@@ -35,27 +33,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
-from operator import itemgetter
 
 import requests
 from debian.deb822 import BuildInfo
-
-from devscripts.proxy import setupcache
-
-
-@dataclasses.dataclass
-class Source:
-    archive: str
-    timestamp: str
-    suite: str
-    components: list[str]
-
-    def deb_line(self, host: str = "snapshot.debian.org") -> str:
-        return (
-            f"deb [check-valid-until=no] http://{host}/archive/{self.archive}"
-            f"/{self.timestamp}/ {self.suite} {' '.join(self.components)}\n"
-        )
 
 
 def parse_buildinfo(val):
@@ -157,17 +137,6 @@ found in the file `./chroot.tar`.
         help="only warn about packages that cannot be found on "
         "snapshot.debian.org instead of exiting",
     )
-    parser.add_argument(
-        "--cache", help="cache directory -- by default $TMPDIR is used", type=str
-    )
-    parser.add_argument(
-        "--port",
-        help="manually choose port number for the apt cache instead of "
-        "automatically choosing a free port",
-        type=int,
-        default=0,
-    )
-    parser.add_argument("--nocache", help="disable cache", action="store_true")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--buildinfo",
@@ -191,121 +160,12 @@ found in the file `./chroot.tar`.
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
-        "--sources-list-only",
-        action="store_true",
-        help="only query metasnap.debian.net and print the sources.list "
-        "needed to create chroot and exit",
-    )
-    group.add_argument(
         "output",
         nargs="?",
         default="-",
         help="path to output chroot tarball",
     )
     return parser
-
-
-def query_metasnap(pkgsleft, archive, nativearch):
-    handled_pkgs = set(pkgsleft)
-    r = requests.post(
-        "http://metasnap.debian.net/cgi-bin/api",
-        files={
-            "archive": archive,
-            "arch": nativearch,
-            "pkgs": ",".join([n + ":" + a + "=" + v for n, a, v in handled_pkgs]),
-        },
-        timeout=60,
-    )
-    if r.status_code == 404:
-        for line in r.text.splitlines():
-            n, a, v = line.split()
-            handled_pkgs.remove((n, a, v))
-        r = requests.post(
-            "http://metasnap.debian.net/cgi-bin/api",
-            files={
-                "archive": archive,
-                "arch": nativearch,
-                "pkgs": ",".join([n + ":" + a + "=" + v for n, a, v in handled_pkgs]),
-            },
-            timeout=60,
-        )
-    assert r.status_code == 200, r.text
-
-    suite2pkgs = defaultdict(set)
-    pkg2range = {}
-    for line in r.text.splitlines():
-        n, a, v, s, c, b, e = line.split()
-        assert (n, a, v) in handled_pkgs
-        suite2pkgs[s].add((n, a, v))
-        # this will only keep one range of packages with multiple
-        # ranges but we don't care because we only need one
-        pkg2range[((n, a, v), s)] = (c, b, e)
-
-    return handled_pkgs, suite2pkgs, pkg2range
-
-
-def comp_ts(ranges):
-    last = "19700101T000000Z"  # impossibly early date
-    res = []
-    for c, b, e in ranges:
-        if last >= b:
-            # add the component the current timestamp needs
-            res[-1][1].add(c)
-            continue
-        # add new timestamp with initial component
-        last = e
-        res.append((last, set([c])))
-    return res
-
-
-def compute_sources(pkgs, nativearch, ignore_notfound) -> list[Source]:
-    sources = []
-    pkgsleft = set(pkgs)
-    for archive in [
-        "debian",
-        "debian-debug",
-        "debian-security",
-        "debian-ports",
-        "debian-volatile",
-        "debian-backports",
-    ]:
-        if len(pkgsleft) == 0:
-            break
-
-        handled_pkgs, suite2pkgs, pkg2range = query_metasnap(
-            pkgsleft, archive, nativearch
-        )
-
-        # greedy algorithm:
-        # pick the suite covering most packages first
-        while len(handled_pkgs) > 0:
-            bestsuite = sorted(suite2pkgs.items(), key=lambda v: len(v[1]))[-1][0]
-            ranges = [pkg2range[nav, bestsuite] for nav in suite2pkgs[bestsuite]]
-            # sort by end-time
-            ranges.sort(key=itemgetter(2))
-
-            for ts, comps in comp_ts(ranges):
-                sources.append(Source(archive, ts, bestsuite, comps))
-
-            for nav in suite2pkgs[bestsuite]:
-                handled_pkgs.remove(nav)
-                pkgsleft.remove(nav)
-                for suite in suite2pkgs:
-                    if suite == bestsuite:
-                        continue
-                    if nav in suite2pkgs[suite]:
-                        suite2pkgs[suite].remove(nav)
-            del suite2pkgs[bestsuite]
-    if pkgsleft:
-        print("cannot find:", file=sys.stderr)
-        print(
-            "\n".join([f"{pkg[0]}:{pkg[1]}={pkg[2]}" for pkg in pkgsleft]),
-            file=sys.stderr,
-        )
-        if not ignore_notfound:
-            sys.exit(1)
-
-    return sources
 
 
 def create_install_hook(tmpdirname, deb_files):
@@ -364,12 +224,7 @@ def create_repo(tmpdirname, pkgs):
         f.write(release_content)
 
 
-def run_mmdebstrap(
-    tmpdirname, sources: list[Source], nativearch, foreignarches, output
-):
-    with open(tmpdirname + "/sources.list", "w", encoding="utf8") as f:
-        for source in sources:
-            f.write(source.deb_line())
+def run_mmdebstrap(tmpdirname, nativearch, foreignarches, output):
     cmd = [
         "mmdebstrap",
         f"--architectures={','.join([nativearch] + list(foreignarches))}",
@@ -385,7 +240,6 @@ def run_mmdebstrap(
         "'${binary:Package}=${Version}\\n' --show > \"$1/pkglist\"",
         "--customize-hook=download /pkglist ./pkglist",
         '--customize-hook=rm "$1/pkglist"',
-        "--customize-hook=upload sources.list /etc/apt/sources.list",
         "dummysuite",
         output,
         f"deb [trusted=yes] copy://{tmpdirname}/cache/ ./",
@@ -408,68 +262,33 @@ def run_mmdebstrap(
 # pylint: disable=too-many-locals
 def download_packages(
     tmpdirname,
-    sources: list[Source],
     pkgs,
-    nativearch,
-    foreignarches,
-    cache,
-    nocache,
-    port,
 ):
-    for d in [
-        "/etc/apt/apt.conf.d",
-        "/etc/apt/sources.list.d",
-        "/etc/apt/preferences.d",
-        "/var/cache/apt",
-        "/var/lib/apt/lists/partial",
-        "/var/lib/dpkg",
-    ]:
-        os.makedirs(tmpdirname + "/" + d)
-    # apt-get update requires /var/lib/dpkg/status
-    with open(tmpdirname + "/var/lib/dpkg/status", "w", encoding="utf8") as f:
-        pass
-    with open(tmpdirname + "/apt.conf", "w", encoding="utf8") as f:
-        f.write(f'Apt::Architecture "{nativearch}";\n')
-        f.write("Apt::Architectures { " + f'"{nativearch}"; ')
-        for a in foreignarches:
-            f.write(f'"{a}"; ')
-        f.write("};\n")
-        f.write('Dir "' + tmpdirname + '";\n')
-        f.write('Dir::Etc::Trusted "/etc/apt/trusted.gpg";\n')
-        f.write('Dir::Etc::TrustedParts "/usr/share/keyrings/";\n')
-        f.write('Acquire::Languages "none";\n')
-        # f.write("Acquire::http::Dl-Limit \"1000\";\n")
-        # f.write("Acquire::https::Dl-Limit \"1000\";\n")
-        f.write('Acquire::Retries "5";\n')
-        # ignore expired signatures
-        f.write('Apt::Key::gpgvcommand "/usr/libexec/mmdebstrap/gpgvnoexpkeysig";\n')
-
     os.makedirs(tmpdirname + "/cache")
-
-    apt_env = {"APT_CONFIG": tmpdirname + "/apt.conf"}
-    if not nocache:
-        port, teardown = setupcache(cache, port)
-        apt_env["http_proxy"] = f"http://127.0.0.1:{port}"
-        atexit.register(teardown)
-
-    with open(tmpdirname + "/etc/apt/sources.list", "w", encoding="utf8") as f:
-        for source in sources:
-            f.write(source.deb_line("snapshot.debian.org"))
-    subprocess.check_call(["apt-get", "update", "--error-on=any"], env=apt_env)
 
     deb_files = []
     cache = pathlib.Path(tmpdirname, "cache")
     for i, (name, arch, version) in enumerate(pkgs):
         pkg = f"{name}:{arch}={version}"
         print(f"Downloading dependency {i + 1} of {len(pkgs)}: {pkg}")
+        binfiles = requests.get(
+            f"https://snapshot.debian.org/mr/binary/{name}/{version}/binfiles",
+            timeout=60,
+        ).json()
+        file_hash = [
+            result["hash"]
+            for result in binfiles["result"]
+            if result["architecture"] == arch or result["architecture"] == "all"
+        ][0]
+
         with tempfile.TemporaryDirectory() as tmpdir2:
-            subprocess.check_call(
-                ["apt-get", "download", "--yes", pkg],
-                cwd=tmpdir2,
-                env=apt_env,
-            )
-            debs = os.listdir(tmpdir2)
-            assert len(debs) == 1
+            with requests.get(
+                f"https://snapshot.debian.org/file/{file_hash}",
+                stream=True,
+                timeout=60,
+            ) as r:
+                with open(tmpdir2 + "/" + file_hash, "wb") as f:
+                    shutil.copyfileobj(r.raw, f)
             # Normalize the package name to how it appears in the archive.
             # Mainly this removes the epoch from the filename, see
             # https://bugs.debian.org/645895
@@ -477,7 +296,7 @@ def download_packages(
             # filename as they occasionally appear, for example as
             # introduced in apt 2.1.15 and later fixed by DonKult:
             # https://salsa.debian.org/apt-team/apt/-/merge_requests/175
-            subprocess.check_call(["dpkg-name", tmpdir2 + "/" + debs[0]])
+            subprocess.check_call(["dpkg-name", tmpdir2 + "/" + file_hash])
             debs = os.listdir(tmpdir2)
             assert len(debs) == 1
             shutil.move(tmpdir2 + "/" + debs[0], cache)
@@ -508,7 +327,7 @@ def main(arguments: list[str]) -> None:
     parser = get_parser()
     args = parser.parse_args(arguments)
 
-    if not args.sources_list_only and args.output == "-" and sys.stdout.isatty():
+    if args.output == "-" and sys.stdout.isatty():
         parser.print_usage()
         print(
             "E: Refusing to write tarball to interactive tty. "
@@ -542,35 +361,20 @@ def main(arguments: list[str]) -> None:
             print(f"{tool} is required but not installed", file=sys.stderr)
             sys.exit(1)
 
-    sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
-
-    if args.sources_list_only:
-        for source in sources:
-            print(source.deb_line(), end="")
-        sys.exit(0)
-
     with tempfile.TemporaryDirectory() as tmpdirname:
         # chmod so mmdebstrap can run the generated install hook
         os.chmod(tmpdirname, 0o711)
 
         deb_files = download_packages(
             tmpdirname,
-            sources,
             pkgs,
-            nativearch,
-            foreignarches,
-            args.cache,
-            args.nocache,
-            args.port,
         )
 
         create_install_hook(tmpdirname, deb_files)
 
         create_repo(tmpdirname, pkgs)
 
-        newpkgs = run_mmdebstrap(
-            tmpdirname, sources, nativearch, foreignarches, args.output
-        )
+        newpkgs = run_mmdebstrap(tmpdirname, nativearch, foreignarches, args.output)
 
     # make sure that the installed packages match the requested package
     # list
