@@ -325,7 +325,7 @@ def compute_sources(pkgs, nativearch, ignore_notfound) -> list[Source]:
         if not ignore_notfound:
             sys.exit(1)
 
-    return sources
+    return sources, pkgsleft
 
 
 def create_install_hook(tmpdirname, deb_files):
@@ -587,7 +587,7 @@ def main(arguments: list[str]) -> None:
             print(f"{tool} is required but not installed", file=sys.stderr)
             sys.exit(1)
 
-    sources = compute_sources(pkgs, nativearch, args.ignore_notfound)
+    sources, notfound = compute_sources(pkgs, nativearch, args.ignore_notfound)
 
     if args.sources_list_only:
         for source in sources:
@@ -601,7 +601,7 @@ def main(arguments: list[str]) -> None:
         deb_files = download_packages(
             tmpdirname,
             sources,
-            pkgs,
+            set(pkgs) - notfound,
             nativearch,
             foreignarches,
             args.cache,
@@ -611,7 +611,9 @@ def main(arguments: list[str]) -> None:
 
         create_install_hook(tmpdirname, deb_files)
 
-        create_repo(tmpdirname, pkgs)
+        # create the repository with a debootsnap-dummy metapackage depending
+        # on all the packages minus those that were not found
+        create_repo(tmpdirname, set(pkgs) - notfound)
 
         newpkgs = run_mmdebstrap(
             tmpdirname, sources, nativearch, foreignarches, args.output
