@@ -504,17 +504,25 @@ def download_packages(
 
     deb_files = []
     cache = pathlib.Path(tmpdirname, "cache")
-    for i, (name, arch, version) in enumerate(pkgs):
-        pkg = f"{name}:{arch}={version}"
-        print(f"Downloading dependency {i + 1} of {len(pkgs)}: {pkg}")
+    chunk_size = 100
+    pkgs = sorted(pkgs)
+    for i in range(0, len(pkgs), chunk_size):
+        chunk = [
+            f"{name}:{arch}={version}"
+            for name, arch, version in pkgs[i : i + chunk_size]
+        ]
+        print(
+            f"Downloading packages {i + 1}"
+            f"to {min(i + chunk_size, len(pkgs))} out of {len(pkgs)}"
+        )
         with tempfile.TemporaryDirectory() as tmpdir2:
             subprocess.check_call(
-                ["apt-get", "download", "--yes", pkg],
+                ["apt-get", "download", "--yes"] + chunk,
                 cwd=tmpdir2,
                 env=apt_env,
             )
             debs = os.listdir(tmpdir2)
-            assert len(debs) == 1
+            assert len(debs) == len(chunk)
             # Normalize the package name to how it appears in the archive.
             # Mainly this removes the epoch from the filename, see
             # https://bugs.debian.org/645895
@@ -522,11 +530,14 @@ def download_packages(
             # filename as they occasionally appear, for example as
             # introduced in apt 2.1.15 and later fixed by DonKult:
             # https://salsa.debian.org/apt-team/apt/-/merge_requests/175
-            subprocess.check_call(["dpkg-name", tmpdir2 + "/" + debs[0]])
+            subprocess.check_call(
+                ["dpkg-name"] + [(tmpdir2 + "/" + deb) for deb in debs]
+            )
             debs = os.listdir(tmpdir2)
-            assert len(debs) == 1
-            shutil.move(tmpdir2 + "/" + debs[0], cache)
-            deb_files.append((cache / debs[0]).as_posix())
+            assert len(debs) == len(chunk)
+            for deb in debs:
+                shutil.move(tmpdir2 + "/" + deb, cache)
+                deb_files.append((cache / deb).as_posix())
     return deb_files
 
 
