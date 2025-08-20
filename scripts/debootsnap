@@ -41,6 +41,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from functools import partial
 from operator import itemgetter
+from typing import NamedTuple, Optional
 
 import requests
 from debian.deb822 import BuildInfo
@@ -78,7 +79,16 @@ class Source:
         )
 
 
-def parse_buildinfo(val):
+class Package(NamedTuple):
+    name: str
+    arch: Optional[str]
+    version: str
+
+    def __str__(self):
+        return f"{self.name}:{self.arch}={self.version}"
+
+
+def parse_buildinfo(val: str) -> tuple[list[Package], str]:
     with open(val, encoding="utf8") as f:
         buildinfo = BuildInfo(f)
     pkgs = []
@@ -90,39 +100,49 @@ def parse_buildinfo(val):
         assert len(dep["version"]) == 2
         rel, version = dep["version"]
         assert rel == "="
-        pkgs.append((dep["name"], dep["archqual"], version))
-    return pkgs, buildinfo.get("Build-Architecture")
+        pkgs.append(Package(name=dep["name"], arch=dep["archqual"], version=version))
+    return pkgs, buildinfo["Build-Architecture"]
 
 
-def parse_pkgs(val):
+# returns a list of lists so that the --packages argument can be passed
+# multiple times
+def parse_pkgs(val: str) -> list[list[Package]]:
     if val == "-":
-        val = sys.stdin.read()
-    if val.startswith("./") or val.startswith("/"):
-        val = pathlib.Path(val)
-        if not val.exists():
+        text = sys.stdin.read()
+    elif val.startswith("./") or val.startswith("/"):
+        valpath = pathlib.Path(val)
+        if not valpath.exists():
             print(f"{val} does not exist", file=sys.stderr)
             sys.exit(1)
-        val = val.read_text(encoding="utf8")
+        text = valpath.read_text(encoding="utf8")
+    else:
+        text = val
     pkgs = []
     pattern = re.compile(
         r"""
-            ^[^a-z0-9]*                    # garbage at the beginning
-            ([a-z0-9][a-z0-9+.-]+)         # package name
-            (?:[^a-z0-9+.-]+([a-z0-9-]+))? # optional version
-            [^A-Za-z0-9.+~:-]+             # optional garbage
-            ([A-Za-z0-9.+~:-]+)            # version
-            [^A-Za-z0-9.+~:-]*$            # garbage at the end
+            ^[^a-z0-9]*                            # garbage at the beginning
+            (?P<name>[a-z0-9][a-z0-9+.-]+)         # package name
+            (?:[^a-z0-9+.-]+(?P<arch>[a-z0-9-]+))? # optional architecture
+            [^A-Za-z0-9.+~:-]+                     # optional garbage
+            (?P<version>[A-Za-z0-9.+~:-]+)         # version
+            [^A-Za-z0-9.+~:-]*$                    # garbage at the end
             """,
         re.VERBOSE,
     )
-    for line in re.split(r"[,\r\n]+", val):
+    for line in re.split(r"[,\r\n]+", text):
         if not line:
             continue
         match = pattern.fullmatch(line)
         if match is None:
             print(f"cannot parse: {line}", file=sys.stderr)
             sys.exit(1)
-        pkgs.append(match.groups())
+        pkgs.append(
+            Package(
+                name=match.group("name"),
+                arch=match.group("arch"),
+                version=match.group("version"),
+            )
+        )
     return [pkgs]
 
 
@@ -232,7 +252,7 @@ def query_metasnap(pkgsleft, archive, nativearch):
         files={
             "archive": archive,
             "arch": nativearch,
-            "pkgs": ",".join([n + ":" + a + "=" + v for n, a, v in handled_pkgs]),
+            "pkgs": ",".join([str(pkg) for pkg in handled_pkgs]),
         },
         timeout=60,
     )
@@ -245,7 +265,7 @@ def query_metasnap(pkgsleft, archive, nativearch):
             files={
                 "archive": archive,
                 "arch": nativearch,
-                "pkgs": ",".join([n + ":" + a + "=" + v for n, a, v in handled_pkgs]),
+                "pkgs": ",".join([str(pkg) for pkg in handled_pkgs]),
             },
             timeout=60,
         )
@@ -278,9 +298,11 @@ def comp_ts(ranges):
     return res
 
 
-def compute_sources(pkgs, nativearch, ignore_notfound) -> list[Source]:
-    sources = []
+def compute_sources(
+    pkgs: set[Package], nativearch: str, ignore_notfound: bool
+) -> tuple[list[Source], set[Package]]:
     pkgsleft = set(pkgs)
+    sources = []
     for archive in [
         "debian",
         "debian-debug",
@@ -319,7 +341,7 @@ def compute_sources(pkgs, nativearch, ignore_notfound) -> list[Source]:
     if pkgsleft:
         print("cannot find:", file=sys.stderr)
         print(
-            "\n".join([f"{pkg[0]}:{pkg[1]}={pkg[2]}" for pkg in pkgsleft]),
+            "\n".join([str(pkg) for pkg in pkgsleft]),
             file=sys.stderr,
         )
         if not ignore_notfound:
@@ -328,7 +350,7 @@ def compute_sources(pkgs, nativearch, ignore_notfound) -> list[Source]:
     return sources, pkgsleft
 
 
-def create_install_hook(tmpdirname, deb_files):
+def create_install_hook(tmpdirname: str, deb_files: list[pathlib.Path]):
     # manually feed apt install the complete package list
     # to be sure that the apt solver did not change it.
     hook = pathlib.Path(tmpdirname) / "apt_install.sh"
@@ -338,7 +360,7 @@ def create_install_hook(tmpdirname, deb_files):
                 "#!/bin/sh",
                 "cat << END | APT_CONFIG=$MMDEBSTRAP_APT_CONFIG"
                 " xargs apt-get install --yes",
-                "\n".join(deb_files),
+                "\n".join([str(deb) for deb in deb_files]),
                 "END",
             ]
         )
@@ -346,16 +368,16 @@ def create_install_hook(tmpdirname, deb_files):
     hook.chmod(0o755)
 
 
-def create_repo(tmpdirname, pkgs):
+def create_repo(tmpdirname: str, pkgs: set[Package]) -> None:
     with open(tmpdirname + "/control", "w", encoding="utf8") as f:
 
-        def pkg2name(n, a, v):
-            if a is None:
-                return f"{n} (= {v})"
-            return f"{n}:{a} (= {v})"
+        def pkg2name(pkg):
+            if pkg.arch is None:
+                return f"{pkg.name} (= {pkg.version})"
+            return f"{pkg.name}:{pkg.arch} (= {pkg.version})"
 
         f.write("Package: debootsnap-dummy\n")
-        f.write(f"Depends: {', '.join([pkg2name(*pkg) for pkg in pkgs])}\n")
+        f.write(f"Depends: {', '.join([pkg2name(pkg) for pkg in pkgs])}\n")
     subprocess.check_call(
         ["equivs-build", tmpdirname + "/control"],
         cwd=tmpdirname + "/cache",
@@ -369,8 +391,8 @@ def create_repo(tmpdirname, pkgs):
     packages_content = subprocess.check_output(
         ["apt-ftparchive", "packages", "."], cwd=tmpdirname + "/cache"
     )
-    with open(tmpdirname + "/cache/Packages", "wb") as f:
-        f.write(packages_content)
+    with open(tmpdirname + "/cache/Packages", "wb") as fb:
+        fb.write(packages_content)
     release_content = subprocess.check_output(
         [
             "apt-ftparchive",
@@ -380,8 +402,8 @@ def create_repo(tmpdirname, pkgs):
         ],
         cwd=tmpdirname + "/cache",
     )
-    with open(tmpdirname + "/cache/Release", "wb") as f:
-        f.write(release_content)
+    with open(tmpdirname + "/cache/Release", "wb") as fb:
+        fb.write(release_content)
 
 
 @contextmanager
@@ -406,8 +428,8 @@ def serve_repo(tmpdirname):
 
 
 def run_mmdebstrap(
-    tmpdirname, sources: list[Source], nativearch, foreignarches, output
-):
+    tmpdirname: str, sources: list[Source], nativearch, foreignarches, output
+) -> set[Package]:
     with open(tmpdirname + "/sources.list", "w", encoding="utf8") as f:
         for source in sources:
             f.write(source.deb_line())
@@ -445,7 +467,7 @@ def run_mmdebstrap(
             a = nativearch
             if ":" in n:
                 n, a = n.split(":")
-            newpkgs.add((n, a, v))
+            newpkgs.add(Package(name=n, arch=a, version=v))
 
     return newpkgs
 
@@ -454,13 +476,13 @@ def run_mmdebstrap(
 def download_packages(
     tmpdirname,
     sources: list[Source],
-    pkgs,
+    pkgs: set[Package],
     nativearch,
     foreignarches,
     cache,
     nocache,
     port,
-):
+) -> list[pathlib.Path]:
     for d in [
         "/etc/apt/apt.conf.d",
         "/etc/apt/sources.list.d",
@@ -505,12 +527,9 @@ def download_packages(
     deb_files = []
     cache = pathlib.Path(tmpdirname, "cache")
     chunk_size = 100
-    pkgs = sorted(pkgs)
+    pkgslst = sorted(pkgs)
     for i in range(0, len(pkgs), chunk_size):
-        chunk = [
-            f"{name}:{arch}={version}"
-            for name, arch, version in pkgs[i : i + chunk_size]
-        ]
+        chunk = [str(pkg) for pkg in pkgslst[i : i + chunk_size]]
         print(
             f"Downloading packages {i + 1}"
             f"to {min(i + chunk_size, len(pkgs))} out of {len(pkgs)}"
@@ -541,8 +560,11 @@ def download_packages(
     return deb_files
 
 
-def handle_packages(architecture, packages):
-    pkgs = [v for sublist in packages for v in sublist]
+# flatten the nested packages list and attach the native architecture if necessary
+def handle_packages(
+    architecture: str, packages: list[list[Package]]
+) -> tuple[set[Package], str]:
+    pkgs = {v for sublist in packages for v in sublist}
     if architecture is None:
         arches = {a for _, a, _ in pkgs if a is not None}
         if len(arches) == 0:
@@ -578,14 +600,19 @@ def main(arguments: list[str]) -> None:
     else:
         pkgs, nativearch = args.buildinfo
     # unknown architectures are the native architecture
-    pkgs = [(n, a if a is not None else nativearch, v) for n, a, v in pkgs]
-    # make package list unique
-    pkgs = list(set(pkgs))
+    pkgs = {
+        Package(
+            name=pkg.name,
+            arch=(pkg.arch if pkg.arch is not None else nativearch),
+            version=pkg.version,
+        )
+        for pkg in pkgs
+    }
     # compute foreign architectures
     foreignarches = set()
-    for _, a, _ in pkgs:
-        if a != nativearch:
-            foreignarches.add(a)
+    for pkg in pkgs:
+        if pkg.arch != nativearch:
+            foreignarches.add(pkg.arch)
 
     for tool in [
         "equivs-build",
@@ -612,7 +639,7 @@ def main(arguments: list[str]) -> None:
         deb_files = download_packages(
             tmpdirname,
             sources,
-            set(pkgs) - notfound,
+            pkgs - notfound,
             nativearch,
             foreignarches,
             args.cache,
@@ -624,7 +651,7 @@ def main(arguments: list[str]) -> None:
 
         # create the repository with a debootsnap-dummy metapackage depending
         # on all the packages minus those that were not found
-        create_repo(tmpdirname, set(pkgs) - notfound)
+        create_repo(tmpdirname, pkgs - notfound)
 
         newpkgs = run_mmdebstrap(
             tmpdirname, sources, nativearch, foreignarches, args.output
@@ -632,11 +659,11 @@ def main(arguments: list[str]) -> None:
 
     # make sure that the installed packages match the requested package
     # list
-    if set(newpkgs) != set(pkgs):
+    if newpkgs != pkgs:
         diff = "\n".join(
             difflib.unified_diff(
-                ["_".join(pkg) for pkg in sorted(pkgs)],
-                ["_".join(pkg) for pkg in sorted(newpkgs)],
+                [str(pkg) for pkg in sorted(pkgs)],
+                [str(pkg) for pkg in sorted(newpkgs)],
                 fromfile="buildinfo",
                 tofile="bootstrapped",
                 lineterm="",
