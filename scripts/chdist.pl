@@ -79,6 +79,10 @@ Run B<apt-get> inside I<DIST>
 
 Run B<apt-cache> inside I<DIST>
 
+=item B<apt-config> I<DIST> <B<dump>|B<shell>>
+
+Run B<apt-config> inside I<DIST>
+
 =item B<apt-file> I<DIST> <B<update>|B<search>|...>
 
 Run B<apt-file> inside I<DIST>
@@ -729,6 +733,8 @@ if ($command eq 'create') {
     aptcmd('apt-get', @ARGV);
 } elsif ($command eq 'apt-cache') {
     aptcmd('apt-cache', @ARGV);
+} elsif ($command eq 'apt-config') {
+    aptcmd('apt-config', @ARGV);
 } elsif ($command eq 'apt-file') {
     apt_file(@ARGV);
 } elsif ($command eq 'apt-rdepends') {
