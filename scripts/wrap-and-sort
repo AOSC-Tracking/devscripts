@@ -392,6 +392,15 @@ def get_files(debian_directory):
     return files
 
 
+def read_package_default_args(debian_directory):
+    """Reads the package's default args from debian/source/wrap-and-sort."""
+    config_file = os.path.join(debian_directory, "source", "wrap-and-sort")
+    if not os.path.isfile(config_file):
+        return []
+    with open(config_file, "r", encoding="utf8") as file:
+        return file.read().split()
+
+
 def main():
     script_name = os.path.basename(sys.argv[0])
     epilog = f"See {script_name}(1) for more info."
@@ -497,6 +506,11 @@ def main():
     )
 
     args = parser.parse_args()
+
+    package_default_args = read_package_default_args(args.debian_directory)
+    if package_default_args:
+        args = parser.parse_args(package_default_args + sys.argv[1:])
+
     use_rts_parser = HAS_RTS_PARSER
     if use_rts_parser and not HAS_FULL_RTS_FORMATTING:
         # Cases where we might have some but not full support.
