@@ -1,3 +1,10 @@
+devscripts (2.25.19~bpo13+1) trixie-backports; urgency=medium
+
+  * Team upload.
+  * Rebuild for trixie-backports.
+
+ -- Roger Shimizu <rosh@debian.org>  Mon, 22 Sep 2025 00:10:50 -0700
+
 devscripts (2.25.19) unstable; urgency=medium
 
   [ Yadd ]
