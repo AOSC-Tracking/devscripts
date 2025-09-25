@@ -116,15 +116,7 @@ if (@ARGV and $ARGV[0] =~ /^--no-?conf$/) {
     my @config_files = ('/etc/devscripts.conf', '~/.devscripts');
     my @config_vars  = ();
 
-    my $shell_cmd;
-    # Set defaults
-    $shell_cmd .= qq[unset `set | grep "^RMADISON_" | cut -d= -f1`;\n];
-    $shell_cmd .= 'for file in ' . join(" ", @config_files) . "; do\n";
-    $shell_cmd .= '[ -f $file ] && . $file; done;' . "\n";
-    $shell_cmd .= 'for var in `set | grep "^RMADISON_" | cut -d= -f1`; do ';
-    $shell_cmd .= 'eval echo $var=\$$var; done;' . "\n";
-    # Read back values
-    my $shell_out = `/bin/bash -c '$shell_cmd'`;
+    my $shell_out = `/usr/bin/grep -hs '^RMADISON_' @config_files`;
     @config_vars = split /\n/, $shell_out, -1;
 
     foreach my $confvar (@config_vars) {
