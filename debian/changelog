@@ -9,7 +9,7 @@ devscripts (2.25.21) UNRELEASED; urgency=medium
     - test/t/uscan/pypi/_foo_
     - test/t/uscan/pypi/wanted_files
 
- -- Manuel Guerra <ar.manuelguerra@gmail.com> Wed, 01 Oct 2025 02:02:35 +0200
+ -- Yadd <yadd@debian.org> Wed, 01 Oct 2025 02:02:35 +0200
 
 devscripts (2.25.20) UNRELEASED; urgency=medium
 
