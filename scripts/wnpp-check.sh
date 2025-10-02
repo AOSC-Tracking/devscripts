@@ -63,7 +63,7 @@ PACKAGES="$@"
 if command -v wget > /dev/null; then
     CURLORWGET="wget"
     GETCOMMAND="wget -q -O"
-elif command -v curl >/dev/null; then
+elif command -v curl > /dev/null; then
     CURLORWGET="curl"
     GETCOMMAND="curl -qfsL -o"
 else
