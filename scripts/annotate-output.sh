@@ -117,6 +117,7 @@ printf 'I: annotate-output %s\n' '###VERSION###'
 printf 'I: prefix='
 get_prefix
 printf '\n'
+printf 'I: exported_environment=%s\n' "$( /usr/bin/cat /proc/self/environ | /usr/bin/python3 -c 'import sys, urllib.parse; print( urllib.parse.quote_from_bytes(sys.stdin.buffer.read(), safe="/=") )' )"
 { printf 'Started'; /usr/bin/printf ' %q' "$@"; printf '\n'; } | handler I
 
 # The following block redirects FD 2 (STDERR) to FD 1 (STDOUT) which is then
