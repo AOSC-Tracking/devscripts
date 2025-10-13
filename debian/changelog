@@ -1,7 +1,17 @@
 devscripts (2.25.20) UNRELEASED; urgency=medium
 
+  [ Yadd ]
   * Start 2.25.20 development. d/changelog entries will be written on
     release using the git commit messages.
+
+  [ Manuel Guerra ]
+  * uscan templates: Add template for Pypi sources
+    - lib/Devscripts/Uscan/Templates/Pypi.pm: Add Template for Pypi sources.
+    - scripts/uscan-templates.pod
+    - test/t/uscan/pypi/debian/watch
+    - test/t/uscan/pypi/_.html
+    - test/t/uscan/pypi/_foo_
+    - test/t/uscan/pypi/wanted_files
 
  -- Yadd <yadd@debian.org>  Sat, 23 Aug 2025 02:02:35 +0200
 
