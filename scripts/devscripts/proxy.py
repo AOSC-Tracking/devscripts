@@ -36,6 +36,9 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
         pathprefix = "http://" + self.headers["Host"] + "/"
         assert self.path.startswith(pathprefix)
         sanitizedpath = urllib.parse.unquote(self.path.removeprefix(pathprefix))
+        # workaround for deb.debian.org
+        if sanitizedpath.startswith("debian/"):
+            sanitizedpath = "archive/debian/" + sanitizedpath
 
         # check validity and extract the timestamp
         try:
@@ -201,13 +204,7 @@ def setupcache(cache, port):
     logging.info("using cache directory: %s", cachedir)
     os.makedirs(cachedir + "/pool", exist_ok=True)
 
-    # we are not using a ThreadedHTTPServer because
-    #  - additional complexity needed if one download created a .part file
-    #    then apt stops reading while we still try to read from snapshot and
-    #    apt retries the same download trying to write to the same .part file
-    #    opened in another threat
-    #  - snapshot.d.o really doesn't like fast downloads, so we do it serially
-    httpd = http.server.HTTPServer(
+    httpd = http.server.ThreadingHTTPServer(
         server_address=("127.0.0.1", port),
         RequestHandlerClass=partial(Proxy, directory=cachedir),
     )

@@ -83,6 +83,7 @@ my $use_tor            = 0;
 my $outdir             = './';
 my $builder            = 'none';
 my $cache;
+my $query_unstable = 0;
 
 my %OPTIONS = (
     'help|h'              => sub { usage(0); },
@@ -91,6 +92,7 @@ my %OPTIONS = (
     'buildresult=s'       => \$outdir,
     'builder=s'           => \$builder,
     'cache=s'             => \$cache,
+    'query-unstable'      => \$query_unstable,
 );
 
 sub usage {
@@ -113,6 +115,8 @@ Options:
  --[no-]respect-build-path  Whether to setup the build to use the Build-Path from the
                             provided .buildinfo file.
  --buildresult              Directory for the build artifacts (default: ./)
+ --query-unstable           Use deb.debian.org unstable as an additional apt source
+                            (passed to debootsnap).
  --builder=BUILDER          Which building software should be used. Possible values are
                             none, sbuild, mmdebstrap, dpkg and sbuild+unshare. The default
                             is none. See section BUILDER for details.
@@ -490,6 +494,7 @@ if (any { $_ eq $builder } ('none', 'dpkg')) {
     (undef, $tarballpath)
       = tempfile('debrebuild.tar.XXXXXXXXXXXX', OPEN => 0, DIR => $tmpdir);
     0 == system $debootsnapexe, ($cache ? "--cache=$cache" : ()),
+      ($query_unstable ? "--query-unstable" : ()),
       "--buildinfo=$buildinfo", $tarballpath
       or die "$debootsnapexe failed";
 } else {
