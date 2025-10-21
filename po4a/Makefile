@@ -36,7 +36,7 @@ clean: ../doc/devscripts.7
 %.1:: %.dbk translate
 	mkdir -p $(LANGS)
 	xsltproc --nonet -o $@ \
-	  /usr/share/sgml/docbook/stylesheet/xsl/nwalsh/manpages/docbook.xsl $<
+	  /usr/share/xml/docbook/xsl-stylesheets-1.79.2/manpages/docbook.xsl $<
 %.5:: %.pl translate
 	-podchecker $<
 	pod2man --utf8 --center=" " --release="$(DESC_$(dir $@))" $< > $@
@@ -46,4 +46,4 @@ clean: ../doc/devscripts.7
 %.5:: %.dbk translate
 	mkdir -p $(LANGS)
 	xsltproc --nonet -o $@ \
-	  /usr/share/sgml/docbook/stylesheet/xsl/nwalsh/manpages/docbook.xsl $<
+	  /usr/share/xml/docbook/xsl-stylesheets-1.79.2/manpages/docbook.xsl $<
